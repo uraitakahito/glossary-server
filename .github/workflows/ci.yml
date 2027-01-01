@@ -43,6 +43,8 @@ jobs:
       # 出した版を書き写した所（run.md）の確かめの試験。run.md と Cargo.toml の版の突き合わせ（ci/check-docs-version.sh）は、
       # 初めの版を出す PR（版を 0.0.0 から上げる）で足す。
       - run: ci/test-check-docs-version.sh
+      # 本の作りの検査（ci/docs-build.sh。docs.yml が使う）の試験。偽の mdbook で、ERROR・WARN の行と exit を見る。
+      - run: ci/test-docs-build.sh
       # 定義の例（@httpRequestTests・@httpResponseTests）から作った、生成した骨の中の試験（protocol の試験）。
       - run: cargo test --locked -p glossary_server_sdk
   model:

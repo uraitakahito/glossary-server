@@ -4,7 +4,7 @@ image は public で、だれでも取って中を見られる。**出すのは 
 
 1. `Cargo.toml` の `[workspace.package]` の `version` を上げ、`CHANGELOG.md` に `## <version>` の節を足す PR を merge する。同じ PR で、[動かす](run.md) の「初めて起こす」の `container image pull`・`container image inspect`・`container run` の 3 行の image のバージョンも、出すバージョンにする（rc の時は替えない。下の「rc」）。
 
-   書き写し忘れは、CI（job `test`）と push の前の確かめの `ci/check-docs-version.sh` が落とす（run.md の `glossary-server:v<バージョン>` が、みな `Cargo.toml` のバージョンと同じか。`v<version>` のような置き字は見ない）。本（GitHub Pages）は release の workflow が image を置けた時にだけ公開する（下の 6）ので、merge から tag までの間、公開した本は前のバージョンを指したまま。
+   書き写し忘れは、`ci/check-docs-version.sh` が落とす（run.md の `glossary-server:v<バージョン>` が、みな `Cargo.toml` のバージョンと同じか。`v<version>` のような置き字は見ない）。この確かめは、まだ CI にも push の前の確かめにも入れていない（今流しているのは、その試験 `ci/test-check-docs-version.sh` だけ。`Cargo.toml` が 0.0.0 の間は run.md と合わないため）。初めのバージョンを出す PR（バージョンを 0.0.0 から上げる）で、CI（job `test`）と push の前の確かめに足す。本（GitHub Pages）は release の workflow が image を置けた時にだけ公開する（下の 6）ので、merge から tag までの間、公開した本は前のバージョンを指したまま。
 
    出した移行の SQL（前の release の tag の `crates/server/migrations/` の file）を替えていないかは、CI（job `test`）と push の前の確かめの `ci/check-migrations.sh` が見る。sqlx は当てた移行の checksum を DB に残すので、出した移行を替えると、共有の環境の DB が新しいバージョンで開けなくなる。直す時は、新しい移行の file を足す。
 2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、tag の commit が origin の main に在るのを確かめてから、別の回に `git push origin v<version>` で push する（メンバーは素の `git push` を打たず、メンバーの push の手順で push する。その手順は、tag の commit が origin の main に在る時だけ push する）。
@@ -16,6 +16,7 @@ image は public で、だれでも取って中を見られる。**出すのは 
    - image を ghcr.io に置けたのに本が出なかった時（`docs` だけが落ちた・`push` が image を置いた後の段（digest で取り直す・release を書く）で落ちた）は、本を出し直す:
      - 落ちたのが `docs` だけなら、`gh run rerun <release の run の id> --failed` で落ちた job だけを流し直す（通った `push` は流し直されず、どの run で本を出したかが run に残る）。
      - image を置いた後に `push` が落ちた時は、run を流し直さない（`push` は「同じ tag がもうある」で必ず落ちる）。本は `gh workflow run docs.yml --ref v<version>` で tag の本を出す（日が経って run を流し直せない時も、これ）。release を書けていなければ、別に手で書く。
+     - GitHub Pages は、初めの release の前に有効にする: repo の Settings → Pages で、出し方（Source）を GitHub Actions にする（repo の持ち主の手。有効でないまま tag を打つと、image は出るのに job `docs / deploy` が落ちる）。
      - GitHub Pages の環境は、`main` と tag `v*` からの公開を許す設定にする（初めの release の前に。`--ref main` で出すと、tag の後に main へ入った文も出る）。
    - tag を続けて打つ時は、前の release の run が終わってから打つ（本は release の run の終わりに出るので、先に打ったバージョンの run が後で終わると、古いバージョンの本が残る）。
 7. 動かしている glossary-server を新しいバージョンにする（[動かす](run.md) の、初めてなら「初めて起こす」、2 度目からは「バージョンを上げる」。container を変えるのは共通の DevOps Engineer メンバーだけなので、メンバーは TPM に頼む）。
@@ -41,7 +42,7 @@ image は外に出す物なので、入ってよい物を決めてあり、CI（
 
 - 許しの文の一覧は、build の段で `cargo about generate --frozen --fail` が作る（cargo-about は release の binary を digest で確かめて取る）。許しの式を読めない crate・`about.toml` の clarify の checksum と違う file があれば、build が落ちる。`ci/check-licenses.sh` が落ちたら、その crate の LICENSE の file が crate の中に在れば `about.toml` に clarify を足し、無ければ upstream の LICENSE の著作権の行を `licenses/third-party-holders.txt` に足す。`deny.toml` に許しを足したら、`about.toml` の `accepted` にも足す。
 - static に入る musl libc は、Rust の self-contained の musl（Rust のバージョンで決まる。Rust の source の `src/ci/docker/scripts/musl.sh` の `MUSL=`。今は 1.2.5）で、build の段の image（Alpine）の musl は link されない。Rust のバージョン（`rust-toolchain.toml` と build の段の image）を替える時は、そのバージョンの `musl.sh` を見るか、build の段で `cargo rustc --release --locked … -- --print link-args` を 1 度流して `crt1.o`・`-lc` が `…/lib/self-contained/` から来るのを見て、バージョンが替わっていれば `licenses/musl-COPYRIGHT` をそのバージョンの COPYRIGHT に替える。
-- 基の image（`Containerfile` の `FROM`。Docker の公式の image の ECR Public の写しを digest で指す）は、CI（job `image`）と release の `check` が build の前に `ci/pull-base-image.sh` で取る。取り損ねたら取りだけをやり直す。ECR Public は login 無しの取りを送り元の IP ごとに月 500 GB までに限り、GitHub の runner は IP を共用するので、上限に届いた runner に当たると `429 toomanyrequests: Data limit exceeded` で断られる（同じ runner では待っても直らない）。その時は、同じ digest を予備の `mirror.gcr.io/library/<名>`（Google の Docker Hub の写し）から取り、`--build-context` で `FROM` を差し替えて作る。digest が同じなので、できる image は変わらない。基の image を替える時も、Docker の公式の image（`docker/library/<名>`）の digest を書き、予備も同じ digest を持つかを見る（予備は写しで、古い digest やまだ写していない digest を持たないことがある）。
+- 基の image（`Containerfile` の `FROM`。Docker の公式の image の ECR Public の写しを digest で指す）は、CI（job `image`）と release の `check` が build の前に `ci/pull-base-image.sh` で取る。取り損ねたら取りだけをやり直す。ECR Public は login 無しの取りを送り元の IP ごとに月 500 GB までに限り、GitHub の runner は IP を共用するので、上限に届いた runner に当たると `429 toomanyrequests: Data limit exceeded` で断られる（同じ runner では待っても直らない）。その時は、同じ digest を予備の `mirror.gcr.io/library/<名>`（Google の Docker Hub の写し）から取り、`--build-context` で `FROM` を差し替えて作る。digest が同じなので、できる image は変わらない。同じ置き場の取り直しを使い切った時も、落ちる前に予備から取る。基の image を替える時も、Docker の公式の image（`docker/library/<名>`）の digest を書き、予備も同じ digest を持つかを見る（予備は写しで、古い digest やまだ写していない digest を持たないことがある）。
 - build に秘密は要らない。`Containerfile` に `ARG` を書かず、`--build-arg`・`--secret` を使わない。label は、release の workflow が `--label` で付ける 3 つだけ。
 - 出どころの記録（provenance・SBOM）は付けない。付ける時は、中身を見てから。
 - release の workflow は、確かめる job（書き込みの権限が無い）と、置く job（`packages: write`・`contents: write`）に分かれている。置く job は、確かめた image の file を受け取り、checksum を見てから、そのまま置く。
