@@ -105,7 +105,7 @@ async fn healthz_answers_with_version() {
         .send(
             Method::GET,
             "/healthz",
-            Some("127.0.0.1:8814"),
+            Some("127.0.0.1:8815"),
             None,
             Body::empty(),
         )
@@ -135,7 +135,7 @@ async fn other_hosts_are_forbidden() {
         .send(
             Method::GET,
             "/healthz",
-            Some("localhost:8814"),
+            Some("localhost:8815"),
             None,
             Body::empty(),
         )

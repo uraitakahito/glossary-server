@@ -1,0 +1,92 @@
+# 動かす
+
+glossary-server は、公開済みの image を Docker などの container ランタイムで起動して使う。ランタイムは、OCI の image を動かせる物ならよい（Apple Container・Docker・Podman など。下の「container ランタイム」）。host（glossary-server を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。用語の中身は、container の volume の DB にだけ置く。
+
+> [!WARNING]
+> glossary-server の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`glossary-server-data-v1`）に触るのは、**決まったメンバーだけ**がする。repo の `.claude/roles/config.jsonc` の環境 `glossary-server` で、`--name glossary-server.box`・`container stop glossary-server.box`・`docker stop glossary-server.box`・`podman stop glossary-server.box`・`-v glossary-server-data…` などに当たる命令は、ほかのメンバーには断られる（Apple Container・Docker・Podman の命令を見る）。ほかの container ランタイムの命令と、`docker run --name=glossary-server.box` のように旗と値を `=` でつないだ命令は、断られないことがあるが、決まりは同じ。
+>
+> 止めると、用語を読む口（docs への書き出し・MCP）が読めなくなる。volume を消すと、用語と承認の記録が戻らない（戻せるのは写しからだけ）。
+
+| 物 | 値 |
+|---|---|
+| image | `ghcr.io/uraitakahito/glossary-server:v<version>`（[release](https://github.com/uraitakahito/glossary-server/releases) に digest がある。arm64 だけなので、arm64 の host で動かす） |
+| container | `glossary-server.box`（`127.0.0.1:8815` → 中の 8080。メモリは 200 MiB（Apple Container で付けられる下限）、CPU は 1） |
+| URL | host からは `http://127.0.0.1:8815/`（API は `/api/`）。同じ network の container（画面 glossary-view）からは `http://glossary-server.box:8080/` に `Host: 127.0.0.1` を付けて |
+| DB | 名前つきの volume `glossary-server-data-v1`（中の `/data/glossary-server.db`。file は 600）。host の folder は mount しない |
+| 設定 | 環境変数 `GLOSSARY_SERVER_DB`（既定 `/data/glossary-server.db`）・`GLOSSARY_SERVER_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
+| 外へのつながり | 今は無い。書く操作（提案・承認）を足す版から、IdP（公開鍵を取る）と authzdesk（権限を訊く）につなぐ。読む操作は、どこにもつながない |
+
+## container ランタイム
+
+このページの命令は、Apple Container の `container` で書く。Docker と Podman では、頭の `container` を `docker`・`podman` に替えて打つ。替えるだけでは通らないのは、次の 2 つ:
+
+- `container list`: Docker・Podman では、`docker ps`・`podman ps`。
+- `container system …`: Apple Container だけの命令。Docker・Podman では打たない（ランタイムは、それぞれの起こし方で起こす。名前で引くための用意は、下の「container の名前と DNS」）。
+
+## container の名前と DNS
+
+名前は `glossary-server.box`。API を読む container と同じ network に置き、名前で引かせる。IP アドレスは起こし直すと替わりうるので、IP アドレスでは書かない。名前で引くための用意は、container ランタイムによって違う:
+
+- **Apple Container**: 名前の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名前で答える。domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、`sudo container system dns create box` で作る（管理者のパスワードが要る）。
+- **Docker・Podman**: 名前で引けるのは、自分で作った network の中だけ（初めからある network では引けない）。`docker network create <network>` で作り、glossary-server と、API を読む container の両方の `run` に `--network <network>` を足す（バージョンを上げる時の `run` にも）。host からだけ読むなら、要らない。
+
+### 同じ network の container からは、Host を付け替えて読む
+
+glossary-server が受けるのは、`Host` が `127.0.0.1`・`localhost` の要求だけ（ほかは 403）。browser で開いたほかのページが glossary-server を読む・書く（DNS rebinding など）のを断るため。だから、中から読む側は、`http://glossary-server.box:8080/` に `Host: 127.0.0.1` を付け替えて送る（名前のままの `Host: glossary-server.box:8080` は 403）。
+
+`Origin` の付いた書く要求（`GET`・`HEAD` のほか）も 403。CLI と script は `Origin` を付けない。host の外（LAN・インターネット）からは、`-p 127.0.0.1:…` で出すので、そもそも届かない。
+
+## 初めて起こす
+
+```sh
+container system dns list                    # Apple Container だけ。domain box が出るか（出なければ、上の節）
+container image pull ghcr.io/uraitakahito/glossary-server:v0.1.0
+container image inspect ghcr.io/uraitakahito/glossary-server:v0.1.0 | grep -o 'sha256:[0-9a-f]*'   # release の digest がこの中にあるか
+container volume create glossary-server-data-v1
+container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-server-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v0.1.0
+```
+
+- 0.1.0 を出すまでは、image は無い（作っている途中）。
+- digest の見方: `container image inspect` の行が出す値のどれかが、release の digest と同じならよい。Apple Container の `container image list` に出る digest は、Apple Container が付ける別の値なので、比べるのに使わない。
+- `container volume create` は初めての時だけ。2 度目からは、volume はもうある。
+- 起きる時に、まだ当てていない移行の SQL（`crates/server/migrations/`）を DB に当てる。DB の file が無ければ 600 で作り、在れば 600 に直す。
+
+> [!WARNING]
+> `-p` には必ず `127.0.0.1:` を書く。`-p 8815:8080` と書くと LAN に開く。
+
+## 止める・起こし直す
+
+```sh
+container stop glossary-server.box
+container start glossary-server.box
+```
+
+止める合図で、受けている要求を終えてから閉じる。
+
+## 確かめる
+
+1. `container list` に `glossary-server.box` が `running` で出る。
+2. `curl -s http://127.0.0.1:8815/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こしたバージョン）。
+3. `lsof -nP -iTCP:8815 -sTCP:LISTEN` が `127.0.0.1:8815` だけを出す（`*:` で始まる行があれば LAN に開いている）。
+4. `curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8815/healthz` が `403`。
+
+## バージョンを上げる
+
+1. [CHANGELOG.md](https://github.com/uraitakahito/glossary-server/blob/main/CHANGELOG.md) で、API と移行の SQL が変わるかを見る（移行が足されたバージョンは、当てた後に前のバージョンへ戻せない）。
+2. 新しいバージョンの image を pull し、digest を release の値と見比べる（「初めて起こす」の `container image pull` と `container image inspect` の行のバージョンを替えて打つ）。
+3. DB の写しを取る（取り方は、控えの道を足す版で書く）。
+4. 止めて、container を消し、新しいバージョンで起こす。volume はそのまま付くので、data は残る。
+
+   ```sh
+   container stop glossary-server.box
+   container rm glossary-server.box
+   container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-server-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v<新しいバージョン>
+   ```
+
+5. 「確かめる」をする。駄目なら、`container stop glossary-server.box`・`container rm glossary-server.box` の後、前のバージョンで `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写しを戻す）。
+6. 古い image は `container image rm` で消す。
+
+## volume を消す
+
+> [!CAUTION]
+> `container volume rm glossary-server-data-v1` は、**用語集・用語・版の履歴・提案と承認の記録の全てを消す**。戻せるのは、前に取った写しからだけ。
