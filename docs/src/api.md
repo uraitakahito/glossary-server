@@ -1,0 +1,62 @@
+# API の決まり
+
+道は `/api/…` と `/healthz`。定義は Smithy（`model/model/glossary-server.smithy`）で、OpenAPI は [`api-reference/glossary-server.openapi.json`](api-reference/glossary-server.openapi.json)。今在るのは読む操作だけ（書く操作 = 提案と承認は、後のバージョンで足す）。
+
+## 読む操作
+
+どれも `GET`。手元（`127.0.0.1`）からなら token 無しで読める。SQLite だけで答え、ほかのサービスに依らない。
+
+| 操作 | 道 | 返す物 |
+|---|---|---|
+| `GetHealth` | `/healthz` | 動いているか・バージョン・今の時刻 |
+| `ListGlossaries` | `/api/glossaries` | 用語集の一覧（名の順） |
+| `GetGlossary` | `/api/glossaries/{glossary}` | 用語集 1 つ（名・表示名・説明・版の番号） |
+| `ListGlossaryRevisions` | `/api/glossaries/{glossary}/revisions` | 用語集の表示名と説明の履歴（新しい順） |
+| `ListTerms` | `/api/glossaries/{glossary}/terms` | 用語集の用語の一覧（名の順） |
+| `GetTerm` | `/api/glossaries/{glossary}/terms/{term}` | 用語 1 つ |
+| `ListTermRevisions` | `/api/glossaries/{glossary}/terms/{term}/revisions` | 用語の版の履歴（新しい順。消した版も出る） |
+| `GetTermRevision` | `/api/glossaries/{glossary}/terms/{term}/revisions/{version}` | 用語の版 1 つ |
+| `SearchTerms` | `/api/terms?q=…` | `q` の字を名・表示名・別名・説明のどれかに含む用語（FQN の順。`glossary=` で用語集を絞れる） |
+
+```sh
+curl -s http://127.0.0.1:8815/api/glossaries/example/terms/sample-term
+```
+
+```json
+{"term":{"fullyQualifiedName":"example.sample-term","glossary":"example","name":"sample-term","displayName":"見本の用語","description":"作り物の説明。","synonyms":["見本"],"status":"Approved","version":"0.3","updatedAt":"2026-12-26T00:00:00Z"}}
+```
+
+- **読む口に出るのは、承認された文だけ。**`status` はいつも `Approved`。承認待ちの文は、提案の側に在る（後のバージョン）。
+- **版**は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる（減らない）。取り込んだ用語は、取り込み元の版の番号を引き継ぐ。
+- **消した用語**は、`GetTerm`・`ListTerms`・`SearchTerms` に出ない（`GetTerm` は 404）。版の履歴には、消した版（`deleted: true`）も含めて残る。
+- **探す**（`SearchTerms`）は、英字の大文字・小文字を問わない。字の並びをそのまま探す（`%`・`_` などの記号に特別な意味は無い）。
+
+## ページ送り
+
+一覧は `maxResults`（1〜100。既定 50）で 1 ページの数を決め、次のページが在る時だけ答えに `nextToken` が付く。次のページは、同じ絞りに `nextToken` を足して読む。読めない `nextToken` は 400。
+
+```sh
+curl -s 'http://127.0.0.1:8815/api/glossaries/example/terms?maxResults=2'
+curl -s 'http://127.0.0.1:8815/api/glossaries/example/terms?maxResults=2&nextToken=<前の答えの nextToken>'
+```
+
+## 誤り
+
+誤りの答えは、header `X-Amzn-Errortype` に型の名、本文は JSON の `{"message":…}`。
+
+| status | 型 | いつ |
+|---|---|---|
+| 400 | `ValidationException` | 引数が決まりに合わない（名の形・`maxResults` の範囲・読めない `nextToken`・読めない版の字） |
+| 403 | `Forbidden` | `Host` が `127.0.0.1`・`localhost` でない。browser の中のページからの書く要求（`Origin` の付いた、`GET`・`HEAD` のほかの要求） |
+| 404 | `NotFound` | 名指した用語集・用語・版が無い |
+| 413 | `PayloadTooLarge` | 本文が 4 MiB を超える |
+| 500 | `InternalError` | server の中の失敗（訳は server の記録にだけ書く） |
+| 503 | `Unavailable` | 混んでいる・時間切れ（5 秒）。少し待って送り直す |
+
+## 定義の外の道
+
+| 道 | 中身 |
+|---|---|
+| `GET /api/backup` | DB の揃った控えを、1 つの SQLite の file で返す（[動かす](run.md) の「控えを取る」）。browser の中のページからの要求は断る |
+
+用語集を入れる口は API に無い。初めの中身は、server の binary の副命令で取り込む（[動かす](run.md) の「用語集を取り込む」）。

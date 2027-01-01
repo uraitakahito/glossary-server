@@ -26,6 +26,8 @@
 //! 用語集の正本を持つサーバー。
 //!
 //! - URL は `http://127.0.0.1:8815/`。
+//! - 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。
+//! - 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。
 //! - 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。
 //! - 本文を読めない時は、どの操作も 400（型は `SerializationException`）。
 //! - 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。
@@ -182,7 +184,15 @@
 //! pub async fn main() {
 //!    let config = GlossaryServerConfig::builder().build();
 //!    let app = GlossaryServer::builder(config)
+//!        .get_glossary(get_glossary)
 //!        .get_health(get_health)
+//!        .get_term(get_term)
+//!        .get_term_revision(get_term_revision)
+//!        .list_glossaries(list_glossaries)
+//!        .list_glossary_revisions(list_glossary_revisions)
+//!        .list_term_revisions(list_term_revisions)
+//!        .list_terms(list_terms)
+//!        .search_terms(search_terms)
 //!        .build()
 //!        .expect("failed to build an instance of GlossaryServer");
 //!
@@ -200,7 +210,39 @@
 //!
 //! use glossary_server_sdk::{input, output, error};
 //!
+//! async fn get_glossary(input: input::GetGlossaryInput) -> Result<output::GetGlossaryOutput, error::GetGlossaryError> {
+//!     todo!()
+//! }
+//!
 //! async fn get_health(input: input::GetHealthInput) -> Result<output::GetHealthOutput, error::GetHealthError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_term(input: input::GetTermInput) -> Result<output::GetTermOutput, error::GetTermError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_term_revision(input: input::GetTermRevisionInput) -> Result<output::GetTermRevisionOutput, error::GetTermRevisionError> {
+//!     todo!()
+//! }
+//!
+//! async fn list_glossaries(input: input::ListGlossariesInput) -> Result<output::ListGlossariesOutput, error::ListGlossariesError> {
+//!     todo!()
+//! }
+//!
+//! async fn list_glossary_revisions(input: input::ListGlossaryRevisionsInput) -> Result<output::ListGlossaryRevisionsOutput, error::ListGlossaryRevisionsError> {
+//!     todo!()
+//! }
+//!
+//! async fn list_term_revisions(input: input::ListTermRevisionsInput) -> Result<output::ListTermRevisionsOutput, error::ListTermRevisionsError> {
+//!     todo!()
+//! }
+//!
+//! async fn list_terms(input: input::ListTermsInput) -> Result<output::ListTermsOutput, error::ListTermsError> {
+//!     todo!()
+//! }
+//!
+//! async fn search_terms(input: input::SearchTermsInput) -> Result<output::SearchTermsOutput, error::SearchTermsError> {
 //!     todo!()
 //! }
 //!
@@ -267,6 +309,9 @@ pub mod error;
 
 /// Input structures for operations. Documentation on these types is copied from the model.
 pub mod input;
+
+/// Data structures used by operation inputs/outputs. Documentation on these types is copied from the model.
+pub mod model;
 
 /// All operations that this crate can perform.
 pub mod operation;

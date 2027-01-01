@@ -3,9 +3,895 @@
   "info": {
     "title": "glossary-server",
     "version": "2027-01-01",
-    "description": "用語集の正本を持つサーバー。\n\n- URL は `http://127.0.0.1:8815/`。\n- 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。\n- 本文を読めない時は、どの操作も 400（型は `SerializationException`）。\n- 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。\n- 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{\"message\": …}`。"
+    "description": "用語集の正本を持つサーバー。\n\n- URL は `http://127.0.0.1:8815/`。\n- 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。\n- 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。\n- 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。\n- 本文を読めない時は、どの操作も 400（型は `SerializationException`）。\n- 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。\n- 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{\"message\": …}`。"
   },
   "paths": {
+    "/api/glossaries": {
+      "get": {
+        "description": "用語集の一覧（名の順）。",
+        "operationId": "ListGlossaries",
+        "parameters": [
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "1 ページの数。",
+            "schema": {
+              "type": "number",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "1 ページの数。"
+            }
+          },
+          {
+            "name": "nextToken",
+            "in": "query",
+            "description": "次のページの印。",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "次のページの印。"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ListGlossaries 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListGlossariesResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "用語集"
+        ]
+      }
+    },
+    "/api/glossaries/{glossary}": {
+      "get": {
+        "description": "用語集 1 つ。",
+        "operationId": "GetGlossary",
+        "parameters": [
+          {
+            "name": "glossary",
+            "in": "path",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GetGlossary 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetGlossaryResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "用語集"
+        ]
+      }
+    },
+    "/api/glossaries/{glossary}/revisions": {
+      "get": {
+        "description": "用語集の版の履歴（新しい順）。",
+        "operationId": "ListGlossaryRevisions",
+        "parameters": [
+          {
+            "name": "glossary",
+            "in": "path",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+            },
+            "required": true
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "1 ページの数。",
+            "schema": {
+              "type": "number",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "1 ページの数。"
+            }
+          },
+          {
+            "name": "nextToken",
+            "in": "query",
+            "description": "次のページの印。",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "次のページの印。"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ListGlossaryRevisions 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListGlossaryRevisionsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "用語集"
+        ]
+      }
+    },
+    "/api/glossaries/{glossary}/terms": {
+      "get": {
+        "description": "用語集の用語の一覧（名の順。消した用語は出ない）。",
+        "operationId": "ListTerms",
+        "parameters": [
+          {
+            "name": "glossary",
+            "in": "path",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+            },
+            "required": true
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "1 ページの数。",
+            "schema": {
+              "type": "number",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "1 ページの数。"
+            }
+          },
+          {
+            "name": "nextToken",
+            "in": "query",
+            "description": "次のページの印。",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "次のページの印。"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ListTerms 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListTermsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "用語"
+        ]
+      }
+    },
+    "/api/glossaries/{glossary}/terms/{term}": {
+      "get": {
+        "description": "用語 1 つ（今の承認された版）。消した用語は 404。",
+        "operationId": "GetTerm",
+        "parameters": [
+          {
+            "name": "glossary",
+            "in": "path",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+            },
+            "required": true
+          },
+          {
+            "name": "term",
+            "in": "path",
+            "description": "用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GetTerm 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetTermResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "用語"
+        ]
+      }
+    },
+    "/api/glossaries/{glossary}/terms/{term}/revisions": {
+      "get": {
+        "description": "用語の版の履歴（新しい順。消した版も出る）。",
+        "operationId": "ListTermRevisions",
+        "parameters": [
+          {
+            "name": "glossary",
+            "in": "path",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+            },
+            "required": true
+          },
+          {
+            "name": "term",
+            "in": "path",
+            "description": "用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。"
+            },
+            "required": true
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "1 ページの数。",
+            "schema": {
+              "type": "number",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "1 ページの数。"
+            }
+          },
+          {
+            "name": "nextToken",
+            "in": "query",
+            "description": "次のページの印。",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "次のページの印。"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ListTermRevisions 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListTermRevisionsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "用語"
+        ]
+      }
+    },
+    "/api/glossaries/{glossary}/terms/{term}/revisions/{version}": {
+      "get": {
+        "description": "用語の版 1 つ。",
+        "operationId": "GetTermRevision",
+        "parameters": [
+          {
+            "name": "glossary",
+            "in": "path",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+            },
+            "required": true
+          },
+          {
+            "name": "term",
+            "in": "path",
+            "description": "用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。"
+            },
+            "required": true
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "description": "用語の版（小数 1 桁。`0.3`・`2.0`）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
+              "description": "用語の版（小数 1 桁。`0.3`・`2.0`）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GetTermRevision 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetTermRevisionResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "用語"
+        ]
+      }
+    },
+    "/api/terms": {
+      "get": {
+        "description": "用語を探す。`q` の字を、名・表示名・別名・説明のどれかに含む用語（英字は大文字・小文字を問わない）を、FQN の順に返す。\n`glossary` を付けると、その用語集の中だけを探す。消した用語は出ない。",
+        "operationId": "SearchTerms",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "探す字。",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "探す字。"
+            },
+            "required": true
+          },
+          {
+            "name": "glossary",
+            "in": "query",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+            }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "1 ページの数。",
+            "schema": {
+              "type": "number",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "1 ページの数。"
+            }
+          },
+          {
+            "name": "nextToken",
+            "in": "query",
+            "description": "次のページの印。",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "次のページの印。"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SearchTerms 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchTermsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "用語"
+        ]
+      }
+    },
     "/healthz": {
       "get": {
         "description": "動いているかと、glossary-server の今の時刻。ほかのサービス（IdP・authzdesk）が動いているかは見ない。",
@@ -82,6 +968,17 @@
           "message"
         ]
       },
+      "GetGlossaryResponseContent": {
+        "type": "object",
+        "properties": {
+          "glossary": {
+            "$ref": "#/components/schemas/Glossary"
+          }
+        },
+        "required": [
+          "glossary"
+        ]
+      },
       "GetHealthResponseContent": {
         "type": "object",
         "properties": {
@@ -105,9 +1002,207 @@
           "version"
         ]
       },
+      "GetTermResponseContent": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "$ref": "#/components/schemas/Term"
+          }
+        },
+        "required": [
+          "term"
+        ]
+      },
+      "GetTermRevisionResponseContent": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/TermRevision"
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "Glossary": {
+        "type": "object",
+        "description": "用語集。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "表示名。"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "説明（Markdown）。"
+          },
+          "revision": {
+            "type": "number",
+            "minimum": 1,
+            "description": "今の版の番号。"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "今の版になった時刻。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "description",
+          "displayName",
+          "name",
+          "revision",
+          "updatedAt"
+        ]
+      },
+      "GlossaryRevision": {
+        "type": "object",
+        "description": "用語集の版（表示名と説明の履歴）。",
+        "properties": {
+          "glossary": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+          },
+          "revision": {
+            "type": "number",
+            "minimum": 1,
+            "description": "用語集の版の番号（1 から）。"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "表示名。"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "説明（Markdown）。"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(import|create|proposal)$",
+            "description": "版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "createdAt",
+          "description",
+          "displayName",
+          "glossary",
+          "revision",
+          "source"
+        ]
+      },
       "InternalErrorResponseContent": {
         "type": "object",
         "description": "server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "ListGlossariesResponseContent": {
+        "type": "object",
+        "properties": {
+          "glossaries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Glossary"
+            }
+          },
+          "nextToken": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "次のページが在る時だけ。"
+          }
+        },
+        "required": [
+          "glossaries"
+        ]
+      },
+      "ListGlossaryRevisionsResponseContent": {
+        "type": "object",
+        "properties": {
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryRevision"
+            }
+          },
+          "nextToken": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "次のページが在る時だけ。"
+          }
+        },
+        "required": [
+          "revisions"
+        ]
+      },
+      "ListTermRevisionsResponseContent": {
+        "type": "object",
+        "properties": {
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TermRevision"
+            }
+          },
+          "nextToken": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "次のページが在る時だけ。"
+          }
+        },
+        "required": [
+          "revisions"
+        ]
+      },
+      "ListTermsResponseContent": {
+        "type": "object",
+        "properties": {
+          "terms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Term"
+            }
+          },
+          "nextToken": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "次のページが在る時だけ。"
+          }
+        },
+        "required": [
+          "terms"
+        ]
+      },
+      "NotFoundResponseContent": {
+        "type": "object",
+        "description": "名指した用語集・用語・版が無い。",
         "properties": {
           "message": {
             "type": "string"
@@ -129,12 +1224,219 @@
           "message"
         ]
       },
+      "SearchTermsResponseContent": {
+        "type": "object",
+        "properties": {
+          "terms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Term"
+            }
+          },
+          "nextToken": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "次のページが在る時だけ。"
+          }
+        },
+        "required": [
+          "terms"
+        ]
+      },
+      "Term": {
+        "type": "object",
+        "description": "用語（今の承認された版）。",
+        "properties": {
+          "fullyQualifiedName": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}\\.[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語の FQN（`<用語集の名>.<用語の名>`）。"
+          },
+          "glossary": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "表示名。"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "説明（Markdown）。"
+          },
+          "synonyms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "別名 1 つ。"
+            },
+            "maxItems": 50,
+            "description": "別名の並び。"
+          },
+          "status": {
+            "type": "string",
+            "pattern": "^Approved$",
+            "description": "用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
+            "description": "用語の版（小数 1 桁。`0.3`・`2.0`）。"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "今の版になった時刻。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "description",
+          "displayName",
+          "fullyQualifiedName",
+          "glossary",
+          "name",
+          "status",
+          "synonyms",
+          "updatedAt",
+          "version"
+        ]
+      },
+      "TermRevision": {
+        "type": "object",
+        "description": "用語の版 1 つ。",
+        "properties": {
+          "fullyQualifiedName": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}\\.[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語の FQN（`<用語集の名>.<用語の名>`）。"
+          },
+          "glossary": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "表示名。"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "説明（Markdown）。"
+          },
+          "synonyms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "別名 1 つ。"
+            },
+            "maxItems": 50,
+            "description": "別名の並び。"
+          },
+          "status": {
+            "type": "string",
+            "pattern": "^Approved$",
+            "description": "用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
+            "description": "用語の版（小数 1 桁。`0.3`・`2.0`）。"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "消した版か（消した用語は、今の用語の一覧に出ない。戻すと、次の版で `false` になる）。"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(import|create|proposal)$",
+            "description": "版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "createdAt",
+          "deleted",
+          "description",
+          "displayName",
+          "fullyQualifiedName",
+          "glossary",
+          "name",
+          "source",
+          "status",
+          "synonyms",
+          "version"
+        ]
+      },
       "UnavailableResponseContent": {
         "type": "object",
         "description": "混んでいる・時間がかかりすぎた。少し待って送り直す。",
         "properties": {
           "message": {
             "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "ValidationExceptionField": {
+        "type": "object",
+        "description": "Describes one specific validation failure for an input member.",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints."
+          },
+          "message": {
+            "type": "string",
+            "description": "A detailed description of the validation failure."
+          }
+        },
+        "required": [
+          "message",
+          "path"
+        ]
+      },
+      "ValidationExceptionResponseContent": {
+        "type": "object",
+        "description": "A standard error for input validation failures.\nThis should be thrown by services when a member of the input structure\nfalls outside of the modeled or documented constraints.",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "A summary of the validation failure."
+          },
+          "fieldList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationExceptionField"
+            },
+            "description": "A list of specific failures encountered while validating the input.\nA member can appear in this list more than once if it failed to satisfy multiple constraints."
           }
         },
         "required": [
@@ -147,6 +1449,14 @@
     {
       "name": "動いているか",
       "description": "サーバーが動いているか。"
+    },
+    {
+      "name": "用語集",
+      "description": "用語集と、その表示名・説明の履歴を読む。"
+    },
+    {
+      "name": "用語",
+      "description": "承認された用語と、その版の履歴を読む・探す。"
     }
   ]
 }

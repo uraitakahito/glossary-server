@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # image が、空の image の中で起き、/healthz に答え、外の Host と browser からの書き込みと大きすぎる本文を断り、
-# 止める合図で自分から終わり、同じ volume で起こし直せるかを見る。断る答えは restJson1 の形（X-Amzn-Errortype）。
-# 用語を書いて読み返す確かめは、操作を足す版で足す。
+# 作り物の用語集を取り込んで読み返し、控え（/api/backup）を取れ、止める合図で自分から終わり、同じ volume で起こし直しても
+# 用語が残るかを見る。断る答えは restJson1 の形（X-Amzn-Errortype）。取り込む用語は作り物だけ（試験の材料と同じ file）。
 # 使い方: ci/smoke-image.sh <image>
 # container の名は smoke-glossary-server にする（.claude/roles/config.jsonc の環境 glossary-server の match（--name glossary-server.box・
 # -v glossary-server-data* など）に当てないため）。
@@ -18,6 +18,9 @@ name=${SMOKE_NAME:-smoke-glossary-server}
 port=${SMOKE_PORT:-18880}
 url=http://127.0.0.1:$port
 tmp=${RUNNER_TEMP:-/tmp}
+here=$(cd "$(dirname "$0")" && pwd)
+# 取り込む材料（作り物の用語集 example）。
+terms=$here/../crates/server/tests/data/example.json
 
 up() {
   for _ in $(seq 1 40); do
@@ -53,6 +56,19 @@ done
 head -c $((4 * 1024 * 1024 + 1)) /dev/zero >"$tmp/large.bin"
 test "$(code -X POST -H 'Content-Type: application/json' --data-binary "@$tmp/large.bin" "$url/healthz")" = 413
 rm -f "$tmp/large.bin"
+# 作り物の用語集を取り込む（動いたままの container の中で副命令を打ち、file は標準入力で渡す）。読む口から、同じ版で読める。
+docker exec -i "$name" /glossary-server import --glossary example --display-name '見本の用語集' - <"$terms"
+curl -fsS "$url/api/glossaries/example/terms/sample-term" >"$tmp/term.json"
+jq -e '.term.fullyQualifiedName == "example.sample-term" and .term.version == "1.2" and .term.status == "Approved"' "$tmp/term.json" >/dev/null
+# 同じ用語集は 2 度取り込めない（取り込みは用語集 1 つに 1 度）。
+if docker exec -i "$name" /glossary-server import --glossary example - <"$terms"; then
+  echo "NG: 同じ用語集を 2 度取り込めた" >&2
+  exit 1
+fi
+# 控えは SQLite の file（頭が決まった字 `SQLite format 3`）。
+curl -fsS -o "$tmp/backup.db" "$url/api/backup"
+test "$(head -c 15 "$tmp/backup.db")" = 'SQLite format 3'
+rm -f "$tmp/backup.db"
 # 止める合図（SIGTERM）で、自分から終わるか（PID 1 は受け口が無いと合図を無視する）。
 docker stop "$name"
 test "$(docker inspect -f '{{.State.ExitCode}}' "$name")" = 0
@@ -65,4 +81,7 @@ rm -f "$logs"
 # 起こし直しても、volume の DB を開ける（当てた移行をもう一度当てようとして落ちない）。
 docker start "$name"
 up
+# 起こし直しても、取り込んだ用語が残っている。
+curl -fsS "$url/api/glossaries/example/terms" >"$tmp/terms.json"
+jq -e '[.terms[].name] == ["alpha-term", "beta-term", "sample-term"]' "$tmp/terms.json" >/dev/null
 echo "image は動く: ${image}"

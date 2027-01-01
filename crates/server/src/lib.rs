@@ -2,11 +2,16 @@
 //!
 //! 定義（model/）から作った骨（crates/glossary-server-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
 //! 画面は持たない（glossary-view が API を読んで描く）。
-//! 用語集と用語の操作は、後の段で足す。
+//! 今在るのは読む操作と、取り込み（[`import`]）・控え（[`hand`]）。書く操作（提案・承認）は、後の段で足す。
 pub mod db;
 mod errors;
 mod generated;
+mod glossaries;
 mod guard;
+mod hand;
+pub mod import;
+mod page;
+mod terms;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -34,12 +39,27 @@ pub fn app(db: Arc<Db>) -> Router {
 }
 
 /// 動かす Router。DB は、どの handler も同じ物を使う。
-pub fn app_with(_db: Arc<Db>, timeout: Duration) -> Router {
+pub fn app_with(db: Arc<Db>, timeout: Duration) -> Router {
+    // handler に DB を渡す（どの操作も同じ形: 入力だけを受け、DB は閉じ込めた写しを使う）。
+    macro_rules! with_db {
+        ($handler:path) => {{
+            let db = db.clone();
+            move |input| $handler(db.clone(), input)
+        }};
+    }
     let generated = GlossaryServer::builder(GlossaryServerConfig::builder().build())
         .get_health(get_health)
+        .list_glossaries(with_db!(glossaries::list_glossaries))
+        .get_glossary(with_db!(glossaries::get_glossary))
+        .list_glossary_revisions(with_db!(glossaries::list_glossary_revisions))
+        .list_terms(with_db!(terms::list_terms))
+        .get_term(with_db!(terms::get_term))
+        .list_term_revisions(with_db!(terms::list_term_revisions))
+        .get_term_revision(with_db!(terms::get_term_revision))
+        .search_terms(with_db!(terms::search_terms))
         .build()
         .expect("どの操作にも handler がある");
-    Router::new()
+    hand::routes(db.clone())
         .fallback_service(Generated::new(generated))
         .layer(middleware::from_fn(guard::limit))
         .layer(middleware::from_fn_with_state(timeout, guard::timeout))

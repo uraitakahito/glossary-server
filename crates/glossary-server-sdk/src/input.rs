@@ -13,6 +13,293 @@ impl GetHealthInput {
         crate::input::get_health_input::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListGlossariesInput {
+    /// 1 ページの数。
+    pub max_results: ::std::option::Option<i32>,
+    /// 次のページの印。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListGlossariesInput {
+    /// 1 ページの数。
+    pub fn max_results(&self) -> ::std::option::Option<i32> {
+        self.max_results
+    }
+    /// 次のページの印。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ListGlossariesInput {
+    type Unconstrained = crate::input::list_glossaries_input_internal::Builder;
+}
+impl ListGlossariesInput {
+    /// Creates a new builder-style object to manufacture [`ListGlossariesInput`](crate::input::ListGlossariesInput).
+    pub fn builder() -> crate::input::list_glossaries_input::Builder {
+        crate::input::list_glossaries_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetGlossaryInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub glossary: ::std::string::String,
+}
+impl GetGlossaryInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub fn glossary(&self) -> &str {
+        use std::ops::Deref;
+        self.glossary.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::GetGlossaryInput {
+    type Unconstrained = crate::input::get_glossary_input_internal::Builder;
+}
+impl GetGlossaryInput {
+    /// Creates a new builder-style object to manufacture [`GetGlossaryInput`](crate::input::GetGlossaryInput).
+    pub fn builder() -> crate::input::get_glossary_input::Builder {
+        crate::input::get_glossary_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListGlossaryRevisionsInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub glossary: ::std::string::String,
+    /// 1 ページの数。
+    pub max_results: ::std::option::Option<i32>,
+    /// 次のページの印。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListGlossaryRevisionsInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub fn glossary(&self) -> &str {
+        use std::ops::Deref;
+        self.glossary.deref()
+    }
+    /// 1 ページの数。
+    pub fn max_results(&self) -> ::std::option::Option<i32> {
+        self.max_results
+    }
+    /// 次のページの印。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ListGlossaryRevisionsInput {
+    type Unconstrained = crate::input::list_glossary_revisions_input_internal::Builder;
+}
+impl ListGlossaryRevisionsInput {
+    /// Creates a new builder-style object to manufacture [`ListGlossaryRevisionsInput`](crate::input::ListGlossaryRevisionsInput).
+    pub fn builder() -> crate::input::list_glossary_revisions_input::Builder {
+        crate::input::list_glossary_revisions_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListTermsInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub glossary: ::std::string::String,
+    /// 1 ページの数。
+    pub max_results: ::std::option::Option<i32>,
+    /// 次のページの印。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListTermsInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub fn glossary(&self) -> &str {
+        use std::ops::Deref;
+        self.glossary.deref()
+    }
+    /// 1 ページの数。
+    pub fn max_results(&self) -> ::std::option::Option<i32> {
+        self.max_results
+    }
+    /// 次のページの印。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ListTermsInput {
+    type Unconstrained = crate::input::list_terms_input_internal::Builder;
+}
+impl ListTermsInput {
+    /// Creates a new builder-style object to manufacture [`ListTermsInput`](crate::input::ListTermsInput).
+    pub fn builder() -> crate::input::list_terms_input::Builder {
+        crate::input::list_terms_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetTermInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub glossary: ::std::string::String,
+    /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+    pub term: ::std::string::String,
+}
+impl GetTermInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub fn glossary(&self) -> &str {
+        use std::ops::Deref;
+        self.glossary.deref()
+    }
+    /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+    pub fn term(&self) -> &str {
+        use std::ops::Deref;
+        self.term.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::GetTermInput {
+    type Unconstrained = crate::input::get_term_input_internal::Builder;
+}
+impl GetTermInput {
+    /// Creates a new builder-style object to manufacture [`GetTermInput`](crate::input::GetTermInput).
+    pub fn builder() -> crate::input::get_term_input::Builder {
+        crate::input::get_term_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListTermRevisionsInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub glossary: ::std::string::String,
+    /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+    pub term: ::std::string::String,
+    /// 1 ページの数。
+    pub max_results: ::std::option::Option<i32>,
+    /// 次のページの印。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListTermRevisionsInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub fn glossary(&self) -> &str {
+        use std::ops::Deref;
+        self.glossary.deref()
+    }
+    /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+    pub fn term(&self) -> &str {
+        use std::ops::Deref;
+        self.term.deref()
+    }
+    /// 1 ページの数。
+    pub fn max_results(&self) -> ::std::option::Option<i32> {
+        self.max_results
+    }
+    /// 次のページの印。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ListTermRevisionsInput {
+    type Unconstrained = crate::input::list_term_revisions_input_internal::Builder;
+}
+impl ListTermRevisionsInput {
+    /// Creates a new builder-style object to manufacture [`ListTermRevisionsInput`](crate::input::ListTermRevisionsInput).
+    pub fn builder() -> crate::input::list_term_revisions_input::Builder {
+        crate::input::list_term_revisions_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetTermRevisionInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub glossary: ::std::string::String,
+    /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+    pub term: ::std::string::String,
+    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    pub version: ::std::string::String,
+}
+impl GetTermRevisionInput {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub fn glossary(&self) -> &str {
+        use std::ops::Deref;
+        self.glossary.deref()
+    }
+    /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+    pub fn term(&self) -> &str {
+        use std::ops::Deref;
+        self.term.deref()
+    }
+    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    pub fn version(&self) -> &str {
+        use std::ops::Deref;
+        self.version.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::GetTermRevisionInput {
+    type Unconstrained = crate::input::get_term_revision_input_internal::Builder;
+}
+impl GetTermRevisionInput {
+    /// Creates a new builder-style object to manufacture [`GetTermRevisionInput`](crate::input::GetTermRevisionInput).
+    pub fn builder() -> crate::input::get_term_revision_input::Builder {
+        crate::input::get_term_revision_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct SearchTermsInput {
+    /// 探す字。
+    pub q: ::std::string::String,
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub glossary: ::std::option::Option<::std::string::String>,
+    /// 1 ページの数。
+    pub max_results: ::std::option::Option<i32>,
+    /// 次のページの印。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl SearchTermsInput {
+    /// 探す字。
+    pub fn q(&self) -> &str {
+        use std::ops::Deref;
+        self.q.deref()
+    }
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub fn glossary(&self) -> ::std::option::Option<&str> {
+        self.glossary.as_deref()
+    }
+    /// 1 ページの数。
+    pub fn max_results(&self) -> ::std::option::Option<i32> {
+        self.max_results
+    }
+    /// 次のページの印。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::SearchTermsInput {
+    type Unconstrained = crate::input::search_terms_input_internal::Builder;
+}
+impl SearchTermsInput {
+    /// Creates a new builder-style object to manufacture [`SearchTermsInput`](crate::input::SearchTermsInput).
+    pub fn builder() -> crate::input::search_terms_input::Builder {
+        crate::input::search_terms_input::Builder::default()
+    }
+}
 /// See [`GetHealthInput`](crate::input::GetHealthInput).
 pub(crate) mod get_health_input_internal {
 
@@ -52,6 +339,1843 @@ pub mod get_health_input {
         }
         fn build_enforcing_required_and_enum_traits(self) -> crate::input::GetHealthInput {
             crate::input::GetHealthInput {}
+        }
+    }
+}
+/// See [`ListGlossariesInput`](crate::input::ListGlossariesInput).
+pub(crate) mod list_glossaries_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation occurred building member `max_results` when building `ListGlossariesInput`.
+        #[doc(hidden)]
+        MaxResults(crate::model::max_results_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `next_token` when building `ListGlossariesInput`.
+        #[doc(hidden)]
+        NextToken(crate::model::next_token_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListGlossariesInput`"),
+                ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListGlossariesInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::MaxResults(inner) => {
+                    inner.as_validation_exception_field(path + "/maxResults")
+                }
+                ConstraintViolation::NextToken(inner) => {
+                    inner.as_validation_exception_field(path + "/nextToken")
+                }
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ListGlossariesInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListGlossariesInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListGlossariesInput`](crate::input::ListGlossariesInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) max_results:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
+        pub(crate) next_token:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+    }
+    impl Builder {
+        /// 1 ページの数。
+        pub(crate) fn set_max_results(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::MaxResults>,
+                >,
+            >,
+        ) -> Self {
+            self.max_results = input.map(|v| v.into());
+            self
+        }
+        /// 次のページの印。
+        pub(crate) fn set_next_token(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+            >,
+        ) -> Self {
+            self.next_token = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ListGlossariesInput`](crate::input::ListGlossariesInput).
+        ///
+        /// The builder fails to construct a [`ListGlossariesInput`](crate::input::ListGlossariesInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::ListGlossariesInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ListGlossariesInput, ConstraintViolation> {
+            Ok(crate::input::ListGlossariesInput {
+                max_results: self
+                    .max_results
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::MaxResults))
+                    .transpose()?
+                    .map(|v: crate::model::MaxResults| v.into()),
+                next_token: self
+                    .next_token
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::NextToken))
+                    .transpose()?
+                    .map(|v: crate::model::NextToken| v.into()),
+            })
+        }
+    }
+}
+/// See [`ListGlossariesInput`](crate::input::ListGlossariesInput).
+pub mod list_glossaries_input {
+
+    impl ::std::convert::From<Builder> for crate::input::ListGlossariesInput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListGlossariesInput`](crate::input::ListGlossariesInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) max_results: ::std::option::Option<i32>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 1 ページの数。
+        pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.max_results = input;
+            self
+        }
+        /// 次のページの印。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListGlossariesInput`](crate::input::ListGlossariesInput).
+        pub fn build(self) -> crate::input::ListGlossariesInput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::input::ListGlossariesInput {
+            crate::input::ListGlossariesInput {
+                max_results: self.max_results,
+                next_token: self.next_token,
+            }
+        }
+    }
+}
+/// See [`GetGlossaryInput`](crate::input::GetGlossaryInput).
+pub(crate) mod get_glossary_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `GetGlossaryInput`.
+        MissingGlossary,
+        /// Constraint violation occurred building member `glossary` when building `GetGlossaryInput`.
+        #[doc(hidden)]
+        Glossary(crate::model::glossary_name_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `GetGlossaryInput`"),
+                ConstraintViolation::Glossary(_) => write!(f, "constraint violation occurred building member `glossary` when building `GetGlossaryInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingGlossary => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/glossary' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/glossary",
+                                            },
+            ConstraintViolation::Glossary(inner) => inner.as_validation_exception_field(path + "/glossary"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::GetGlossaryInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetGlossaryInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetGlossaryInput`](crate::input::GetGlossaryInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) glossary:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::GlossaryName>>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub(crate) fn set_glossary(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::GlossaryName>,
+            >,
+        ) -> Self {
+            self.glossary = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`GetGlossaryInput`](crate::input::GetGlossaryInput).
+        ///
+        /// The builder fails to construct a [`GetGlossaryInput`](crate::input::GetGlossaryInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::GetGlossaryInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::GetGlossaryInput, ConstraintViolation> {
+            Ok(crate::input::GetGlossaryInput {
+                glossary: self
+                    .glossary
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Glossary))
+                    .transpose()?
+                    .map(|v: crate::model::GlossaryName| v.into())
+                    .ok_or(ConstraintViolation::MissingGlossary)?,
+            })
+        }
+    }
+}
+/// See [`GetGlossaryInput`](crate::input::GetGlossaryInput).
+pub mod get_glossary_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `GetGlossaryInput`.
+        MissingGlossary,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `GetGlossaryInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetGlossaryInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetGlossaryInput`](crate::input::GetGlossaryInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub fn glossary(mut self, input: ::std::string::String) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetGlossaryInput`](crate::input::GetGlossaryInput).
+        ///
+        /// The builder fails to construct a [`GetGlossaryInput`](crate::input::GetGlossaryInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::GetGlossaryInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::GetGlossaryInput, ConstraintViolation> {
+            Ok(crate::input::GetGlossaryInput {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+            })
+        }
+    }
+}
+/// See [`ListGlossaryRevisionsInput`](crate::input::ListGlossaryRevisionsInput).
+pub(crate) mod list_glossary_revisions_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `ListGlossaryRevisionsInput`.
+        MissingGlossary,
+        /// Constraint violation occurred building member `glossary` when building `ListGlossaryRevisionsInput`.
+        #[doc(hidden)]
+        Glossary(crate::model::glossary_name_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `max_results` when building `ListGlossaryRevisionsInput`.
+        #[doc(hidden)]
+        MaxResults(crate::model::max_results_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `next_token` when building `ListGlossaryRevisionsInput`.
+        #[doc(hidden)]
+        NextToken(crate::model::next_token_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `ListGlossaryRevisionsInput`"),
+                ConstraintViolation::Glossary(_) => write!(f, "constraint violation occurred building member `glossary` when building `ListGlossaryRevisionsInput`"),
+                ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListGlossaryRevisionsInput`"),
+                ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListGlossaryRevisionsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingGlossary => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/glossary' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/glossary",
+                                            },
+            ConstraintViolation::Glossary(inner) => inner.as_validation_exception_field(path + "/glossary"),
+            ConstraintViolation::MaxResults(inner) => inner.as_validation_exception_field(path + "/maxResults"),
+            ConstraintViolation::NextToken(inner) => inner.as_validation_exception_field(path + "/nextToken"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ListGlossaryRevisionsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListGlossaryRevisionsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListGlossaryRevisionsInput`](crate::input::ListGlossaryRevisionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) glossary:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::GlossaryName>>,
+        pub(crate) max_results:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
+        pub(crate) next_token:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub(crate) fn set_glossary(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::GlossaryName>,
+            >,
+        ) -> Self {
+            self.glossary = Some(input.into());
+            self
+        }
+        /// 1 ページの数。
+        pub(crate) fn set_max_results(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::MaxResults>,
+                >,
+            >,
+        ) -> Self {
+            self.max_results = input.map(|v| v.into());
+            self
+        }
+        /// 次のページの印。
+        pub(crate) fn set_next_token(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+            >,
+        ) -> Self {
+            self.next_token = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ListGlossaryRevisionsInput`](crate::input::ListGlossaryRevisionsInput).
+        ///
+        /// The builder fails to construct a [`ListGlossaryRevisionsInput`](crate::input::ListGlossaryRevisionsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(
+            self,
+        ) -> Result<crate::input::ListGlossaryRevisionsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ListGlossaryRevisionsInput, ConstraintViolation> {
+            Ok(crate::input::ListGlossaryRevisionsInput {
+                glossary: self
+                    .glossary
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Glossary))
+                    .transpose()?
+                    .map(|v: crate::model::GlossaryName| v.into())
+                    .ok_or(ConstraintViolation::MissingGlossary)?,
+                max_results: self
+                    .max_results
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::MaxResults))
+                    .transpose()?
+                    .map(|v: crate::model::MaxResults| v.into()),
+                next_token: self
+                    .next_token
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::NextToken))
+                    .transpose()?
+                    .map(|v: crate::model::NextToken| v.into()),
+            })
+        }
+    }
+}
+/// See [`ListGlossaryRevisionsInput`](crate::input::ListGlossaryRevisionsInput).
+pub mod list_glossary_revisions_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `ListGlossaryRevisionsInput`.
+        MissingGlossary,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `ListGlossaryRevisionsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListGlossaryRevisionsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListGlossaryRevisionsInput`](crate::input::ListGlossaryRevisionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<::std::string::String>,
+        pub(crate) max_results: ::std::option::Option<i32>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub fn glossary(mut self, input: ::std::string::String) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// 1 ページの数。
+        pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.max_results = input;
+            self
+        }
+        /// 次のページの印。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListGlossaryRevisionsInput`](crate::input::ListGlossaryRevisionsInput).
+        ///
+        /// The builder fails to construct a [`ListGlossaryRevisionsInput`](crate::input::ListGlossaryRevisionsInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(
+            self,
+        ) -> Result<crate::input::ListGlossaryRevisionsInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::ListGlossaryRevisionsInput, ConstraintViolation> {
+            Ok(crate::input::ListGlossaryRevisionsInput {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+                max_results: self.max_results,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`ListTermsInput`](crate::input::ListTermsInput).
+pub(crate) mod list_terms_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `ListTermsInput`.
+        MissingGlossary,
+        /// Constraint violation occurred building member `glossary` when building `ListTermsInput`.
+        #[doc(hidden)]
+        Glossary(crate::model::glossary_name_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `max_results` when building `ListTermsInput`.
+        #[doc(hidden)]
+        MaxResults(crate::model::max_results_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `next_token` when building `ListTermsInput`.
+        #[doc(hidden)]
+        NextToken(crate::model::next_token_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `ListTermsInput`"),
+                ConstraintViolation::Glossary(_) => write!(f, "constraint violation occurred building member `glossary` when building `ListTermsInput`"),
+                ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListTermsInput`"),
+                ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListTermsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingGlossary => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/glossary' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/glossary",
+                                            },
+            ConstraintViolation::Glossary(inner) => inner.as_validation_exception_field(path + "/glossary"),
+            ConstraintViolation::MaxResults(inner) => inner.as_validation_exception_field(path + "/maxResults"),
+            ConstraintViolation::NextToken(inner) => inner.as_validation_exception_field(path + "/nextToken"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ListTermsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListTermsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListTermsInput`](crate::input::ListTermsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) glossary:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::GlossaryName>>,
+        pub(crate) max_results:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
+        pub(crate) next_token:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub(crate) fn set_glossary(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::GlossaryName>,
+            >,
+        ) -> Self {
+            self.glossary = Some(input.into());
+            self
+        }
+        /// 1 ページの数。
+        pub(crate) fn set_max_results(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::MaxResults>,
+                >,
+            >,
+        ) -> Self {
+            self.max_results = input.map(|v| v.into());
+            self
+        }
+        /// 次のページの印。
+        pub(crate) fn set_next_token(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+            >,
+        ) -> Self {
+            self.next_token = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ListTermsInput`](crate::input::ListTermsInput).
+        ///
+        /// The builder fails to construct a [`ListTermsInput`](crate::input::ListTermsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::ListTermsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ListTermsInput, ConstraintViolation> {
+            Ok(crate::input::ListTermsInput {
+                glossary: self
+                    .glossary
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Glossary))
+                    .transpose()?
+                    .map(|v: crate::model::GlossaryName| v.into())
+                    .ok_or(ConstraintViolation::MissingGlossary)?,
+                max_results: self
+                    .max_results
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::MaxResults))
+                    .transpose()?
+                    .map(|v: crate::model::MaxResults| v.into()),
+                next_token: self
+                    .next_token
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::NextToken))
+                    .transpose()?
+                    .map(|v: crate::model::NextToken| v.into()),
+            })
+        }
+    }
+}
+/// See [`ListTermsInput`](crate::input::ListTermsInput).
+pub mod list_terms_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `ListTermsInput`.
+        MissingGlossary,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(
+                    f,
+                    "`glossary` was not provided but it is required when building `ListTermsInput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListTermsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListTermsInput`](crate::input::ListTermsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<::std::string::String>,
+        pub(crate) max_results: ::std::option::Option<i32>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub fn glossary(mut self, input: ::std::string::String) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// 1 ページの数。
+        pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.max_results = input;
+            self
+        }
+        /// 次のページの印。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListTermsInput`](crate::input::ListTermsInput).
+        ///
+        /// The builder fails to construct a [`ListTermsInput`](crate::input::ListTermsInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::ListTermsInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::ListTermsInput, ConstraintViolation> {
+            Ok(crate::input::ListTermsInput {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+                max_results: self.max_results,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`GetTermInput`](crate::input::GetTermInput).
+pub(crate) mod get_term_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `GetTermInput`.
+        MissingGlossary,
+        /// Constraint violation occurred building member `glossary` when building `GetTermInput`.
+        #[doc(hidden)]
+        Glossary(crate::model::glossary_name_internal::ConstraintViolation),
+        /// `term` was not provided but it is required when building `GetTermInput`.
+        MissingTerm,
+        /// Constraint violation occurred building member `term` when building `GetTermInput`.
+        #[doc(hidden)]
+        Term(crate::model::term_name_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `GetTermInput`"),
+                ConstraintViolation::Glossary(_) => write!(f, "constraint violation occurred building member `glossary` when building `GetTermInput`"),
+                ConstraintViolation::MissingTerm => write!(f, "`term` was not provided but it is required when building `GetTermInput`"),
+                ConstraintViolation::Term(_) => write!(f, "constraint violation occurred building member `term` when building `GetTermInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingGlossary => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/glossary' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/glossary",
+                                            },
+            ConstraintViolation::Glossary(inner) => inner.as_validation_exception_field(path + "/glossary"),
+            ConstraintViolation::MissingTerm => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/term' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/term",
+                                            },
+            ConstraintViolation::Term(inner) => inner.as_validation_exception_field(path + "/term"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::GetTermInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetTermInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetTermInput`](crate::input::GetTermInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) glossary:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::GlossaryName>>,
+        pub(crate) term:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::TermName>>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub(crate) fn set_glossary(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::GlossaryName>,
+            >,
+        ) -> Self {
+            self.glossary = Some(input.into());
+            self
+        }
+        /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+        pub(crate) fn set_term(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::TermName>,
+            >,
+        ) -> Self {
+            self.term = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`GetTermInput`](crate::input::GetTermInput).
+        ///
+        /// The builder fails to construct a [`GetTermInput`](crate::input::GetTermInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::GetTermInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::GetTermInput, ConstraintViolation> {
+            Ok(crate::input::GetTermInput {
+                glossary: self
+                    .glossary
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Glossary))
+                    .transpose()?
+                    .map(|v: crate::model::GlossaryName| v.into())
+                    .ok_or(ConstraintViolation::MissingGlossary)?,
+                term: self
+                    .term
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Term))
+                    .transpose()?
+                    .map(|v: crate::model::TermName| v.into())
+                    .ok_or(ConstraintViolation::MissingTerm)?,
+            })
+        }
+    }
+}
+/// See [`GetTermInput`](crate::input::GetTermInput).
+pub mod get_term_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `GetTermInput`.
+        MissingGlossary,
+        /// `term` was not provided but it is required when building `GetTermInput`.
+        MissingTerm,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(
+                    f,
+                    "`glossary` was not provided but it is required when building `GetTermInput`"
+                ),
+                ConstraintViolation::MissingTerm => write!(
+                    f,
+                    "`term` was not provided but it is required when building `GetTermInput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetTermInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetTermInput`](crate::input::GetTermInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<::std::string::String>,
+        pub(crate) term: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub fn glossary(mut self, input: ::std::string::String) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+        pub fn term(mut self, input: ::std::string::String) -> Self {
+            self.term = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetTermInput`](crate::input::GetTermInput).
+        ///
+        /// The builder fails to construct a [`GetTermInput`](crate::input::GetTermInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::GetTermInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::GetTermInput, ConstraintViolation> {
+            Ok(crate::input::GetTermInput {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+                term: self.term.ok_or(ConstraintViolation::MissingTerm)?,
+            })
+        }
+    }
+}
+/// See [`ListTermRevisionsInput`](crate::input::ListTermRevisionsInput).
+pub(crate) mod list_term_revisions_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `ListTermRevisionsInput`.
+        MissingGlossary,
+        /// Constraint violation occurred building member `glossary` when building `ListTermRevisionsInput`.
+        #[doc(hidden)]
+        Glossary(crate::model::glossary_name_internal::ConstraintViolation),
+        /// `term` was not provided but it is required when building `ListTermRevisionsInput`.
+        MissingTerm,
+        /// Constraint violation occurred building member `term` when building `ListTermRevisionsInput`.
+        #[doc(hidden)]
+        Term(crate::model::term_name_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `max_results` when building `ListTermRevisionsInput`.
+        #[doc(hidden)]
+        MaxResults(crate::model::max_results_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `next_token` when building `ListTermRevisionsInput`.
+        #[doc(hidden)]
+        NextToken(crate::model::next_token_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `ListTermRevisionsInput`"),
+                ConstraintViolation::Glossary(_) => write!(f, "constraint violation occurred building member `glossary` when building `ListTermRevisionsInput`"),
+                ConstraintViolation::MissingTerm => write!(f, "`term` was not provided but it is required when building `ListTermRevisionsInput`"),
+                ConstraintViolation::Term(_) => write!(f, "constraint violation occurred building member `term` when building `ListTermRevisionsInput`"),
+                ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListTermRevisionsInput`"),
+                ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListTermRevisionsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingGlossary => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/glossary' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/glossary",
+                                            },
+            ConstraintViolation::Glossary(inner) => inner.as_validation_exception_field(path + "/glossary"),
+            ConstraintViolation::MissingTerm => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/term' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/term",
+                                            },
+            ConstraintViolation::Term(inner) => inner.as_validation_exception_field(path + "/term"),
+            ConstraintViolation::MaxResults(inner) => inner.as_validation_exception_field(path + "/maxResults"),
+            ConstraintViolation::NextToken(inner) => inner.as_validation_exception_field(path + "/nextToken"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ListTermRevisionsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListTermRevisionsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListTermRevisionsInput`](crate::input::ListTermRevisionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) glossary:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::GlossaryName>>,
+        pub(crate) term:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::TermName>>,
+        pub(crate) max_results:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
+        pub(crate) next_token:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub(crate) fn set_glossary(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::GlossaryName>,
+            >,
+        ) -> Self {
+            self.glossary = Some(input.into());
+            self
+        }
+        /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+        pub(crate) fn set_term(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::TermName>,
+            >,
+        ) -> Self {
+            self.term = Some(input.into());
+            self
+        }
+        /// 1 ページの数。
+        pub(crate) fn set_max_results(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::MaxResults>,
+                >,
+            >,
+        ) -> Self {
+            self.max_results = input.map(|v| v.into());
+            self
+        }
+        /// 次のページの印。
+        pub(crate) fn set_next_token(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+            >,
+        ) -> Self {
+            self.next_token = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ListTermRevisionsInput`](crate::input::ListTermRevisionsInput).
+        ///
+        /// The builder fails to construct a [`ListTermRevisionsInput`](crate::input::ListTermRevisionsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::ListTermRevisionsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ListTermRevisionsInput, ConstraintViolation> {
+            Ok(crate::input::ListTermRevisionsInput {
+                glossary: self
+                    .glossary
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Glossary))
+                    .transpose()?
+                    .map(|v: crate::model::GlossaryName| v.into())
+                    .ok_or(ConstraintViolation::MissingGlossary)?,
+                term: self
+                    .term
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Term))
+                    .transpose()?
+                    .map(|v: crate::model::TermName| v.into())
+                    .ok_or(ConstraintViolation::MissingTerm)?,
+                max_results: self
+                    .max_results
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::MaxResults))
+                    .transpose()?
+                    .map(|v: crate::model::MaxResults| v.into()),
+                next_token: self
+                    .next_token
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::NextToken))
+                    .transpose()?
+                    .map(|v: crate::model::NextToken| v.into()),
+            })
+        }
+    }
+}
+/// See [`ListTermRevisionsInput`](crate::input::ListTermRevisionsInput).
+pub mod list_term_revisions_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `ListTermRevisionsInput`.
+        MissingGlossary,
+        /// `term` was not provided but it is required when building `ListTermRevisionsInput`.
+        MissingTerm,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `ListTermRevisionsInput`"),
+                ConstraintViolation::MissingTerm => write!(f, "`term` was not provided but it is required when building `ListTermRevisionsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListTermRevisionsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListTermRevisionsInput`](crate::input::ListTermRevisionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<::std::string::String>,
+        pub(crate) term: ::std::option::Option<::std::string::String>,
+        pub(crate) max_results: ::std::option::Option<i32>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub fn glossary(mut self, input: ::std::string::String) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+        pub fn term(mut self, input: ::std::string::String) -> Self {
+            self.term = Some(input);
+            self
+        }
+        /// 1 ページの数。
+        pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.max_results = input;
+            self
+        }
+        /// 次のページの印。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListTermRevisionsInput`](crate::input::ListTermRevisionsInput).
+        ///
+        /// The builder fails to construct a [`ListTermRevisionsInput`](crate::input::ListTermRevisionsInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::ListTermRevisionsInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::ListTermRevisionsInput, ConstraintViolation> {
+            Ok(crate::input::ListTermRevisionsInput {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+                term: self.term.ok_or(ConstraintViolation::MissingTerm)?,
+                max_results: self.max_results,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`GetTermRevisionInput`](crate::input::GetTermRevisionInput).
+pub(crate) mod get_term_revision_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `GetTermRevisionInput`.
+        MissingGlossary,
+        /// Constraint violation occurred building member `glossary` when building `GetTermRevisionInput`.
+        #[doc(hidden)]
+        Glossary(crate::model::glossary_name_internal::ConstraintViolation),
+        /// `term` was not provided but it is required when building `GetTermRevisionInput`.
+        MissingTerm,
+        /// Constraint violation occurred building member `term` when building `GetTermRevisionInput`.
+        #[doc(hidden)]
+        Term(crate::model::term_name_internal::ConstraintViolation),
+        /// `version` was not provided but it is required when building `GetTermRevisionInput`.
+        MissingVersion,
+        /// Constraint violation occurred building member `version` when building `GetTermRevisionInput`.
+        #[doc(hidden)]
+        Version(crate::model::term_version_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `GetTermRevisionInput`"),
+                ConstraintViolation::Glossary(_) => write!(f, "constraint violation occurred building member `glossary` when building `GetTermRevisionInput`"),
+                ConstraintViolation::MissingTerm => write!(f, "`term` was not provided but it is required when building `GetTermRevisionInput`"),
+                ConstraintViolation::Term(_) => write!(f, "constraint violation occurred building member `term` when building `GetTermRevisionInput`"),
+                ConstraintViolation::MissingVersion => write!(f, "`version` was not provided but it is required when building `GetTermRevisionInput`"),
+                ConstraintViolation::Version(_) => write!(f, "constraint violation occurred building member `version` when building `GetTermRevisionInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingGlossary => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/glossary' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/glossary",
+                                            },
+            ConstraintViolation::Glossary(inner) => inner.as_validation_exception_field(path + "/glossary"),
+            ConstraintViolation::MissingTerm => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/term' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/term",
+                                            },
+            ConstraintViolation::Term(inner) => inner.as_validation_exception_field(path + "/term"),
+            ConstraintViolation::MissingVersion => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/version' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/version",
+                                            },
+            ConstraintViolation::Version(inner) => inner.as_validation_exception_field(path + "/version"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::GetTermRevisionInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetTermRevisionInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetTermRevisionInput`](crate::input::GetTermRevisionInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) glossary:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::GlossaryName>>,
+        pub(crate) term:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::TermName>>,
+        pub(crate) version:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::TermVersion>>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub(crate) fn set_glossary(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::GlossaryName>,
+            >,
+        ) -> Self {
+            self.glossary = Some(input.into());
+            self
+        }
+        /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+        pub(crate) fn set_term(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::TermName>,
+            >,
+        ) -> Self {
+            self.term = Some(input.into());
+            self
+        }
+        /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+        pub(crate) fn set_version(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::TermVersion>,
+            >,
+        ) -> Self {
+            self.version = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`GetTermRevisionInput`](crate::input::GetTermRevisionInput).
+        ///
+        /// The builder fails to construct a [`GetTermRevisionInput`](crate::input::GetTermRevisionInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::GetTermRevisionInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::GetTermRevisionInput, ConstraintViolation> {
+            Ok(crate::input::GetTermRevisionInput {
+                glossary: self
+                    .glossary
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Glossary))
+                    .transpose()?
+                    .map(|v: crate::model::GlossaryName| v.into())
+                    .ok_or(ConstraintViolation::MissingGlossary)?,
+                term: self
+                    .term
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Term))
+                    .transpose()?
+                    .map(|v: crate::model::TermName| v.into())
+                    .ok_or(ConstraintViolation::MissingTerm)?,
+                version: self
+                    .version
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Version))
+                    .transpose()?
+                    .map(|v: crate::model::TermVersion| v.into())
+                    .ok_or(ConstraintViolation::MissingVersion)?,
+            })
+        }
+    }
+}
+/// See [`GetTermRevisionInput`](crate::input::GetTermRevisionInput).
+pub mod get_term_revision_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `GetTermRevisionInput`.
+        MissingGlossary,
+        /// `term` was not provided but it is required when building `GetTermRevisionInput`.
+        MissingTerm,
+        /// `version` was not provided but it is required when building `GetTermRevisionInput`.
+        MissingVersion,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `GetTermRevisionInput`"),
+                ConstraintViolation::MissingTerm => write!(f, "`term` was not provided but it is required when building `GetTermRevisionInput`"),
+                ConstraintViolation::MissingVersion => write!(f, "`version` was not provided but it is required when building `GetTermRevisionInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetTermRevisionInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetTermRevisionInput`](crate::input::GetTermRevisionInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<::std::string::String>,
+        pub(crate) term: ::std::option::Option<::std::string::String>,
+        pub(crate) version: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub fn glossary(mut self, input: ::std::string::String) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+        pub fn term(mut self, input: ::std::string::String) -> Self {
+            self.term = Some(input);
+            self
+        }
+        /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+        pub fn version(mut self, input: ::std::string::String) -> Self {
+            self.version = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetTermRevisionInput`](crate::input::GetTermRevisionInput).
+        ///
+        /// The builder fails to construct a [`GetTermRevisionInput`](crate::input::GetTermRevisionInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::GetTermRevisionInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::GetTermRevisionInput, ConstraintViolation> {
+            Ok(crate::input::GetTermRevisionInput {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+                term: self.term.ok_or(ConstraintViolation::MissingTerm)?,
+                version: self.version.ok_or(ConstraintViolation::MissingVersion)?,
+            })
+        }
+    }
+}
+/// See [`SearchTermsInput`](crate::input::SearchTermsInput).
+pub(crate) mod search_terms_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `q` was not provided but it is required when building `SearchTermsInput`.
+        MissingQ,
+        /// Constraint violation occurred building member `q` when building `SearchTermsInput`.
+        #[doc(hidden)]
+        Q(crate::model::search_query_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `glossary` when building `SearchTermsInput`.
+        #[doc(hidden)]
+        Glossary(crate::model::glossary_name_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `max_results` when building `SearchTermsInput`.
+        #[doc(hidden)]
+        MaxResults(crate::model::max_results_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `next_token` when building `SearchTermsInput`.
+        #[doc(hidden)]
+        NextToken(crate::model::next_token_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingQ => write!(f, "`q` was not provided but it is required when building `SearchTermsInput`"),
+                ConstraintViolation::Q(_) => write!(f, "constraint violation occurred building member `q` when building `SearchTermsInput`"),
+                ConstraintViolation::Glossary(_) => write!(f, "constraint violation occurred building member `glossary` when building `SearchTermsInput`"),
+                ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `SearchTermsInput`"),
+                ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `SearchTermsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::MissingQ => crate::model::ValidationExceptionField {
+                    message: format!(
+                        "Value at '{}/q' failed to satisfy constraint: Member must not be null",
+                        path
+                    ),
+                    path: path + "/q",
+                },
+                ConstraintViolation::Q(inner) => inner.as_validation_exception_field(path + "/q"),
+                ConstraintViolation::Glossary(inner) => {
+                    inner.as_validation_exception_field(path + "/glossary")
+                }
+                ConstraintViolation::MaxResults(inner) => {
+                    inner.as_validation_exception_field(path + "/maxResults")
+                }
+                ConstraintViolation::NextToken(inner) => {
+                    inner.as_validation_exception_field(path + "/nextToken")
+                }
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::SearchTermsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::SearchTermsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`SearchTermsInput`](crate::input::SearchTermsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) q:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SearchQuery>>,
+        pub(crate) glossary:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::GlossaryName>>,
+        pub(crate) max_results:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
+        pub(crate) next_token:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+    }
+    impl Builder {
+        /// 探す字。
+        pub(crate) fn set_q(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SearchQuery>,
+            >,
+        ) -> Self {
+            self.q = Some(input.into());
+            self
+        }
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub(crate) fn set_glossary(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::GlossaryName>,
+                >,
+            >,
+        ) -> Self {
+            self.glossary = input.map(|v| v.into());
+            self
+        }
+        /// 1 ページの数。
+        pub(crate) fn set_max_results(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::MaxResults>,
+                >,
+            >,
+        ) -> Self {
+            self.max_results = input.map(|v| v.into());
+            self
+        }
+        /// 次のページの印。
+        pub(crate) fn set_next_token(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+            >,
+        ) -> Self {
+            self.next_token = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`SearchTermsInput`](crate::input::SearchTermsInput).
+        ///
+        /// The builder fails to construct a [`SearchTermsInput`](crate::input::SearchTermsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::SearchTermsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::SearchTermsInput, ConstraintViolation> {
+            Ok(crate::input::SearchTermsInput {
+                q: self
+                    .q
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Q))
+                    .transpose()?
+                    .map(|v: crate::model::SearchQuery| v.into())
+                    .ok_or(ConstraintViolation::MissingQ)?,
+                glossary: self
+                    .glossary
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Glossary))
+                    .transpose()?
+                    .map(|v: crate::model::GlossaryName| v.into()),
+                max_results: self
+                    .max_results
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::MaxResults))
+                    .transpose()?
+                    .map(|v: crate::model::MaxResults| v.into()),
+                next_token: self
+                    .next_token
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::NextToken))
+                    .transpose()?
+                    .map(|v: crate::model::NextToken| v.into()),
+            })
+        }
+    }
+}
+/// See [`SearchTermsInput`](crate::input::SearchTermsInput).
+pub mod search_terms_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `q` was not provided but it is required when building `SearchTermsInput`.
+        MissingQ,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingQ => write!(
+                    f,
+                    "`q` was not provided but it is required when building `SearchTermsInput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::SearchTermsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`SearchTermsInput`](crate::input::SearchTermsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) q: ::std::option::Option<::std::string::String>,
+        pub(crate) glossary: ::std::option::Option<::std::string::String>,
+        pub(crate) max_results: ::std::option::Option<i32>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 探す字。
+        pub fn q(mut self, input: ::std::string::String) -> Self {
+            self.q = Some(input);
+            self
+        }
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub fn glossary(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.glossary = input;
+            self
+        }
+        /// 1 ページの数。
+        pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.max_results = input;
+            self
+        }
+        /// 次のページの印。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`SearchTermsInput`](crate::input::SearchTermsInput).
+        ///
+        /// The builder fails to construct a [`SearchTermsInput`](crate::input::SearchTermsInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::SearchTermsInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::SearchTermsInput, ConstraintViolation> {
+            Ok(crate::input::SearchTermsInput {
+                q: self.q.ok_or(ConstraintViolation::MissingQ)?,
+                glossary: self.glossary,
+                max_results: self.max_results,
+                next_token: self.next_token,
+            })
         }
     }
 }

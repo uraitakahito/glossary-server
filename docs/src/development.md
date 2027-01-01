@@ -15,6 +15,7 @@
 | 骨の試験（定義の例から作った protocol の試験） | `cargo test --locked -p glossary_server_sdk` | CI |
 | 定義と生成した物が合うか | `ci/gen.sh --check` | CI |
 | 定義が出した版から壊れていないか | `ci/gen.sh --diff` | CI |
+| 正本の表を書き替える・消す SQL が source に無いか | `ci/check-sql.sh` | push の前と CI |
 | 出した移行を替えていないか | `ci/check-migrations.sh` | push の前と CI |
 | image に入ってよい物だけが入り、動くか | `ci/check-image.sh`・`ci/smoke-image.sh`（[release を出す](release.md) の「image に入る物」） | CI（job `image`）と release |
 | 本（ERROR・WARN の行が出たら落とす） | `ci/docs-build.sh` | push の前と CI |
@@ -31,8 +32,25 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 | crate | 中身 |
 |---|---|
 | `crates/core`（`glossary_core`） | 用語集と用語の名・FQN（`example.sample-term`）の読みと、版（`0.3`）の数え方。DB も網も持たない |
-| `crates/server`（`glossary-server`。binary `glossary-server`） | server。生成した骨に処理を入れ、守りの層（`Host`・`Origin`・本文の上限・時間切れ）を前に掛ける。DB は SQLite（`crates/server/migrations/`）で、file は 600 |
+| `crates/server`（`glossary-server`。binary `glossary-server`） | server。生成した骨に処理を入れ、守りの層（`Host`・`Origin`・本文の上限・時間切れ）を前に掛ける。DB は SQLite（`crates/server/migrations/`）で、file は 600。副命令 `import` で用語集を取り込む |
 | `crates/glossary-server-sdk`（`glossary_server_sdk`） | Smithy の定義 `model/` から smithy-rs が作った server の骨。手で直さない |
+
+## 保存
+
+表は `crates/server/migrations/0001_init.sql`。正本は「足すだけ」の表で持つ。
+
+| 表 | 中身 | 書き方 |
+|---|---|---|
+| `glossaries` | 用語集（名・作った者・作った時） | 足すだけ |
+| `glossary_revisions` | 用語集の版（表示名・説明）。いちばん新しい版が今の正本 | 足すだけ |
+| `term_revisions` | 用語の版（版の番号・表示名・説明・別名・消した印）。いちばん新しい版が今の正本 | 足すだけ |
+| `proposals` | 提案（後の段で使い始める） | 足すだけ |
+| `decisions` | 決め（承認・却下・取り下げ。提案 1 つに 1 つまで。後の段で使い始める） | 足すだけ |
+| `meta` | 取り込みを済ませた印など | 書き替えてよい |
+
+- 足すだけの表は、書き替えと消しを DB の trigger が断る。source に書き替えの SQL（`update … set`・`delete from`・`insert or replace`・`replace into`・`do update`）が無い事は、`ci/check-sql.sh` が見る。
+- 用語の版は、10 倍の整数で持つ（`0.3` は 3）。字にするのは `glossary_core` の `Version` だけで、いつも小数 1 桁で返す。
+- 初めのバージョンを出すまでは、移行 `0001_init.sql` を直してよい（出した後は足すだけ。`ci/check-migrations.sh` が見る）。
 
 ## 定義と生成
 
