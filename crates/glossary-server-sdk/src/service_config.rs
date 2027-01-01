@@ -13,16 +13,23 @@ pub(crate) fn service_config() -> &'static ::aws_smithy_http_server::config::Ser
                             .with_header_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_HEADER_READ_TIMEOUT))
                             .with_request_body(::aws_smithy_http_server::config::ServiceRequestBodyConfig::default()
                                 .with_global(global)
-                                .with_per_operation(std::collections::HashMap::from([("dev.glossaryserver#GetCaller".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+                                .with_per_operation(std::collections::HashMap::from([("dev.glossaryserver#ApproveProposal".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("dev.glossaryserver#CreateGlossary".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("dev.glossaryserver#GetCaller".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("dev.glossaryserver#GetGlossary".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("dev.glossaryserver#GetHealth".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("dev.glossaryserver#GetProposal".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("dev.glossaryserver#GetTerm".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("dev.glossaryserver#GetTermRevision".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("dev.glossaryserver#ListGlossaries".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("dev.glossaryserver#ListGlossaryRevisions".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("dev.glossaryserver#ListProposals".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("dev.glossaryserver#ListTermRevisions".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("dev.glossaryserver#ListTerms".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
-("dev.glossaryserver#SearchTerms".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),])))
+("dev.glossaryserver#PutProposal".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("dev.glossaryserver#RejectProposal".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("dev.glossaryserver#SearchTerms".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("dev.glossaryserver#WithdrawProposal".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),])))
                             .with_event_stream(::aws_smithy_http_server::config::ServiceEventStreamConfig::default()
                                 .with_global(event_global)
                                 .with_per_operation(std::collections::HashMap::from([])))

@@ -379,3 +379,269 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
         ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
     }
 }
+
+/// 用語集を作る（ただ 1 つ、提案を通らない書く操作）。組の管理者（`can_manage`）が要る。 先に、authzdesk にその用語集の区分を登録しておく（登録の無い用語集は、誰にも作れない）。 同じ名・同じ表示名と説明で、同じ主体が送り直せば、初めの用語集を返す。同じ名の別の用語集が在れば 409。
+pub struct CreateGlossary;
+
+impl ::aws_smithy_http_server::operation::OperationShape for CreateGlossary {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.glossaryserver#CreateGlossary",
+            "dev.glossaryserver",
+            "CreateGlossary",
+        );
+
+    type Input = crate::input::CreateGlossaryInput;
+    type Output = crate::output::CreateGlossaryOutput;
+    type Error = crate::error::CreateGlossaryError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for CreateGlossary {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}
+
+/// 提案の一覧（新しい順）。token は要らない。
+pub struct ListProposals;
+
+impl ::aws_smithy_http_server::operation::OperationShape for ListProposals {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.glossaryserver#ListProposals",
+            "dev.glossaryserver",
+            "ListProposals",
+        );
+
+    type Input = crate::input::ListProposalsInput;
+    type Output = crate::output::ListProposalsOutput;
+    type Error = crate::error::ListProposalsError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for ListProposals {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}
+
+/// 提案 1 つ。token は要らない。
+pub struct GetProposal;
+
+impl ::aws_smithy_http_server::operation::OperationShape for GetProposal {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.glossaryserver#GetProposal",
+            "dev.glossaryserver",
+            "GetProposal",
+        );
+
+    type Input = crate::input::GetProposalInput;
+    type Output = crate::output::GetProposalOutput;
+    type Error = crate::error::GetProposalError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for GetProposal {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}
+
+/// 提案を出す。その用語集の `can_edit` が要る。提案だけでは、読む口の文は替わらない。 - id は呼ぶ側が決める。同じ id・同じ中身・同じ主体の送り直しは、初めの提案を返す。同じ id の別の提案は 409。 - 種類ごとに要る欄が違う（欄の説明）。合わなければ 400。 - 今の状態と合わなければ 409: もとにした版が今の版でない・作る用語がもう在る（消した用語は `term_restore` で戻す）・ 直す／消す用語が無い・戻す用語が消えていない。
+pub struct PutProposal;
+
+impl ::aws_smithy_http_server::operation::OperationShape for PutProposal {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.glossaryserver#PutProposal",
+            "dev.glossaryserver",
+            "PutProposal",
+        );
+
+    type Input = crate::input::PutProposalInput;
+    type Output = crate::output::PutProposalOutput;
+    type Error = crate::error::PutProposalError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for PutProposal {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}
+
+/// 自分の提案を取り下げる。その用語集の `can_edit` が要る。出した者（同じ発行元の同じ `sub` か、同じ利用者の名）だけができる（ほかは 403）。 もう取り下げてあれば、その提案を返す。承認・却下の済んだ提案は 409。
+pub struct WithdrawProposal;
+
+impl ::aws_smithy_http_server::operation::OperationShape for WithdrawProposal {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.glossaryserver#WithdrawProposal",
+            "dev.glossaryserver",
+            "WithdrawProposal",
+        );
+
+    type Input = crate::input::WithdrawProposalInput;
+    type Output = crate::output::WithdrawProposalOutput;
+    type Error = crate::error::WithdrawProposalError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for WithdrawProposal {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}
+
+/// 提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語の版は 0.1 上がり、作った用語は 0.1）。 - **提案を出した者は承認できない**（403）。同じ発行元の同じ `sub` でも、同じ利用者の名でも断る。 - もとにした版が今の版でなければ 409（出し直す）。 - 同じ者がもう承認してあれば、その提案を返す。ほかの決めが在れば 409。
+pub struct ApproveProposal;
+
+impl ::aws_smithy_http_server::operation::OperationShape for ApproveProposal {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.glossaryserver#ApproveProposal",
+            "dev.glossaryserver",
+            "ApproveProposal",
+        );
+
+    type Input = crate::input::ApproveProposalInput;
+    type Output = crate::output::ApproveProposalOutput;
+    type Error = crate::error::ApproveProposalError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for ApproveProposal {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}
+
+/// 提案を却下する。承認の関係が要る。読む口の文は替わらない。同じ者がもう却下してあれば、その提案を返す。ほかの決めが在れば 409。
+pub struct RejectProposal;
+
+impl ::aws_smithy_http_server::operation::OperationShape for RejectProposal {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.glossaryserver#RejectProposal",
+            "dev.glossaryserver",
+            "RejectProposal",
+        );
+
+    type Input = crate::input::RejectProposalInput;
+    type Output = crate::output::RejectProposalOutput;
+    type Error = crate::error::RejectProposalError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for RejectProposal {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}

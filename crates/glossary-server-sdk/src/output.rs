@@ -279,6 +279,166 @@ impl GetCallerOutput {
         crate::output::get_caller_output::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct CreateGlossaryOutput {
+    /// 用語集。
+    pub glossary: crate::model::Glossary,
+}
+impl CreateGlossaryOutput {
+    /// 用語集。
+    pub fn glossary(&self) -> &crate::model::Glossary {
+        &self.glossary
+    }
+}
+impl CreateGlossaryOutput {
+    /// Creates a new builder-style object to manufacture [`CreateGlossaryOutput`](crate::output::CreateGlossaryOutput).
+    pub fn builder() -> crate::output::create_glossary_output::Builder {
+        crate::output::create_glossary_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListProposalsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub proposals: ::std::vec::Vec<crate::model::Proposal>,
+    /// 次のページが在る時だけ。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListProposalsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn proposals(&self) -> &[crate::model::Proposal] {
+        use std::ops::Deref;
+        self.proposals.deref()
+    }
+    /// 次のページが在る時だけ。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl ListProposalsOutput {
+    /// Creates a new builder-style object to manufacture [`ListProposalsOutput`](crate::output::ListProposalsOutput).
+    pub fn builder() -> crate::output::list_proposals_output::Builder {
+        crate::output::list_proposals_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetProposalOutput {
+    /// 提案。
+    pub proposal: crate::model::Proposal,
+}
+impl GetProposalOutput {
+    /// 提案。
+    pub fn proposal(&self) -> &crate::model::Proposal {
+        &self.proposal
+    }
+}
+impl GetProposalOutput {
+    /// Creates a new builder-style object to manufacture [`GetProposalOutput`](crate::output::GetProposalOutput).
+    pub fn builder() -> crate::output::get_proposal_output::Builder {
+        crate::output::get_proposal_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutProposalOutput {
+    /// 提案。
+    pub proposal: crate::model::Proposal,
+    /// 知らせ（出した者が、この用語集の承認もできる時: 自分の提案は自分では承認できない）。
+    pub notice: ::std::option::Option<::std::string::String>,
+}
+impl PutProposalOutput {
+    /// 提案。
+    pub fn proposal(&self) -> &crate::model::Proposal {
+        &self.proposal
+    }
+    /// 知らせ（出した者が、この用語集の承認もできる時: 自分の提案は自分では承認できない）。
+    pub fn notice(&self) -> ::std::option::Option<&str> {
+        self.notice.as_deref()
+    }
+}
+impl PutProposalOutput {
+    /// Creates a new builder-style object to manufacture [`PutProposalOutput`](crate::output::PutProposalOutput).
+    pub fn builder() -> crate::output::put_proposal_output::Builder {
+        crate::output::put_proposal_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct WithdrawProposalOutput {
+    /// 提案。
+    pub proposal: crate::model::Proposal,
+}
+impl WithdrawProposalOutput {
+    /// 提案。
+    pub fn proposal(&self) -> &crate::model::Proposal {
+        &self.proposal
+    }
+}
+impl WithdrawProposalOutput {
+    /// Creates a new builder-style object to manufacture [`WithdrawProposalOutput`](crate::output::WithdrawProposalOutput).
+    pub fn builder() -> crate::output::withdraw_proposal_output::Builder {
+        crate::output::withdraw_proposal_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ApproveProposalOutput {
+    /// 提案。
+    pub proposal: crate::model::Proposal,
+}
+impl ApproveProposalOutput {
+    /// 提案。
+    pub fn proposal(&self) -> &crate::model::Proposal {
+        &self.proposal
+    }
+}
+impl ApproveProposalOutput {
+    /// Creates a new builder-style object to manufacture [`ApproveProposalOutput`](crate::output::ApproveProposalOutput).
+    pub fn builder() -> crate::output::approve_proposal_output::Builder {
+        crate::output::approve_proposal_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct RejectProposalOutput {
+    /// 提案。
+    pub proposal: crate::model::Proposal,
+}
+impl RejectProposalOutput {
+    /// 提案。
+    pub fn proposal(&self) -> &crate::model::Proposal {
+        &self.proposal
+    }
+}
+impl RejectProposalOutput {
+    /// Creates a new builder-style object to manufacture [`RejectProposalOutput`](crate::output::RejectProposalOutput).
+    pub fn builder() -> crate::output::reject_proposal_output::Builder {
+        crate::output::reject_proposal_output::Builder::default()
+    }
+}
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
 pub mod get_health_output {
 
@@ -909,6 +1069,386 @@ pub mod get_caller_output {
                 glossaries: self
                     .glossaries
                     .ok_or(ConstraintViolation::MissingGlossaries)?,
+            })
+        }
+    }
+}
+/// See [`CreateGlossaryOutput`](crate::output::CreateGlossaryOutput).
+pub mod create_glossary_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `CreateGlossaryOutput`.
+        MissingGlossary,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `CreateGlossaryOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::CreateGlossaryOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`CreateGlossaryOutput`](crate::output::CreateGlossaryOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<crate::model::Glossary>,
+    }
+    impl Builder {
+        /// 用語集。
+        pub fn glossary(mut self, input: crate::model::Glossary) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`CreateGlossaryOutput`](crate::output::CreateGlossaryOutput).
+        ///
+        /// The builder fails to construct a [`CreateGlossaryOutput`](crate::output::CreateGlossaryOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::CreateGlossaryOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::CreateGlossaryOutput, ConstraintViolation> {
+            Ok(crate::output::CreateGlossaryOutput {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+            })
+        }
+    }
+}
+/// See [`ListProposalsOutput`](crate::output::ListProposalsOutput).
+pub mod list_proposals_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `proposals` was not provided but it is required when building `ListProposalsOutput`.
+        MissingProposals,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingProposals => write!(f, "`proposals` was not provided but it is required when building `ListProposalsOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListProposalsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListProposalsOutput`](crate::output::ListProposalsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) proposals: ::std::option::Option<::std::vec::Vec<crate::model::Proposal>>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn proposals(mut self, input: ::std::vec::Vec<crate::model::Proposal>) -> Self {
+            self.proposals = Some(input);
+            self
+        }
+        /// 次のページが在る時だけ。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListProposalsOutput`](crate::output::ListProposalsOutput).
+        ///
+        /// The builder fails to construct a [`ListProposalsOutput`](crate::output::ListProposalsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ListProposalsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListProposalsOutput, ConstraintViolation> {
+            Ok(crate::output::ListProposalsOutput {
+                proposals: self
+                    .proposals
+                    .ok_or(ConstraintViolation::MissingProposals)?,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`GetProposalOutput`](crate::output::GetProposalOutput).
+pub mod get_proposal_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `proposal` was not provided but it is required when building `GetProposalOutput`.
+        MissingProposal,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingProposal => write!(f, "`proposal` was not provided but it is required when building `GetProposalOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetProposalOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetProposalOutput`](crate::output::GetProposalOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) proposal: ::std::option::Option<crate::model::Proposal>,
+    }
+    impl Builder {
+        /// 提案。
+        pub fn proposal(mut self, input: crate::model::Proposal) -> Self {
+            self.proposal = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetProposalOutput`](crate::output::GetProposalOutput).
+        ///
+        /// The builder fails to construct a [`GetProposalOutput`](crate::output::GetProposalOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetProposalOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetProposalOutput, ConstraintViolation> {
+            Ok(crate::output::GetProposalOutput {
+                proposal: self.proposal.ok_or(ConstraintViolation::MissingProposal)?,
+            })
+        }
+    }
+}
+/// See [`PutProposalOutput`](crate::output::PutProposalOutput).
+pub mod put_proposal_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `proposal` was not provided but it is required when building `PutProposalOutput`.
+        MissingProposal,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingProposal => write!(f, "`proposal` was not provided but it is required when building `PutProposalOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::PutProposalOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutProposalOutput`](crate::output::PutProposalOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) proposal: ::std::option::Option<crate::model::Proposal>,
+        pub(crate) notice: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 提案。
+        pub fn proposal(mut self, input: crate::model::Proposal) -> Self {
+            self.proposal = Some(input);
+            self
+        }
+        /// 知らせ（出した者が、この用語集の承認もできる時: 自分の提案は自分では承認できない）。
+        pub fn notice(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.notice = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`PutProposalOutput`](crate::output::PutProposalOutput).
+        ///
+        /// The builder fails to construct a [`PutProposalOutput`](crate::output::PutProposalOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::PutProposalOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::PutProposalOutput, ConstraintViolation> {
+            Ok(crate::output::PutProposalOutput {
+                proposal: self.proposal.ok_or(ConstraintViolation::MissingProposal)?,
+                notice: self.notice,
+            })
+        }
+    }
+}
+/// See [`WithdrawProposalOutput`](crate::output::WithdrawProposalOutput).
+pub mod withdraw_proposal_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `proposal` was not provided but it is required when building `WithdrawProposalOutput`.
+        MissingProposal,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingProposal => write!(f, "`proposal` was not provided but it is required when building `WithdrawProposalOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::WithdrawProposalOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`WithdrawProposalOutput`](crate::output::WithdrawProposalOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) proposal: ::std::option::Option<crate::model::Proposal>,
+    }
+    impl Builder {
+        /// 提案。
+        pub fn proposal(mut self, input: crate::model::Proposal) -> Self {
+            self.proposal = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`WithdrawProposalOutput`](crate::output::WithdrawProposalOutput).
+        ///
+        /// The builder fails to construct a [`WithdrawProposalOutput`](crate::output::WithdrawProposalOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::WithdrawProposalOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::WithdrawProposalOutput, ConstraintViolation> {
+            Ok(crate::output::WithdrawProposalOutput {
+                proposal: self.proposal.ok_or(ConstraintViolation::MissingProposal)?,
+            })
+        }
+    }
+}
+/// See [`ApproveProposalOutput`](crate::output::ApproveProposalOutput).
+pub mod approve_proposal_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `proposal` was not provided but it is required when building `ApproveProposalOutput`.
+        MissingProposal,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingProposal => write!(f, "`proposal` was not provided but it is required when building `ApproveProposalOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ApproveProposalOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ApproveProposalOutput`](crate::output::ApproveProposalOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) proposal: ::std::option::Option<crate::model::Proposal>,
+    }
+    impl Builder {
+        /// 提案。
+        pub fn proposal(mut self, input: crate::model::Proposal) -> Self {
+            self.proposal = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ApproveProposalOutput`](crate::output::ApproveProposalOutput).
+        ///
+        /// The builder fails to construct a [`ApproveProposalOutput`](crate::output::ApproveProposalOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ApproveProposalOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ApproveProposalOutput, ConstraintViolation> {
+            Ok(crate::output::ApproveProposalOutput {
+                proposal: self.proposal.ok_or(ConstraintViolation::MissingProposal)?,
+            })
+        }
+    }
+}
+/// See [`RejectProposalOutput`](crate::output::RejectProposalOutput).
+pub mod reject_proposal_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `proposal` was not provided but it is required when building `RejectProposalOutput`.
+        MissingProposal,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingProposal => write!(f, "`proposal` was not provided but it is required when building `RejectProposalOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::RejectProposalOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`RejectProposalOutput`](crate::output::RejectProposalOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) proposal: ::std::option::Option<crate::model::Proposal>,
+    }
+    impl Builder {
+        /// 提案。
+        pub fn proposal(mut self, input: crate::model::Proposal) -> Self {
+            self.proposal = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`RejectProposalOutput`](crate::output::RejectProposalOutput).
+        ///
+        /// The builder fails to construct a [`RejectProposalOutput`](crate::output::RejectProposalOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::RejectProposalOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::RejectProposalOutput, ConstraintViolation> {
+            Ok(crate::output::RejectProposalOutput {
+                proposal: self.proposal.ok_or(ConstraintViolation::MissingProposal)?,
             })
         }
     }

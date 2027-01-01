@@ -1,6 +1,6 @@
 # 身元と権限（書く口）
 
-token の要る操作（今は `GetCaller`。提案・承認は後のバージョンで足す）は、どれも同じ門を通る:
+token の要る操作（`GetCaller` と、書く操作 = 提案を出す・取り下げる・承認する・却下する・用語集を作る）は、どれも同じ門を通る:
 
 1. 要求の `Authorization: Bearer <token>` を、IdP（人の身元を出すサービス）の access token として確かめる。
 2. その主体（`user:idp/<sub>`）が、その用語集にその事をしてよいかを、操作のたびに [authzdesk](https://uraitakahito.github.io/authzdesk/) に訊く。
@@ -34,12 +34,15 @@ authzdesk が自分の画面のサインインでする確かめと同じ決ま�
 
 | する事 | 訊く関係 |
 |---|---|
-| 提案を出す | `can_edit` |
+| 提案を出す・自分の提案を取り下げる | `can_edit` |
 | 提案を承認する・却下する | 設定 `GLOSSARY_SERVER_APPROVE_RELATION`（初めは `can_manage` = 組の管理者） |
+| 用語集を作る | `can_manage`（組の管理者） |
+
+権限のほかに server が守る決まり（自分の出した提案は承認できない・取り下げられるのは出した者だけ）は [提案と承認](proposals.md)。
 
 - 判定は覚えず、問われるたびに訊く。1 度の問いは 2 秒まで。送り直さない。
 - **判定できない時は、必ず断る**（503 `Unavailable`）。authzdesk に届かない・時間切れ・authzdesk が誤りを返した（503・401・403 など）・答えを読めない、のどれでも同じ。「許さない」とは分ける（許すとも許さないとも言っていない）。戻れば、同じ要求をそのまま送り直せる。
-- 区分の登録が無い用語集には、誰も書けない。新しい用語集は、先に authzdesk に区分を登録する。
+- 区分の登録が無い用語集には、誰も書けない。新しい用語集は、先に authzdesk に区分を登録してから作る（[提案と承認](proposals.md) の「用語集を作る」）。
 - authzdesk へは `Host: 127.0.0.1` を付け、`Origin` は付けない（authzdesk の入口の守り。container の中から名で訊く時も通る）。
 
 `GET /api/caller` が、token の主体と、用語集ごとにできる事（`canPropose`・`canApprove`）を返す。CLI と画面が、出す操作を決めるのに使う。

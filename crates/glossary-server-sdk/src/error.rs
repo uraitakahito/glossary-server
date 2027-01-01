@@ -3,7 +3,7 @@
 /// Each variant represents an error that can occur for the `GetHealth` operation.
 #[derive(::std::fmt::Debug)]
 pub enum GetHealthError {
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -86,7 +86,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetHealth
 pub enum ListGlossariesError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -183,7 +183,7 @@ pub enum GetGlossaryError {
     ValidationException(crate::error::ValidationException),
     /// 名指した用語集・用語・版が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -292,7 +292,7 @@ pub enum ListGlossaryRevisionsError {
     ValidationException(crate::error::ValidationException),
     /// 名指した用語集・用語・版が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -409,7 +409,7 @@ pub enum ListTermsError {
     ValidationException(crate::error::ValidationException),
     /// 名指した用語集・用語・版が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -518,7 +518,7 @@ pub enum GetTermError {
     ValidationException(crate::error::ValidationException),
     /// 名指した用語集・用語・版が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -627,7 +627,7 @@ pub enum ListTermRevisionsError {
     ValidationException(crate::error::ValidationException),
     /// 名指した用語集・用語・版が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -738,7 +738,7 @@ pub enum GetTermRevisionError {
     ValidationException(crate::error::ValidationException),
     /// 名指した用語集・用語・版が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -847,7 +847,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetTermRe
 pub enum SearchTermsError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -942,7 +942,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::SearchTer
 pub enum GetCallerError {
     /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
     Unauthorized(crate::error::Unauthorized),
-    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1031,7 +1031,886 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetCaller
     }
 }
 
-/// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+/// Error type for the `CreateGlossary` operation.
+/// Each variant represents an error that can occur for the `CreateGlossary` operation.
+#[derive(::std::fmt::Debug)]
+pub enum CreateGlossaryError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
+    Unauthorized(crate::error::Unauthorized),
+    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    Conflict(crate::error::Conflict),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for CreateGlossaryError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            CreateGlossaryError::ValidationException(_inner) => _inner.fmt(f),
+            CreateGlossaryError::Unauthorized(_inner) => _inner.fmt(f),
+            CreateGlossaryError::Conflict(_inner) => _inner.fmt(f),
+            CreateGlossaryError::Forbidden(_inner) => _inner.fmt(f),
+            CreateGlossaryError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            CreateGlossaryError::InternalError(_inner) => _inner.fmt(f),
+            CreateGlossaryError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl CreateGlossaryError {
+    /// Returns `true` if the error kind is `CreateGlossaryError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, CreateGlossaryError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `CreateGlossaryError::Unauthorized`.
+    pub fn is_unauthorized(&self) -> bool {
+        matches!(&self, CreateGlossaryError::Unauthorized(_))
+    }
+    /// Returns `true` if the error kind is `CreateGlossaryError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, CreateGlossaryError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `CreateGlossaryError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, CreateGlossaryError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `CreateGlossaryError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, CreateGlossaryError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `CreateGlossaryError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, CreateGlossaryError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `CreateGlossaryError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, CreateGlossaryError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            CreateGlossaryError::ValidationException(_inner) => _inner.name(),
+            CreateGlossaryError::Unauthorized(_inner) => _inner.name(),
+            CreateGlossaryError::Conflict(_inner) => _inner.name(),
+            CreateGlossaryError::Forbidden(_inner) => _inner.name(),
+            CreateGlossaryError::PayloadTooLarge(_inner) => _inner.name(),
+            CreateGlossaryError::InternalError(_inner) => _inner.name(),
+            CreateGlossaryError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for CreateGlossaryError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            CreateGlossaryError::ValidationException(_inner) => Some(_inner),
+            CreateGlossaryError::Unauthorized(_inner) => Some(_inner),
+            CreateGlossaryError::Conflict(_inner) => Some(_inner),
+            CreateGlossaryError::Forbidden(_inner) => Some(_inner),
+            CreateGlossaryError::PayloadTooLarge(_inner) => Some(_inner),
+            CreateGlossaryError::InternalError(_inner) => Some(_inner),
+            CreateGlossaryError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::CreateGlossaryError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::CreateGlossaryError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unauthorized> for crate::error::CreateGlossaryError {
+    fn from(variant: crate::error::Unauthorized) -> crate::error::CreateGlossaryError {
+        Self::Unauthorized(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::CreateGlossaryError {
+    fn from(variant: crate::error::Conflict) -> crate::error::CreateGlossaryError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::CreateGlossaryError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::CreateGlossaryError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::CreateGlossaryError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::CreateGlossaryError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::CreateGlossaryError {
+    fn from(variant: crate::error::InternalError) -> crate::error::CreateGlossaryError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::CreateGlossaryError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::CreateGlossaryError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `ListProposals` operation.
+/// Each variant represents an error that can occur for the `ListProposals` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListProposalsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for ListProposalsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListProposalsError::ValidationException(_inner) => _inner.fmt(f),
+            ListProposalsError::Forbidden(_inner) => _inner.fmt(f),
+            ListProposalsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            ListProposalsError::InternalError(_inner) => _inner.fmt(f),
+            ListProposalsError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListProposalsError {
+    /// Returns `true` if the error kind is `ListProposalsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListProposalsError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ListProposalsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListProposalsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListProposalsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListProposalsError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `ListProposalsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListProposalsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListProposalsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListProposalsError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListProposalsError::ValidationException(_inner) => _inner.name(),
+            ListProposalsError::Forbidden(_inner) => _inner.name(),
+            ListProposalsError::PayloadTooLarge(_inner) => _inner.name(),
+            ListProposalsError::InternalError(_inner) => _inner.name(),
+            ListProposalsError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListProposalsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListProposalsError::ValidationException(_inner) => Some(_inner),
+            ListProposalsError::Forbidden(_inner) => Some(_inner),
+            ListProposalsError::PayloadTooLarge(_inner) => Some(_inner),
+            ListProposalsError::InternalError(_inner) => Some(_inner),
+            ListProposalsError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListProposalsError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListProposalsError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListProposalsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListProposalsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListProposalsError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListProposalsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ListProposalsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ListProposalsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListProposalsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListProposalsError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `GetProposal` operation.
+/// Each variant represents an error that can occur for the `GetProposal` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetProposalError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for GetProposalError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetProposalError::ValidationException(_inner) => _inner.fmt(f),
+            GetProposalError::NotFound(_inner) => _inner.fmt(f),
+            GetProposalError::Forbidden(_inner) => _inner.fmt(f),
+            GetProposalError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            GetProposalError::InternalError(_inner) => _inner.fmt(f),
+            GetProposalError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetProposalError {
+    /// Returns `true` if the error kind is `GetProposalError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetProposalError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `GetProposalError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, GetProposalError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `GetProposalError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetProposalError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetProposalError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetProposalError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `GetProposalError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetProposalError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetProposalError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetProposalError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetProposalError::ValidationException(_inner) => _inner.name(),
+            GetProposalError::NotFound(_inner) => _inner.name(),
+            GetProposalError::Forbidden(_inner) => _inner.name(),
+            GetProposalError::PayloadTooLarge(_inner) => _inner.name(),
+            GetProposalError::InternalError(_inner) => _inner.name(),
+            GetProposalError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetProposalError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetProposalError::ValidationException(_inner) => Some(_inner),
+            GetProposalError::NotFound(_inner) => Some(_inner),
+            GetProposalError::Forbidden(_inner) => Some(_inner),
+            GetProposalError::PayloadTooLarge(_inner) => Some(_inner),
+            GetProposalError::InternalError(_inner) => Some(_inner),
+            GetProposalError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetProposalError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetProposalError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::GetProposalError {
+    fn from(variant: crate::error::NotFound) -> crate::error::GetProposalError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetProposalError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetProposalError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetProposalError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetProposalError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetProposalError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetProposalError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetProposalError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetProposalError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `PutProposal` operation.
+/// Each variant represents an error that can occur for the `PutProposal` operation.
+#[derive(::std::fmt::Debug)]
+pub enum PutProposalError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
+    Unauthorized(crate::error::Unauthorized),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    Conflict(crate::error::Conflict),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for PutProposalError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            PutProposalError::ValidationException(_inner) => _inner.fmt(f),
+            PutProposalError::Unauthorized(_inner) => _inner.fmt(f),
+            PutProposalError::NotFound(_inner) => _inner.fmt(f),
+            PutProposalError::Conflict(_inner) => _inner.fmt(f),
+            PutProposalError::Forbidden(_inner) => _inner.fmt(f),
+            PutProposalError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            PutProposalError::InternalError(_inner) => _inner.fmt(f),
+            PutProposalError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl PutProposalError {
+    /// Returns `true` if the error kind is `PutProposalError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutProposalError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `PutProposalError::Unauthorized`.
+    pub fn is_unauthorized(&self) -> bool {
+        matches!(&self, PutProposalError::Unauthorized(_))
+    }
+    /// Returns `true` if the error kind is `PutProposalError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, PutProposalError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `PutProposalError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, PutProposalError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `PutProposalError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, PutProposalError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `PutProposalError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, PutProposalError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `PutProposalError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, PutProposalError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `PutProposalError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, PutProposalError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            PutProposalError::ValidationException(_inner) => _inner.name(),
+            PutProposalError::Unauthorized(_inner) => _inner.name(),
+            PutProposalError::NotFound(_inner) => _inner.name(),
+            PutProposalError::Conflict(_inner) => _inner.name(),
+            PutProposalError::Forbidden(_inner) => _inner.name(),
+            PutProposalError::PayloadTooLarge(_inner) => _inner.name(),
+            PutProposalError::InternalError(_inner) => _inner.name(),
+            PutProposalError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for PutProposalError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            PutProposalError::ValidationException(_inner) => Some(_inner),
+            PutProposalError::Unauthorized(_inner) => Some(_inner),
+            PutProposalError::NotFound(_inner) => Some(_inner),
+            PutProposalError::Conflict(_inner) => Some(_inner),
+            PutProposalError::Forbidden(_inner) => Some(_inner),
+            PutProposalError::PayloadTooLarge(_inner) => Some(_inner),
+            PutProposalError::InternalError(_inner) => Some(_inner),
+            PutProposalError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutProposalError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutProposalError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unauthorized> for crate::error::PutProposalError {
+    fn from(variant: crate::error::Unauthorized) -> crate::error::PutProposalError {
+        Self::Unauthorized(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::PutProposalError {
+    fn from(variant: crate::error::NotFound) -> crate::error::PutProposalError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::PutProposalError {
+    fn from(variant: crate::error::Conflict) -> crate::error::PutProposalError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutProposalError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::PutProposalError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::PutProposalError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutProposalError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::PutProposalError {
+    fn from(variant: crate::error::InternalError) -> crate::error::PutProposalError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutProposalError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::PutProposalError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `WithdrawProposal` operation.
+/// Each variant represents an error that can occur for the `WithdrawProposal` operation.
+#[derive(::std::fmt::Debug)]
+pub enum WithdrawProposalError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
+    Unauthorized(crate::error::Unauthorized),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    Conflict(crate::error::Conflict),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for WithdrawProposalError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            WithdrawProposalError::ValidationException(_inner) => _inner.fmt(f),
+            WithdrawProposalError::Unauthorized(_inner) => _inner.fmt(f),
+            WithdrawProposalError::NotFound(_inner) => _inner.fmt(f),
+            WithdrawProposalError::Conflict(_inner) => _inner.fmt(f),
+            WithdrawProposalError::Forbidden(_inner) => _inner.fmt(f),
+            WithdrawProposalError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            WithdrawProposalError::InternalError(_inner) => _inner.fmt(f),
+            WithdrawProposalError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl WithdrawProposalError {
+    /// Returns `true` if the error kind is `WithdrawProposalError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, WithdrawProposalError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `WithdrawProposalError::Unauthorized`.
+    pub fn is_unauthorized(&self) -> bool {
+        matches!(&self, WithdrawProposalError::Unauthorized(_))
+    }
+    /// Returns `true` if the error kind is `WithdrawProposalError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, WithdrawProposalError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `WithdrawProposalError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, WithdrawProposalError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `WithdrawProposalError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, WithdrawProposalError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `WithdrawProposalError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, WithdrawProposalError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `WithdrawProposalError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, WithdrawProposalError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `WithdrawProposalError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, WithdrawProposalError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            WithdrawProposalError::ValidationException(_inner) => _inner.name(),
+            WithdrawProposalError::Unauthorized(_inner) => _inner.name(),
+            WithdrawProposalError::NotFound(_inner) => _inner.name(),
+            WithdrawProposalError::Conflict(_inner) => _inner.name(),
+            WithdrawProposalError::Forbidden(_inner) => _inner.name(),
+            WithdrawProposalError::PayloadTooLarge(_inner) => _inner.name(),
+            WithdrawProposalError::InternalError(_inner) => _inner.name(),
+            WithdrawProposalError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for WithdrawProposalError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            WithdrawProposalError::ValidationException(_inner) => Some(_inner),
+            WithdrawProposalError::Unauthorized(_inner) => Some(_inner),
+            WithdrawProposalError::NotFound(_inner) => Some(_inner),
+            WithdrawProposalError::Conflict(_inner) => Some(_inner),
+            WithdrawProposalError::Forbidden(_inner) => Some(_inner),
+            WithdrawProposalError::PayloadTooLarge(_inner) => Some(_inner),
+            WithdrawProposalError::InternalError(_inner) => Some(_inner),
+            WithdrawProposalError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::WithdrawProposalError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::WithdrawProposalError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unauthorized> for crate::error::WithdrawProposalError {
+    fn from(variant: crate::error::Unauthorized) -> crate::error::WithdrawProposalError {
+        Self::Unauthorized(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::WithdrawProposalError {
+    fn from(variant: crate::error::NotFound) -> crate::error::WithdrawProposalError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::WithdrawProposalError {
+    fn from(variant: crate::error::Conflict) -> crate::error::WithdrawProposalError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::WithdrawProposalError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::WithdrawProposalError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::WithdrawProposalError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::WithdrawProposalError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::WithdrawProposalError {
+    fn from(variant: crate::error::InternalError) -> crate::error::WithdrawProposalError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::WithdrawProposalError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::WithdrawProposalError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `ApproveProposal` operation.
+/// Each variant represents an error that can occur for the `ApproveProposal` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ApproveProposalError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
+    Unauthorized(crate::error::Unauthorized),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    Conflict(crate::error::Conflict),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for ApproveProposalError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ApproveProposalError::ValidationException(_inner) => _inner.fmt(f),
+            ApproveProposalError::Unauthorized(_inner) => _inner.fmt(f),
+            ApproveProposalError::NotFound(_inner) => _inner.fmt(f),
+            ApproveProposalError::Conflict(_inner) => _inner.fmt(f),
+            ApproveProposalError::Forbidden(_inner) => _inner.fmt(f),
+            ApproveProposalError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            ApproveProposalError::InternalError(_inner) => _inner.fmt(f),
+            ApproveProposalError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ApproveProposalError {
+    /// Returns `true` if the error kind is `ApproveProposalError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ApproveProposalError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ApproveProposalError::Unauthorized`.
+    pub fn is_unauthorized(&self) -> bool {
+        matches!(&self, ApproveProposalError::Unauthorized(_))
+    }
+    /// Returns `true` if the error kind is `ApproveProposalError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, ApproveProposalError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `ApproveProposalError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, ApproveProposalError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `ApproveProposalError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ApproveProposalError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ApproveProposalError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ApproveProposalError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `ApproveProposalError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ApproveProposalError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ApproveProposalError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ApproveProposalError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ApproveProposalError::ValidationException(_inner) => _inner.name(),
+            ApproveProposalError::Unauthorized(_inner) => _inner.name(),
+            ApproveProposalError::NotFound(_inner) => _inner.name(),
+            ApproveProposalError::Conflict(_inner) => _inner.name(),
+            ApproveProposalError::Forbidden(_inner) => _inner.name(),
+            ApproveProposalError::PayloadTooLarge(_inner) => _inner.name(),
+            ApproveProposalError::InternalError(_inner) => _inner.name(),
+            ApproveProposalError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ApproveProposalError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ApproveProposalError::ValidationException(_inner) => Some(_inner),
+            ApproveProposalError::Unauthorized(_inner) => Some(_inner),
+            ApproveProposalError::NotFound(_inner) => Some(_inner),
+            ApproveProposalError::Conflict(_inner) => Some(_inner),
+            ApproveProposalError::Forbidden(_inner) => Some(_inner),
+            ApproveProposalError::PayloadTooLarge(_inner) => Some(_inner),
+            ApproveProposalError::InternalError(_inner) => Some(_inner),
+            ApproveProposalError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::ApproveProposalError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::ApproveProposalError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unauthorized> for crate::error::ApproveProposalError {
+    fn from(variant: crate::error::Unauthorized) -> crate::error::ApproveProposalError {
+        Self::Unauthorized(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::ApproveProposalError {
+    fn from(variant: crate::error::NotFound) -> crate::error::ApproveProposalError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::ApproveProposalError {
+    fn from(variant: crate::error::Conflict) -> crate::error::ApproveProposalError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ApproveProposalError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ApproveProposalError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ApproveProposalError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ApproveProposalError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ApproveProposalError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ApproveProposalError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ApproveProposalError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ApproveProposalError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `RejectProposal` operation.
+/// Each variant represents an error that can occur for the `RejectProposal` operation.
+#[derive(::std::fmt::Debug)]
+pub enum RejectProposalError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
+    Unauthorized(crate::error::Unauthorized),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    Conflict(crate::error::Conflict),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for RejectProposalError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            RejectProposalError::ValidationException(_inner) => _inner.fmt(f),
+            RejectProposalError::Unauthorized(_inner) => _inner.fmt(f),
+            RejectProposalError::NotFound(_inner) => _inner.fmt(f),
+            RejectProposalError::Conflict(_inner) => _inner.fmt(f),
+            RejectProposalError::Forbidden(_inner) => _inner.fmt(f),
+            RejectProposalError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            RejectProposalError::InternalError(_inner) => _inner.fmt(f),
+            RejectProposalError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl RejectProposalError {
+    /// Returns `true` if the error kind is `RejectProposalError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, RejectProposalError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `RejectProposalError::Unauthorized`.
+    pub fn is_unauthorized(&self) -> bool {
+        matches!(&self, RejectProposalError::Unauthorized(_))
+    }
+    /// Returns `true` if the error kind is `RejectProposalError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, RejectProposalError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `RejectProposalError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, RejectProposalError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `RejectProposalError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, RejectProposalError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `RejectProposalError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, RejectProposalError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `RejectProposalError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, RejectProposalError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `RejectProposalError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, RejectProposalError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            RejectProposalError::ValidationException(_inner) => _inner.name(),
+            RejectProposalError::Unauthorized(_inner) => _inner.name(),
+            RejectProposalError::NotFound(_inner) => _inner.name(),
+            RejectProposalError::Conflict(_inner) => _inner.name(),
+            RejectProposalError::Forbidden(_inner) => _inner.name(),
+            RejectProposalError::PayloadTooLarge(_inner) => _inner.name(),
+            RejectProposalError::InternalError(_inner) => _inner.name(),
+            RejectProposalError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for RejectProposalError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            RejectProposalError::ValidationException(_inner) => Some(_inner),
+            RejectProposalError::Unauthorized(_inner) => Some(_inner),
+            RejectProposalError::NotFound(_inner) => Some(_inner),
+            RejectProposalError::Conflict(_inner) => Some(_inner),
+            RejectProposalError::Forbidden(_inner) => Some(_inner),
+            RejectProposalError::PayloadTooLarge(_inner) => Some(_inner),
+            RejectProposalError::InternalError(_inner) => Some(_inner),
+            RejectProposalError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::RejectProposalError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::RejectProposalError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unauthorized> for crate::error::RejectProposalError {
+    fn from(variant: crate::error::Unauthorized) -> crate::error::RejectProposalError {
+        Self::Unauthorized(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::RejectProposalError {
+    fn from(variant: crate::error::NotFound) -> crate::error::RejectProposalError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::RejectProposalError {
+    fn from(variant: crate::error::Conflict) -> crate::error::RejectProposalError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::RejectProposalError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::RejectProposalError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::RejectProposalError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::RejectProposalError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::RejectProposalError {
+    fn from(variant: crate::error::InternalError) -> crate::error::RejectProposalError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::RejectProposalError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::RejectProposalError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
@@ -1292,6 +2171,42 @@ impl Unauthorized {
     /// Creates a new builder-style object to manufacture [`Unauthorized`](crate::error::Unauthorized).
     pub fn builder() -> crate::error::unauthorized::Builder {
         crate::error::unauthorized::Builder::default()
+    }
+}
+
+/// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct Conflict {
+    #[allow(missing_docs)] // documentation missing in model
+    pub message: ::std::string::String,
+}
+impl Conflict {
+    /// Returns the error message.
+    pub fn message(&self) -> &str {
+        &self.message
+    }
+    #[doc(hidden)]
+    /// Returns the error name.
+    pub fn name(&self) -> &'static str {
+        "Conflict"
+    }
+}
+impl ::std::fmt::Display for Conflict {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        ::std::write!(f, "Conflict")?;
+        {
+            ::std::write!(f, ": {}", &self.message)?;
+        }
+        Ok(())
+    }
+}
+impl ::std::error::Error for Conflict {}
+impl Conflict {
+    /// Creates a new builder-style object to manufacture [`Conflict`](crate::error::Conflict).
+    pub fn builder() -> crate::error::conflict::Builder {
+        crate::error::conflict::Builder::default()
     }
 }
 /// See [`Forbidden`](crate::error::Forbidden).
@@ -1682,6 +2597,61 @@ pub mod unauthorized {
             self,
         ) -> Result<crate::error::Unauthorized, ConstraintViolation> {
             Ok(crate::error::Unauthorized {
+                message: self.message.ok_or(ConstraintViolation::MissingMessage)?,
+            })
+        }
+    }
+}
+/// See [`Conflict`](crate::error::Conflict).
+pub mod conflict {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `message` was not provided but it is required when building `Conflict`.
+        MissingMessage,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingMessage => write!(
+                    f,
+                    "`message` was not provided but it is required when building `Conflict`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::error::Conflict {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`Conflict`](crate::error::Conflict).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) message: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn message(mut self, input: ::std::string::String) -> Self {
+            self.message = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`Conflict`](crate::error::Conflict).
+        ///
+        /// The builder fails to construct a [`Conflict`](crate::error::Conflict) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::error::Conflict, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::error::Conflict, ConstraintViolation> {
+            Ok(crate::error::Conflict {
                 message: self.message.ok_or(ConstraintViolation::MissingMessage)?,
             })
         }

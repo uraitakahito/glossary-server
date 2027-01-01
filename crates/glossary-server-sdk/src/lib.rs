@@ -30,6 +30,8 @@
 //! - 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。
 //! - 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <IdP の access token>` を付ける（無い・受けられない時は 401）。
 //! token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。
+//! - 正本（読む口の文）を替えるのは、承認された提案だけ（用語集を作る事のほかは、全て提案を通す）。書く操作は、id と名を呼ぶ側が
+//! 決めるので、同じ要求の送り直しは同じ結果になる（2 重に書かれない）。
 //! - 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。
 //! - 本文を読めない時は、どの操作も 400（型は `SerializationException`）。
 //! - 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。
@@ -186,16 +188,23 @@
 //! pub async fn main() {
 //!    let config = GlossaryServerConfig::builder().build();
 //!    let app = GlossaryServer::builder(config)
+//!        .approve_proposal(approve_proposal)
+//!        .create_glossary(create_glossary)
 //!        .get_caller(get_caller)
 //!        .get_glossary(get_glossary)
 //!        .get_health(get_health)
+//!        .get_proposal(get_proposal)
 //!        .get_term(get_term)
 //!        .get_term_revision(get_term_revision)
 //!        .list_glossaries(list_glossaries)
 //!        .list_glossary_revisions(list_glossary_revisions)
+//!        .list_proposals(list_proposals)
 //!        .list_term_revisions(list_term_revisions)
 //!        .list_terms(list_terms)
+//!        .put_proposal(put_proposal)
+//!        .reject_proposal(reject_proposal)
 //!        .search_terms(search_terms)
+//!        .withdraw_proposal(withdraw_proposal)
 //!        .build()
 //!        .expect("failed to build an instance of GlossaryServer");
 //!
@@ -213,6 +222,14 @@
 //!
 //! use glossary_server_sdk::{input, output, error};
 //!
+//! async fn approve_proposal(input: input::ApproveProposalInput) -> Result<output::ApproveProposalOutput, error::ApproveProposalError> {
+//!     todo!()
+//! }
+//!
+//! async fn create_glossary(input: input::CreateGlossaryInput) -> Result<output::CreateGlossaryOutput, error::CreateGlossaryError> {
+//!     todo!()
+//! }
+//!
 //! async fn get_caller(input: input::GetCallerInput) -> Result<output::GetCallerOutput, error::GetCallerError> {
 //!     todo!()
 //! }
@@ -222,6 +239,10 @@
 //! }
 //!
 //! async fn get_health(input: input::GetHealthInput) -> Result<output::GetHealthOutput, error::GetHealthError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_proposal(input: input::GetProposalInput) -> Result<output::GetProposalOutput, error::GetProposalError> {
 //!     todo!()
 //! }
 //!
@@ -241,6 +262,10 @@
 //!     todo!()
 //! }
 //!
+//! async fn list_proposals(input: input::ListProposalsInput) -> Result<output::ListProposalsOutput, error::ListProposalsError> {
+//!     todo!()
+//! }
+//!
 //! async fn list_term_revisions(input: input::ListTermRevisionsInput) -> Result<output::ListTermRevisionsOutput, error::ListTermRevisionsError> {
 //!     todo!()
 //! }
@@ -249,7 +274,19 @@
 //!     todo!()
 //! }
 //!
+//! async fn put_proposal(input: input::PutProposalInput) -> Result<output::PutProposalOutput, error::PutProposalError> {
+//!     todo!()
+//! }
+//!
+//! async fn reject_proposal(input: input::RejectProposalInput) -> Result<output::RejectProposalOutput, error::RejectProposalError> {
+//!     todo!()
+//! }
+//!
 //! async fn search_terms(input: input::SearchTermsInput) -> Result<output::SearchTermsOutput, error::SearchTermsError> {
+//!     todo!()
+//! }
+//!
+//! async fn withdraw_proposal(input: input::WithdrawProposalInput) -> Result<output::WithdrawProposalOutput, error::WithdrawProposalError> {
 //!     todo!()
 //! }
 //!
@@ -339,6 +376,9 @@ mod service;
 
 /// Data primitives referenced by other data types.
 pub mod types;
+
+/// Unconstrained types for constrained shapes.
+mod unconstrained;
 
 /// Constrained types for constrained shapes.
 mod constrained;

@@ -2,9 +2,11 @@
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use glossary_server_sdk::error::{
-    GetCallerError, GetGlossaryError, GetTermError, GetTermRevisionError, InternalError,
-    ListGlossariesError, ListGlossaryRevisionsError, ListTermRevisionsError, ListTermsError,
-    NotFound, SearchTermsError, Unauthorized, Unavailable, ValidationException,
+    ApproveProposalError, Conflict, CreateGlossaryError, Forbidden, GetCallerError,
+    GetGlossaryError, GetProposalError, GetTermError, GetTermRevisionError, InternalError,
+    ListGlossariesError, ListGlossaryRevisionsError, ListProposalsError, ListTermRevisionsError,
+    ListTermsError, NotFound, PutProposalError, RejectProposalError, SearchTermsError,
+    Unauthorized, Unavailable, ValidationException, WithdrawProposalError,
 };
 
 /// 生成した層の外（守りの層・手の道）で返す誤りの答え。生成した層の誤りと同じ restJson1 の形にする:
@@ -41,6 +43,10 @@ pub enum Failure {
     Unauthorized(String),
     /// token の確かめか権限の判定ができない（503。許すとも許さないとも言っていない）。
     Undecided(String),
+    /// 権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした（403）。
+    Forbidden(String),
+    /// 今の状態と合わない（409）。
+    Conflict(String),
 }
 
 impl Failure {
@@ -72,6 +78,14 @@ impl Failure {
 
     pub fn undecided(message: impl Into<String>) -> Self {
         Failure::Undecided(message.into())
+    }
+
+    pub fn forbidden(message: impl Into<String>) -> Self {
+        Failure::Forbidden(message.into())
+    }
+
+    pub fn conflict(message: impl Into<String>) -> Self {
+        Failure::Conflict(message.into())
     }
 
     fn busy() -> Unavailable {
@@ -110,71 +124,68 @@ impl Failure {
             Failure::NotFound(m) => reply(StatusCode::NOT_FOUND, "NotFound", &m),
             Failure::Unauthorized(m) => reply(StatusCode::UNAUTHORIZED, "Unauthorized", &m),
             Failure::Undecided(m) => reply(StatusCode::SERVICE_UNAVAILABLE, "Unavailable", &m),
+            Failure::Forbidden(m) => reply(StatusCode::FORBIDDEN, "Forbidden", &m),
+            Failure::Conflict(m) => reply(StatusCode::CONFLICT, "Conflict", &m),
         }
     }
 }
 
-/// 引数の誤りも、名指した物が無いことも返す操作。
-macro_rules! from_failure_all {
-    ($($error:ident),*) => {$(
+/// 操作の誤りの型に、[`Failure`] からの移しを付ける。`:` の後ろに、その操作が返せる失敗を並べる
+/// （混んでいる・中の失敗は、どの操作も返せる）。並べていない失敗が起きたら、作りの誤りなので、記録に書いて中の失敗で返す。
+macro_rules! from_failure {
+    ($error:ident: $($kind:ident),*) => {
         impl From<Failure> for $error {
             fn from(failure: Failure) -> Self {
+                $(
+                    let failure = match failure {
+                        Failure::$kind(message) => return from_failure!(@answer $error $kind message),
+                        other => other,
+                    };
+                )*
                 match failure {
                     Failure::Busy => $error::Unavailable(Failure::busy()),
                     Failure::Internal => $error::InternalError(Failure::internal_error()),
-                    Failure::Invalid(m) => $error::ValidationException(Failure::validation(m)),
-                    Failure::NotFound(message) => $error::NotFound(NotFound { message }),
-                    other @ (Failure::Unauthorized(_) | Failure::Undecided(_)) => {
-                        $error::InternalError(other.unexpected())
-                    }
+                    other => $error::InternalError(other.unexpected()),
                 }
             }
         }
-    )*};
+    };
+    (@answer $error:ident Invalid $m:ident) => {
+        $error::ValidationException(Failure::validation($m))
+    };
+    (@answer $error:ident NotFound $m:ident) => {
+        $error::NotFound(NotFound { message: $m })
+    };
+    (@answer $error:ident Unauthorized $m:ident) => {
+        $error::Unauthorized(Unauthorized { message: $m })
+    };
+    (@answer $error:ident Undecided $m:ident) => {
+        $error::Unavailable(Unavailable { message: $m })
+    };
+    (@answer $error:ident Forbidden $m:ident) => {
+        $error::Forbidden(Forbidden { message: $m })
+    };
+    (@answer $error:ident Conflict $m:ident) => {
+        $error::Conflict(Conflict { message: $m })
+    };
 }
 
-/// 名指す物の無い操作（無いと言う誤りを持たない）。
-macro_rules! from_failure_invalid {
-    ($($error:ident),*) => {$(
-        impl From<Failure> for $error {
-            fn from(failure: Failure) -> Self {
-                match failure {
-                    Failure::Busy => $error::Unavailable(Failure::busy()),
-                    Failure::Internal => $error::InternalError(Failure::internal_error()),
-                    Failure::Invalid(m) => $error::ValidationException(Failure::validation(m)),
-                    other @ (Failure::NotFound(_)
-                    | Failure::Unauthorized(_)
-                    | Failure::Undecided(_)) => $error::InternalError(other.unexpected()),
-                }
-            }
-        }
-    )*};
-}
+// 読む操作。
+from_failure!(ListGlossariesError: Invalid);
+from_failure!(GetGlossaryError: Invalid, NotFound);
+from_failure!(ListGlossaryRevisionsError: Invalid, NotFound);
+from_failure!(ListTermsError: Invalid, NotFound);
+from_failure!(GetTermError: Invalid, NotFound);
+from_failure!(ListTermRevisionsError: Invalid, NotFound);
+from_failure!(GetTermRevisionError: Invalid, NotFound);
+from_failure!(SearchTermsError: Invalid);
+from_failure!(ListProposalsError: Invalid);
+from_failure!(GetProposalError: Invalid, NotFound);
 
-from_failure_all!(
-    GetGlossaryError,
-    ListGlossaryRevisionsError,
-    ListTermsError,
-    GetTermError,
-    ListTermRevisionsError,
-    GetTermRevisionError
-);
-
-from_failure_invalid!(ListGlossariesError, SearchTermsError);
-
-/// token の主体を返す操作（引数も、名指す物も無い）。
-impl From<Failure> for GetCallerError {
-    fn from(failure: Failure) -> Self {
-        match failure {
-            Failure::Busy => GetCallerError::Unavailable(Failure::busy()),
-            Failure::Internal => GetCallerError::InternalError(Failure::internal_error()),
-            Failure::Unauthorized(message) => {
-                GetCallerError::Unauthorized(Unauthorized { message })
-            }
-            Failure::Undecided(message) => GetCallerError::Unavailable(Unavailable { message }),
-            other @ (Failure::Invalid(_) | Failure::NotFound(_)) => {
-                GetCallerError::InternalError(other.unexpected())
-            }
-        }
-    }
-}
+// token の要る操作。
+from_failure!(GetCallerError: Unauthorized, Undecided);
+from_failure!(CreateGlossaryError: Invalid, Unauthorized, Undecided, Forbidden, Conflict);
+from_failure!(PutProposalError: Invalid, Unauthorized, Undecided, Forbidden, NotFound, Conflict);
+from_failure!(WithdrawProposalError: Invalid, Unauthorized, Undecided, Forbidden, NotFound, Conflict);
+from_failure!(ApproveProposalError: Invalid, Unauthorized, Undecided, Forbidden, NotFound, Conflict);
+from_failure!(RejectProposalError: Invalid, Unauthorized, Undecided, Forbidden, NotFound, Conflict);

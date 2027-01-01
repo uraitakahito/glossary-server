@@ -61,11 +61,7 @@ impl Row {
 
     /// 版の字（小数 1 桁）。
     fn version(&self, operation: &str) -> Result<String, Failure> {
-        u32::try_from(self.version)
-            .ok()
-            .and_then(Version::from_tenths)
-            .map(|version| version.to_string())
-            .ok_or_else(|| Failure::internal(operation, &format!("版 {} を読めない", self.version)))
+        page::version(operation, self.version).map(|version| version.to_string())
     }
 
     fn term(self, operation: &str) -> Result<Term, Failure> {

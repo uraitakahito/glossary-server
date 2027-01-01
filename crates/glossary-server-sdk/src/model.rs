@@ -832,35 +832,6 @@ mod test_subject {
     }
 }
 
-/// Describes one specific validation failure for an input member.
-#[derive(
-    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
-)]
-pub struct ValidationExceptionField {
-    /// A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints.
-    pub path: ::std::string::String,
-    /// A detailed description of the validation failure.
-    pub message: ::std::string::String,
-}
-impl ValidationExceptionField {
-    /// A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints.
-    pub fn path(&self) -> &str {
-        use std::ops::Deref;
-        self.path.deref()
-    }
-    /// A detailed description of the validation failure.
-    pub fn message(&self) -> &str {
-        use std::ops::Deref;
-        self.message.deref()
-    }
-}
-impl ValidationExceptionField {
-    /// Creates a new builder-style object to manufacture [`ValidationExceptionField`](crate::model::ValidationExceptionField).
-    pub fn builder() -> crate::model::validation_exception_field::Builder {
-        crate::model::validation_exception_field::Builder::default()
-    }
-}
-
 /// 表示名。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
@@ -1011,6 +982,446 @@ impl ::std::convert::From<Description> for ::std::string::String {
     }
 }
 
+/// 提案の状態。
+#[derive(
+    ::std::clone::Clone,
+    ::std::cmp::Eq,
+    ::std::cmp::Ord,
+    ::std::cmp::PartialEq,
+    ::std::cmp::PartialOrd,
+    ::std::fmt::Debug,
+    ::std::hash::Hash,
+    ::std::marker::Copy,
+)]
+pub enum ProposalStatus {
+    #[allow(missing_docs)] // documentation missing in model
+    Approved,
+    /// 承認待ち。
+    Pending,
+    #[allow(missing_docs)] // documentation missing in model
+    Rejected,
+    /// 出した者が取り下げた。
+    Withdrawn,
+}
+pub(crate) mod proposal_status_internal {
+    #[derive(Debug, PartialEq)]
+    pub struct ConstraintViolation(pub(crate) ::std::string::String);
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(
+                f,
+                r#"Value provided for 'dev.glossaryserver#ProposalStatus' failed to satisfy constraint: Member must satisfy enum value set: [pending, approved, rejected, withdrawn]"#
+            )
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            crate::model::ValidationExceptionField {
+                message: format!(
+                    r#"Value at '{}' failed to satisfy constraint: Member must satisfy enum value set: [pending, approved, rejected, withdrawn]"#,
+                    &path
+                ),
+                path,
+            }
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for ProposalStatus {
+    type Error = crate::model::proposal_status_internal::ConstraintViolation;
+    fn try_from(
+        s: &str,
+    ) -> ::std::result::Result<Self, <Self as ::std::convert::TryFrom<&str>>::Error> {
+        match s {
+            "approved" => Ok(ProposalStatus::Approved),
+            "pending" => Ok(ProposalStatus::Pending),
+            "rejected" => Ok(ProposalStatus::Rejected),
+            "withdrawn" => Ok(ProposalStatus::Withdrawn),
+            _ => Err(crate::model::proposal_status_internal::ConstraintViolation(
+                s.to_owned(),
+            )),
+        }
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ProposalStatus {
+    type Error = crate::model::proposal_status_internal::ConstraintViolation;
+    fn try_from(
+        s: ::std::string::String,
+    ) -> ::std::result::Result<Self, <Self as ::std::convert::TryFrom<::std::string::String>>::Error>
+    {
+        s.as_str().try_into()
+    }
+}
+impl std::str::FromStr for ProposalStatus {
+    type Err = crate::model::proposal_status_internal::ConstraintViolation;
+    fn from_str(s: &str) -> std::result::Result<Self, <Self as std::str::FromStr>::Err> {
+        Self::try_from(s)
+    }
+}
+impl ProposalStatus {
+    /// Returns the `&str` value of the enum member.
+    pub fn as_str(&self) -> &str {
+        match self {
+            ProposalStatus::Approved => "approved",
+            ProposalStatus::Pending => "pending",
+            ProposalStatus::Rejected => "rejected",
+            ProposalStatus::Withdrawn => "withdrawn",
+        }
+    }
+    /// Returns all the `&str` representations of the enum members.
+    pub const fn values() -> &'static [&'static str] {
+        &["approved", "pending", "rejected", "withdrawn"]
+    }
+}
+impl ::std::convert::AsRef<str> for ProposalStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+impl crate::constrained::Constrained for ProposalStatus {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ProposalStatus>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+/// 提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`ProposalId::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct ProposalId(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl ProposalId {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl ProposalId {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::proposal_id_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::proposal_id_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$"#).expect(r#"The regular expression ^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ProposalId {
+    type Error = crate::model::proposal_id_internal::ConstraintViolation;
+
+    /// Constructs a `ProposalId` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for ProposalId {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ProposalId>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for ProposalId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<ProposalId> for ::std::string::String {
+    fn from(value: ProposalId) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_proposal_id {
+    #[test]
+    fn regex_compiles() {
+        crate::model::ProposalId::compile_regex();
+    }
+}
+
+/// 提案。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct Proposal {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub glossary: ::std::string::String,
+    /// 提案の種類。
+    pub kind: crate::model::ProposalKind,
+    /// 用語の名。`glossary_update` では書かない。ほかでは要る。
+    pub term: ::std::option::Option<::std::string::String>,
+    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    pub base_version: ::std::option::Option<::std::string::String>,
+    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    pub base_revision: ::std::option::Option<i32>,
+    /// 提案する表示名。`term_create`・`term_update`・`glossary_update` で要る。
+    pub display_name: ::std::option::Option<::std::string::String>,
+    /// 提案する説明。`term_create`・`term_update`・`glossary_update` で要る。
+    pub description: ::std::option::Option<::std::string::String>,
+    /// 提案する別名。`term_create`・`term_update` で要る（無ければ空の並び）。
+    pub synonyms: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// 提案の訳。
+    pub reason: ::std::string::String,
+    /// 名乗りの添え書き（共用の利用者で出す時に、どのメンバーが出したかを書く。server は確かめない）。
+    pub note: ::std::option::Option<::std::string::String>,
+    /// 提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。
+    pub id: ::std::string::String,
+    /// 提案・決めをした者（IdP の利用者）。
+    pub proposer: crate::model::Actor,
+    /// 時刻（RFC 3339）。
+    pub created_at: ::aws_smithy_types::DateTime,
+    /// 提案の状態。
+    pub status: crate::model::ProposalStatus,
+    /// 決めが在る時だけ。
+    pub decision: ::std::option::Option<crate::model::Decision>,
+}
+impl Proposal {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub fn glossary(&self) -> &str {
+        use std::ops::Deref;
+        self.glossary.deref()
+    }
+    /// 提案の種類。
+    pub fn kind(&self) -> &crate::model::ProposalKind {
+        &self.kind
+    }
+    /// 用語の名。`glossary_update` では書かない。ほかでは要る。
+    pub fn term(&self) -> ::std::option::Option<&str> {
+        self.term.as_deref()
+    }
+    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    pub fn base_version(&self) -> ::std::option::Option<&str> {
+        self.base_version.as_deref()
+    }
+    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    pub fn base_revision(&self) -> ::std::option::Option<i32> {
+        self.base_revision
+    }
+    /// 提案する表示名。`term_create`・`term_update`・`glossary_update` で要る。
+    pub fn display_name(&self) -> ::std::option::Option<&str> {
+        self.display_name.as_deref()
+    }
+    /// 提案する説明。`term_create`・`term_update`・`glossary_update` で要る。
+    pub fn description(&self) -> ::std::option::Option<&str> {
+        self.description.as_deref()
+    }
+    /// 提案する別名。`term_create`・`term_update` で要る（無ければ空の並び）。
+    pub fn synonyms(&self) -> ::std::option::Option<&[::std::string::String]> {
+        self.synonyms.as_deref()
+    }
+    /// 提案の訳。
+    pub fn reason(&self) -> &str {
+        use std::ops::Deref;
+        self.reason.deref()
+    }
+    /// 名乗りの添え書き（共用の利用者で出す時に、どのメンバーが出したかを書く。server は確かめない）。
+    pub fn note(&self) -> ::std::option::Option<&str> {
+        self.note.as_deref()
+    }
+    /// 提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// 提案・決めをした者（IdP の利用者）。
+    pub fn proposer(&self) -> &crate::model::Actor {
+        &self.proposer
+    }
+    /// 時刻（RFC 3339）。
+    pub fn created_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.created_at
+    }
+    /// 提案の状態。
+    pub fn status(&self) -> &crate::model::ProposalStatus {
+        &self.status
+    }
+    /// 決めが在る時だけ。
+    pub fn decision(&self) -> ::std::option::Option<&crate::model::Decision> {
+        self.decision.as_ref()
+    }
+}
+impl Proposal {
+    /// Creates a new builder-style object to manufacture [`Proposal`](crate::model::Proposal).
+    pub fn builder() -> crate::model::proposal::Builder {
+        crate::model::proposal::Builder::default()
+    }
+}
+
+/// 提案の種類。
+#[derive(
+    ::std::clone::Clone,
+    ::std::cmp::Eq,
+    ::std::cmp::Ord,
+    ::std::cmp::PartialEq,
+    ::std::cmp::PartialOrd,
+    ::std::fmt::Debug,
+    ::std::hash::Hash,
+    ::std::marker::Copy,
+)]
+pub enum ProposalKind {
+    /// 用語集の表示名と説明を直す。
+    GlossaryUpdate,
+    /// 用語を作る。
+    TermCreate,
+    /// 用語を消す（読む口から消える。版の履歴には残る）。
+    TermDelete,
+    /// 消した用語を戻す（消す前の文で）。
+    TermRestore,
+    /// 用語の表示名・説明・別名を直す。
+    TermUpdate,
+}
+pub(crate) mod proposal_kind_internal {
+    #[derive(Debug, PartialEq)]
+    pub struct ConstraintViolation(pub(crate) ::std::string::String);
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(
+                f,
+                r#"Value provided for 'dev.glossaryserver#ProposalKind' failed to satisfy constraint: Member must satisfy enum value set: [term_create, term_update, term_delete, term_restore, glossary_update]"#
+            )
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            crate::model::ValidationExceptionField {
+                message: format!(
+                    r#"Value at '{}' failed to satisfy constraint: Member must satisfy enum value set: [term_create, term_update, term_delete, term_restore, glossary_update]"#,
+                    &path
+                ),
+                path,
+            }
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for ProposalKind {
+    type Error = crate::model::proposal_kind_internal::ConstraintViolation;
+    fn try_from(
+        s: &str,
+    ) -> ::std::result::Result<Self, <Self as ::std::convert::TryFrom<&str>>::Error> {
+        match s {
+            "glossary_update" => Ok(ProposalKind::GlossaryUpdate),
+            "term_create" => Ok(ProposalKind::TermCreate),
+            "term_delete" => Ok(ProposalKind::TermDelete),
+            "term_restore" => Ok(ProposalKind::TermRestore),
+            "term_update" => Ok(ProposalKind::TermUpdate),
+            _ => Err(crate::model::proposal_kind_internal::ConstraintViolation(
+                s.to_owned(),
+            )),
+        }
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ProposalKind {
+    type Error = crate::model::proposal_kind_internal::ConstraintViolation;
+    fn try_from(
+        s: ::std::string::String,
+    ) -> ::std::result::Result<Self, <Self as ::std::convert::TryFrom<::std::string::String>>::Error>
+    {
+        s.as_str().try_into()
+    }
+}
+impl std::str::FromStr for ProposalKind {
+    type Err = crate::model::proposal_kind_internal::ConstraintViolation;
+    fn from_str(s: &str) -> std::result::Result<Self, <Self as std::str::FromStr>::Err> {
+        Self::try_from(s)
+    }
+}
+impl ProposalKind {
+    /// Returns the `&str` value of the enum member.
+    pub fn as_str(&self) -> &str {
+        match self {
+            ProposalKind::GlossaryUpdate => "glossary_update",
+            ProposalKind::TermCreate => "term_create",
+            ProposalKind::TermDelete => "term_delete",
+            ProposalKind::TermRestore => "term_restore",
+            ProposalKind::TermUpdate => "term_update",
+        }
+    }
+    /// Returns all the `&str` representations of the enum members.
+    pub const fn values() -> &'static [&'static str] {
+        &[
+            "glossary_update",
+            "term_create",
+            "term_delete",
+            "term_restore",
+            "term_update",
+        ]
+    }
+}
+impl ::std::convert::AsRef<str> for ProposalKind {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+impl crate::constrained::Constrained for ProposalKind {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ProposalKind>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
 /// 用語集の版の番号（1 から）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
@@ -1080,6 +1491,241 @@ impl ::std::convert::TryFrom<i32> for GlossaryRevisionNumber {
         Self::check_range(value)?;
 
         Ok(Self(value))
+    }
+}
+
+/// 別名の並び。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`Synonyms::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct Synonyms(pub(crate) ::std::vec::Vec<crate::model::Synonym>);
+impl Synonyms {
+    /// Consumes the value, returning the underlying [`::std::vec::Vec<crate::model::Synonym>`].
+    pub fn into_inner(self) -> ::std::vec::Vec<crate::model::Synonym> {
+        self.0
+    }
+
+    fn check_length(
+        length: usize,
+    ) -> ::std::result::Result<(), crate::model::synonyms_internal::ConstraintViolation> {
+        if length <= 50 {
+            Ok(())
+        } else {
+            Err(crate::model::synonyms_internal::ConstraintViolation::Length(length))
+        }
+    }
+}
+impl ::std::convert::TryFrom<::std::vec::Vec<crate::model::Synonym>> for Synonyms {
+    type Error = crate::model::synonyms_internal::ConstraintViolation;
+
+    /// Constructs a `Synonyms` from an [`::std::vec::Vec<crate::model::Synonym>`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(
+        value: ::std::vec::Vec<crate::model::Synonym>,
+    ) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_length(value.len())?;
+
+        Ok(Self(value))
+    }
+}
+
+impl ::std::convert::From<Synonyms> for ::std::vec::Vec<crate::model::Synonym> {
+    fn from(value: Synonyms) -> Self {
+        value.into_inner()
+    }
+}
+impl ::std::convert::From<Synonyms> for ::std::vec::Vec<::std::string::String> {
+    fn from(value: Synonyms) -> Self {
+        value.into_inner().into_iter().map(|v| v.into()).collect()
+    }
+}
+impl crate::constrained::Constrained for Synonyms {
+    type Unconstrained = crate::unconstrained::synonyms_unconstrained::SynonymsUnconstrained;
+}
+
+/// 提案の訳・決めの添え書き。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`Comment::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct Comment(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl Comment {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl Comment {
+    fn check_length(
+        string: &str,
+    ) -> ::std::result::Result<(), crate::model::comment_internal::ConstraintViolation> {
+        let length = string.chars().count();
+
+        if (1..=2000).contains(&length) {
+            Ok(())
+        } else {
+            Err(crate::model::comment_internal::ConstraintViolation::Length(
+                length,
+            ))
+        }
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for Comment {
+    type Error = crate::model::comment_internal::ConstraintViolation;
+
+    /// Constructs a `Comment` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_length(&value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for Comment {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::Comment>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for Comment {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<Comment> for ::std::string::String {
+    fn from(value: Comment) -> Self {
+        value.into_inner()
+    }
+}
+
+/// 名乗りの添え書き（共用の利用者で出す時に、どのメンバーが出したかを書く。server は確かめない）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`ProposerNote::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct ProposerNote(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl ProposerNote {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl ProposerNote {
+    fn check_length(
+        string: &str,
+    ) -> ::std::result::Result<(), crate::model::proposer_note_internal::ConstraintViolation> {
+        let length = string.chars().count();
+
+        if (1..=200).contains(&length) {
+            Ok(())
+        } else {
+            Err(crate::model::proposer_note_internal::ConstraintViolation::Length(length))
+        }
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ProposerNote {
+    type Error = crate::model::proposer_note_internal::ConstraintViolation;
+
+    /// Constructs a `ProposerNote` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_length(&value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for ProposerNote {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ProposerNote>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for ProposerNote {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<ProposerNote> for ::std::string::String {
+    fn from(value: ProposerNote) -> Self {
+        value.into_inner()
+    }
+}
+
+/// Describes one specific validation failure for an input member.
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ValidationExceptionField {
+    /// A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints.
+    pub path: ::std::string::String,
+    /// A detailed description of the validation failure.
+    pub message: ::std::string::String,
+}
+impl ValidationExceptionField {
+    /// A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints.
+    pub fn path(&self) -> &str {
+        use std::ops::Deref;
+        self.path.deref()
+    }
+    /// A detailed description of the validation failure.
+    pub fn message(&self) -> &str {
+        use std::ops::Deref;
+        self.message.deref()
+    }
+}
+impl ValidationExceptionField {
+    /// Creates a new builder-style object to manufacture [`ValidationExceptionField`](crate::model::ValidationExceptionField).
+    pub fn builder() -> crate::model::validation_exception_field::Builder {
+        crate::model::validation_exception_field::Builder::default()
     }
 }
 
@@ -1231,57 +1877,6 @@ mod test_term_fqn {
     #[test]
     fn regex_compiles() {
         crate::model::TermFqn::compile_regex();
-    }
-}
-
-/// 別名の並び。
-///
-/// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`Synonyms::try_from`] to construct values of this type.
-///
-/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
-///
-#[derive(
-    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
-)]
-pub(crate) struct Synonyms(pub(crate) ::std::vec::Vec<crate::model::Synonym>);
-impl Synonyms {
-    /// Consumes the value, returning the underlying [`::std::vec::Vec<crate::model::Synonym>`].
-    pub fn into_inner(self) -> ::std::vec::Vec<crate::model::Synonym> {
-        self.0
-    }
-
-    fn check_length(
-        length: usize,
-    ) -> ::std::result::Result<(), crate::model::synonyms_internal::ConstraintViolation> {
-        if length <= 50 {
-            Ok(())
-        } else {
-            Err(crate::model::synonyms_internal::ConstraintViolation::Length(length))
-        }
-    }
-}
-impl ::std::convert::TryFrom<::std::vec::Vec<crate::model::Synonym>> for Synonyms {
-    type Error = crate::model::synonyms_internal::ConstraintViolation;
-
-    /// Constructs a `Synonyms` from an [`::std::vec::Vec<crate::model::Synonym>`], failing when the provided value does not satisfy the modeled constraints.
-    fn try_from(
-        value: ::std::vec::Vec<crate::model::Synonym>,
-    ) -> ::std::result::Result<Self, Self::Error> {
-        Self::check_length(value.len())?;
-
-        Ok(Self(value))
-    }
-}
-
-impl ::std::convert::From<Synonyms> for ::std::vec::Vec<crate::model::Synonym> {
-    fn from(value: Synonyms) -> Self {
-        value.into_inner()
-    }
-}
-impl ::std::convert::From<Synonyms> for ::std::vec::Vec<::std::string::String> {
-    fn from(value: Synonyms) -> Self {
-        value.into_inner().into_iter().map(|v| v.into()).collect()
     }
 }
 
@@ -1508,6 +2103,93 @@ impl CallerGlossary {
     /// Creates a new builder-style object to manufacture [`CallerGlossary`](crate::model::CallerGlossary).
     pub fn builder() -> crate::model::caller_glossary::Builder {
         crate::model::caller_glossary::Builder::default()
+    }
+}
+
+/// 提案・決めをした者（IdP の利用者）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct Actor {
+    /// IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。</sub>
+    pub subject: ::std::string::String,
+    /// IdP の利用者の名（token の `username`）。
+    pub username: ::std::string::String,
+    /// token の発行元。
+    pub issuer: ::std::string::String,
+}
+impl Actor {
+    /// IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。</sub>
+    pub fn subject(&self) -> &str {
+        use std::ops::Deref;
+        self.subject.deref()
+    }
+    /// IdP の利用者の名（token の `username`）。
+    pub fn username(&self) -> &str {
+        use std::ops::Deref;
+        self.username.deref()
+    }
+    /// token の発行元。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+}
+impl Actor {
+    /// Creates a new builder-style object to manufacture [`Actor`](crate::model::Actor).
+    pub fn builder() -> crate::model::actor::Builder {
+        crate::model::actor::Builder::default()
+    }
+}
+
+/// 決め（承認・却下・取り下げ）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct Decision {
+    /// 提案の状態。
+    pub outcome: crate::model::ProposalStatus,
+    /// 提案・決めをした者（IdP の利用者）。
+    pub decider: crate::model::Actor,
+    /// 提案の訳・決めの添え書き。
+    pub comment: ::std::option::Option<::std::string::String>,
+    /// 承認でできた用語の版。
+    pub result_version: ::std::option::Option<::std::string::String>,
+    /// 承認でできた用語集の版の番号。
+    pub result_revision: ::std::option::Option<i32>,
+    /// 時刻（RFC 3339）。
+    pub created_at: ::aws_smithy_types::DateTime,
+}
+impl Decision {
+    /// 提案の状態。
+    pub fn outcome(&self) -> &crate::model::ProposalStatus {
+        &self.outcome
+    }
+    /// 提案・決めをした者（IdP の利用者）。
+    pub fn decider(&self) -> &crate::model::Actor {
+        &self.decider
+    }
+    /// 提案の訳・決めの添え書き。
+    pub fn comment(&self) -> ::std::option::Option<&str> {
+        self.comment.as_deref()
+    }
+    /// 承認でできた用語の版。
+    pub fn result_version(&self) -> ::std::option::Option<&str> {
+        self.result_version.as_deref()
+    }
+    /// 承認でできた用語集の版の番号。
+    pub fn result_revision(&self) -> ::std::option::Option<i32> {
+        self.result_revision
+    }
+    /// 時刻（RFC 3339）。
+    pub fn created_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.created_at
+    }
+}
+impl Decision {
+    /// Creates a new builder-style object to manufacture [`Decision`](crate::model::Decision).
+    pub fn builder() -> crate::model::decision::Builder {
+        crate::model::decision::Builder::default()
     }
 }
 
@@ -2244,6 +2926,449 @@ pub(crate) mod subject_internal {
 
     impl ::std::error::Error for ConstraintViolation {}
 }
+pub(crate) mod display_name_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@length` requirements.
+        Length(usize),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'dev.glossaryserver#DisplayName' failed to satisfy constraint: Member must have length between 1 and 200, inclusive", length)
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Length(length) => crate::model::ValidationExceptionField {
+                            message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 200, inclusive", length, &path),
+                            path,
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod description_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@length` requirements.
+        Length(usize),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'dev.glossaryserver#Description' failed to satisfy constraint: Member must have length less than or equal to 100000", length)
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Length(length) => crate::model::ValidationExceptionField {
+                            message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length less than or equal to 100000", length, &path),
+                            path,
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod proposal_id_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `dev.glossaryserver#ProposalId` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+/// See [`Proposal`](crate::model::Proposal).
+pub mod proposal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `Proposal`.
+        MissingGlossary,
+        /// `kind` was not provided but it is required when building `Proposal`.
+        MissingKind,
+        /// `reason` was not provided but it is required when building `Proposal`.
+        MissingReason,
+        /// `id` was not provided but it is required when building `Proposal`.
+        MissingId,
+        /// `proposer` was not provided but it is required when building `Proposal`.
+        MissingProposer,
+        /// `created_at` was not provided but it is required when building `Proposal`.
+        MissingCreatedAt,
+        /// `status` was not provided but it is required when building `Proposal`.
+        MissingStatus,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(
+                    f,
+                    "`glossary` was not provided but it is required when building `Proposal`"
+                ),
+                ConstraintViolation::MissingKind => write!(
+                    f,
+                    "`kind` was not provided but it is required when building `Proposal`"
+                ),
+                ConstraintViolation::MissingReason => write!(
+                    f,
+                    "`reason` was not provided but it is required when building `Proposal`"
+                ),
+                ConstraintViolation::MissingId => write!(
+                    f,
+                    "`id` was not provided but it is required when building `Proposal`"
+                ),
+                ConstraintViolation::MissingProposer => write!(
+                    f,
+                    "`proposer` was not provided but it is required when building `Proposal`"
+                ),
+                ConstraintViolation::MissingCreatedAt => write!(
+                    f,
+                    "`created_at` was not provided but it is required when building `Proposal`"
+                ),
+                ConstraintViolation::MissingStatus => write!(
+                    f,
+                    "`status` was not provided but it is required when building `Proposal`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::Proposal {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`Proposal`](crate::model::Proposal).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<crate::model::ProposalKind>,
+        pub(crate) term: ::std::option::Option<::std::string::String>,
+        pub(crate) base_version: ::std::option::Option<::std::string::String>,
+        pub(crate) base_revision: ::std::option::Option<i32>,
+        pub(crate) display_name: ::std::option::Option<::std::string::String>,
+        pub(crate) description: ::std::option::Option<::std::string::String>,
+        pub(crate) synonyms: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        pub(crate) reason: ::std::option::Option<::std::string::String>,
+        pub(crate) note: ::std::option::Option<::std::string::String>,
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) proposer: ::std::option::Option<crate::model::Actor>,
+        pub(crate) created_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) status: ::std::option::Option<crate::model::ProposalStatus>,
+        pub(crate) decision: ::std::option::Option<crate::model::Decision>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub fn glossary(mut self, input: ::std::string::String) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// 提案の種類。
+        pub fn kind(mut self, input: crate::model::ProposalKind) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 用語の名。`glossary_update` では書かない。ほかでは要る。
+        pub fn term(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.term = input;
+            self
+        }
+        /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+        pub fn base_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.base_version = input;
+            self
+        }
+        /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+        pub fn base_revision(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.base_revision = input;
+            self
+        }
+        /// 提案する表示名。`term_create`・`term_update`・`glossary_update` で要る。
+        pub fn display_name(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.display_name = input;
+            self
+        }
+        /// 提案する説明。`term_create`・`term_update`・`glossary_update` で要る。
+        pub fn description(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.description = input;
+            self
+        }
+        /// 提案する別名。`term_create`・`term_update` で要る（無ければ空の並び）。
+        pub fn synonyms(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        ) -> Self {
+            self.synonyms = input;
+            self
+        }
+        /// 提案の訳。
+        pub fn reason(mut self, input: ::std::string::String) -> Self {
+            self.reason = Some(input);
+            self
+        }
+        /// 名乗りの添え書き（共用の利用者で出す時に、どのメンバーが出したかを書く。server は確かめない）。
+        pub fn note(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.note = input;
+            self
+        }
+        /// 提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// 提案・決めをした者（IdP の利用者）。
+        pub fn proposer(mut self, input: crate::model::Actor) -> Self {
+            self.proposer = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn created_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.created_at = Some(input);
+            self
+        }
+        /// 提案の状態。
+        pub fn status(mut self, input: crate::model::ProposalStatus) -> Self {
+            self.status = Some(input);
+            self
+        }
+        /// 決めが在る時だけ。
+        pub fn decision(mut self, input: ::std::option::Option<crate::model::Decision>) -> Self {
+            self.decision = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`Proposal`](crate::model::Proposal).
+        ///
+        /// The builder fails to construct a [`Proposal`](crate::model::Proposal) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::Proposal, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::Proposal, ConstraintViolation> {
+            Ok(crate::model::Proposal {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                term: self.term,
+                base_version: self.base_version,
+                base_revision: self.base_revision,
+                display_name: self.display_name,
+                description: self.description,
+                synonyms: self.synonyms,
+                reason: self.reason.ok_or(ConstraintViolation::MissingReason)?,
+                note: self.note,
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                proposer: self.proposer.ok_or(ConstraintViolation::MissingProposer)?,
+                created_at: self
+                    .created_at
+                    .ok_or(ConstraintViolation::MissingCreatedAt)?,
+                status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+                decision: self.decision,
+            })
+        }
+    }
+}
+pub(crate) mod glossary_revision_number_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        Range(i32),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(f, "Value for `dev.glossaryserver#GlossaryRevisionNumber`failed to satisfy constraint: Member must be greater than or equal to 1")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Range(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must be greater than or equal to 1", &path),
+                            path,
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod synonyms_internal {
+
+    #[allow(clippy::enum_variant_names)]
+    #[derive(Debug, PartialEq)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation error when the list doesn't have the required length
+        Length(usize),
+        /// Constraint violation error when an element doesn't satisfy its own constraints.
+        /// The first component of the tuple is the index in the collection where the
+        /// first constraint violation was found.
+        #[doc(hidden)]
+        Member(usize, crate::model::synonym_internal::ConstraintViolation),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'dev.glossaryserver#Synonyms' failed to satisfy constraint: Member must have length less than or equal to 50", length)
+                }
+                Self::Member(index, failing_member) => format!(
+                    "Value at index {index} failed to satisfy constraint. {}",
+                    failing_member
+                ),
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                        Self::Length(length) => crate::model::ValidationExceptionField {
+                                message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length less than or equal to 50", length, &path),
+                                path,
+                            },
+    Self::Member(index, member_constraint_violation) =>
+                        member_constraint_violation.as_validation_exception_field(path + "/" + &index.to_string())
+                    }
+        }
+    }
+}
+pub(crate) mod comment_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@length` requirements.
+        Length(usize),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'dev.glossaryserver#Comment' failed to satisfy constraint: Member must have length between 1 and 2000, inclusive", length)
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Length(length) => crate::model::ValidationExceptionField {
+                            message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 2000, inclusive", length, &path),
+                            path,
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod proposer_note_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@length` requirements.
+        Length(usize),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'dev.glossaryserver#ProposerNote' failed to satisfy constraint: Member must have length between 1 and 200, inclusive", length)
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Length(length) => crate::model::ValidationExceptionField {
+                            message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 200, inclusive", length, &path),
+                            path,
+                        },
+                        }
+        }
+    }
+}
 /// See [`ValidationExceptionField`](crate::model::ValidationExceptionField).
 pub mod validation_exception_field {
 
@@ -2305,63 +3430,6 @@ pub mod validation_exception_field {
             })
         }
     }
-}
-pub(crate) mod display_name_internal {
-
-    #[derive(Debug, PartialEq)]
-    pub enum ConstraintViolation {
-        /// Error when a string doesn't satisfy its `@length` requirements.
-        Length(usize),
-    }
-
-    impl ::std::fmt::Display for ConstraintViolation {
-        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            let message = match self {
-                Self::Length(length) => {
-                    format!("Value with length {} provided for 'dev.glossaryserver#DisplayName' failed to satisfy constraint: Member must have length between 1 and 200, inclusive", length)
-                }
-            };
-            write!(f, "{message}")
-        }
-    }
-
-    impl ::std::error::Error for ConstraintViolation {}
-}
-pub(crate) mod description_internal {
-
-    #[derive(Debug, PartialEq)]
-    pub enum ConstraintViolation {
-        /// Error when a string doesn't satisfy its `@length` requirements.
-        Length(usize),
-    }
-
-    impl ::std::fmt::Display for ConstraintViolation {
-        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            let message = match self {
-                Self::Length(length) => {
-                    format!("Value with length {} provided for 'dev.glossaryserver#Description' failed to satisfy constraint: Member must have length less than or equal to 100000", length)
-                }
-            };
-            write!(f, "{message}")
-        }
-    }
-
-    impl ::std::error::Error for ConstraintViolation {}
-}
-pub(crate) mod glossary_revision_number_internal {
-
-    #[derive(Debug, PartialEq)]
-    pub enum ConstraintViolation {
-        Range(i32),
-    }
-
-    impl ::std::fmt::Display for ConstraintViolation {
-        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            write!(f, "Value for `dev.glossaryserver#GlossaryRevisionNumber`failed to satisfy constraint: Member must be greater than or equal to 1")
-        }
-    }
-
-    impl ::std::error::Error for ConstraintViolation {}
 }
 /// See [`GlossaryRevision`](crate::model::GlossaryRevision).
 pub mod glossary_revision {
@@ -2496,28 +3564,6 @@ pub(crate) mod term_fqn_internal {
 
     impl ::std::error::Error for ConstraintViolation {}
 }
-pub(crate) mod synonyms_internal {
-
-    #[allow(clippy::enum_variant_names)]
-    #[derive(Debug, PartialEq)]
-    pub(crate) enum ConstraintViolation {
-        /// Constraint violation error when the list doesn't have the required length
-        Length(usize),
-    }
-
-    impl ::std::fmt::Display for ConstraintViolation {
-        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            let message = match self {
-                Self::Length(length) => {
-                    format!("Value with length {} provided for 'dev.glossaryserver#Synonyms' failed to satisfy constraint: Member must have length less than or equal to 50", length)
-                }
-            };
-            write!(f, "{message}")
-        }
-    }
-
-    impl ::std::error::Error for ConstraintViolation {}
-}
 pub(crate) mod term_status_internal {
 
     #[derive(Debug, PartialEq)]
@@ -2644,6 +3690,194 @@ pub mod caller_glossary {
         }
     }
 }
+/// See [`Actor`](crate::model::Actor).
+pub mod actor {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `subject` was not provided but it is required when building `Actor`.
+        MissingSubject,
+        /// `username` was not provided but it is required when building `Actor`.
+        MissingUsername,
+        /// `issuer` was not provided but it is required when building `Actor`.
+        MissingIssuer,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSubject => write!(
+                    f,
+                    "`subject` was not provided but it is required when building `Actor`"
+                ),
+                ConstraintViolation::MissingUsername => write!(
+                    f,
+                    "`username` was not provided but it is required when building `Actor`"
+                ),
+                ConstraintViolation::MissingIssuer => write!(
+                    f,
+                    "`issuer` was not provided but it is required when building `Actor`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::Actor {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`Actor`](crate::model::Actor).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) subject: ::std::option::Option<::std::string::String>,
+        pub(crate) username: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。</sub>
+        pub fn subject(mut self, input: ::std::string::String) -> Self {
+            self.subject = Some(input);
+            self
+        }
+        /// IdP の利用者の名（token の `username`）。
+        pub fn username(mut self, input: ::std::string::String) -> Self {
+            self.username = Some(input);
+            self
+        }
+        /// token の発行元。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`Actor`](crate::model::Actor).
+        ///
+        /// The builder fails to construct a [`Actor`](crate::model::Actor) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::Actor, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::Actor, ConstraintViolation> {
+            Ok(crate::model::Actor {
+                subject: self.subject.ok_or(ConstraintViolation::MissingSubject)?,
+                username: self.username.ok_or(ConstraintViolation::MissingUsername)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+            })
+        }
+    }
+}
+/// See [`Decision`](crate::model::Decision).
+pub mod decision {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `outcome` was not provided but it is required when building `Decision`.
+        MissingOutcome,
+        /// `decider` was not provided but it is required when building `Decision`.
+        MissingDecider,
+        /// `created_at` was not provided but it is required when building `Decision`.
+        MissingCreatedAt,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOutcome => write!(
+                    f,
+                    "`outcome` was not provided but it is required when building `Decision`"
+                ),
+                ConstraintViolation::MissingDecider => write!(
+                    f,
+                    "`decider` was not provided but it is required when building `Decision`"
+                ),
+                ConstraintViolation::MissingCreatedAt => write!(
+                    f,
+                    "`created_at` was not provided but it is required when building `Decision`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::Decision {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`Decision`](crate::model::Decision).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) outcome: ::std::option::Option<crate::model::ProposalStatus>,
+        pub(crate) decider: ::std::option::Option<crate::model::Actor>,
+        pub(crate) comment: ::std::option::Option<::std::string::String>,
+        pub(crate) result_version: ::std::option::Option<::std::string::String>,
+        pub(crate) result_revision: ::std::option::Option<i32>,
+        pub(crate) created_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// 提案の状態。
+        pub fn outcome(mut self, input: crate::model::ProposalStatus) -> Self {
+            self.outcome = Some(input);
+            self
+        }
+        /// 提案・決めをした者（IdP の利用者）。
+        pub fn decider(mut self, input: crate::model::Actor) -> Self {
+            self.decider = Some(input);
+            self
+        }
+        /// 提案の訳・決めの添え書き。
+        pub fn comment(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.comment = input;
+            self
+        }
+        /// 承認でできた用語の版。
+        pub fn result_version(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.result_version = input;
+            self
+        }
+        /// 承認でできた用語集の版の番号。
+        pub fn result_revision(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.result_revision = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn created_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.created_at = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`Decision`](crate::model::Decision).
+        ///
+        /// The builder fails to construct a [`Decision`](crate::model::Decision) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::Decision, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::Decision, ConstraintViolation> {
+            Ok(crate::model::Decision {
+                outcome: self.outcome.ok_or(ConstraintViolation::MissingOutcome)?,
+                decider: self.decider.ok_or(ConstraintViolation::MissingDecider)?,
+                comment: self.comment,
+                result_version: self.result_version,
+                result_revision: self.result_revision,
+                created_at: self
+                    .created_at
+                    .ok_or(ConstraintViolation::MissingCreatedAt)?,
+            })
+        }
+    }
+}
 pub(crate) mod synonym_internal {
 
     #[derive(Debug, PartialEq)]
@@ -2664,4 +3898,17 @@ pub(crate) mod synonym_internal {
     }
 
     impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Length(length) => crate::model::ValidationExceptionField {
+                            message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 200, inclusive", length, &path),
+                            path,
+                        },
+                        }
+        }
+    }
 }
