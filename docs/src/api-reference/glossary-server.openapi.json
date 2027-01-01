@@ -3,7 +3,7 @@
   "info": {
     "title": "glossary-server",
     "version": "2027-01-01",
-    "description": "用語集の正本を持つサーバー。\n\n- URL は `http://127.0.0.1:8815/`。\n- 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。\n- 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。\n- 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <IdP の access token>` を付ける（無い・受けられない時は 401）。\n  token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。\n- 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。\n- 本文を読めない時は、どの操作も 400（型は `SerializationException`）。\n- 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。\n- 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{\"message\": …}`。"
+    "description": "用語集の正本を持つサーバー。\n\n- URL は `http://127.0.0.1:8815/`。\n- 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。\n- 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。\n- 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <IdP の access token>` を付ける（無い・受けられない時は 401）。\n  token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。\n- 正本（読む口の文）を替えるのは、承認された提案だけ（用語集を作る事のほかは、全て提案を通す）。書く操作は、id と名を呼ぶ側が\n  決めるので、同じ要求の送り直しは同じ結果になる（2 重に書かれない）。\n- 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。\n- 本文を読めない時は、どの操作も 400（型は `SerializationException`）。\n- 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。\n- 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{\"message\": …}`。"
   },
   "paths": {
     "/api/caller": {
@@ -266,6 +266,123 @@
             }
           }
         },
+        "tags": [
+          "用語集"
+        ]
+      },
+      "put": {
+        "description": "用語集を作る（ただ 1 つ、提案を通らない書く操作）。組の管理者（`can_manage`）が要る。\n先に、authzdesk にその用語集の区分を登録しておく（登録の無い用語集は、誰にも作れない）。\n同じ名・同じ表示名と説明で、同じ主体が送り直せば、初めの用語集を返す。同じ名の別の用語集が在れば 409。",
+        "operationId": "CreateGlossary",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGlossaryRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "glossary",
+            "in": "path",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CreateGlossary 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateGlossaryResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized 401 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "smithy.api.httpBearerAuth": []
+          }
+        ],
         "tags": [
           "用語集"
         ]
@@ -851,6 +968,734 @@
         ]
       }
     },
+    "/api/proposals": {
+      "get": {
+        "description": "提案の一覧（新しい順）。token は要らない。",
+        "operationId": "ListProposals",
+        "parameters": [
+          {
+            "name": "glossary",
+            "in": "query",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+            }
+          },
+          {
+            "name": "term",
+            "in": "query",
+            "description": "用語の名（`glossary` と一緒に書く）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "description": "用語の名（`glossary` と一緒に書く）。"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "提案の状態。",
+            "schema": {
+              "$ref": "#/components/schemas/ProposalStatus"
+            }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "1 ページの数。",
+            "schema": {
+              "type": "number",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "1 ページの数。"
+            }
+          },
+          {
+            "name": "nextToken",
+            "in": "query",
+            "description": "次のページの印。",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "次のページの印。"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ListProposals 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListProposalsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "提案"
+        ]
+      }
+    },
+    "/api/proposals/{id}": {
+      "get": {
+        "description": "提案 1 つ。token は要らない。",
+        "operationId": "GetProposal",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+              "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GetProposal 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProposalResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "提案"
+        ]
+      },
+      "put": {
+        "description": "提案を出す。その用語集の `can_edit` が要る。提案だけでは、読む口の文は替わらない。\n\n- id は呼ぶ側が決める。同じ id・同じ中身・同じ主体の送り直しは、初めの提案を返す。同じ id の別の提案は 409。\n- 種類ごとに要る欄が違う（欄の説明）。合わなければ 400。\n- 今の状態と合わなければ 409: もとにした版が今の版でない・作る用語がもう在る（消した用語は `term_restore` で戻す）・\n  直す／消す用語が無い・戻す用語が消えていない。",
+        "operationId": "PutProposal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutProposalRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+              "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PutProposal 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PutProposalResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized 401 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "smithy.api.httpBearerAuth": []
+          }
+        ],
+        "tags": [
+          "提案"
+        ]
+      }
+    },
+    "/api/proposals/{id}/approve": {
+      "post": {
+        "description": "提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語の版は 0.1 上がり、作った用語は 0.1）。\n\n- **提案を出した者は承認できない**（403）。同じ発行元の同じ `sub` でも、同じ利用者の名でも断る。\n- もとにした版が今の版でなければ 409（出し直す）。\n- 同じ者がもう承認してあれば、その提案を返す。ほかの決めが在れば 409。",
+        "operationId": "ApproveProposal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveProposalRequestContent"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+              "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ApproveProposal 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApproveProposalResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized 401 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "smithy.api.httpBearerAuth": []
+          }
+        ],
+        "tags": [
+          "提案"
+        ]
+      }
+    },
+    "/api/proposals/{id}/reject": {
+      "post": {
+        "description": "提案を却下する。承認の関係が要る。読む口の文は替わらない。同じ者がもう却下してあれば、その提案を返す。ほかの決めが在れば 409。",
+        "operationId": "RejectProposal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectProposalRequestContent"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+              "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "RejectProposal 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RejectProposalResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized 401 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "smithy.api.httpBearerAuth": []
+          }
+        ],
+        "tags": [
+          "提案"
+        ]
+      }
+    },
+    "/api/proposals/{id}/withdraw": {
+      "post": {
+        "description": "自分の提案を取り下げる。その用語集の `can_edit` が要る。出した者（同じ発行元の同じ `sub` か、同じ利用者の名）だけができる（ほかは 403）。\nもう取り下げてあれば、その提案を返す。承認・却下の済んだ提案は 409。",
+        "operationId": "WithdrawProposal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawProposalRequestContent"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+              "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WithdrawProposal 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawProposalResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized 401 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "smithy.api.httpBearerAuth": []
+          }
+        ],
+        "tags": [
+          "提案"
+        ]
+      }
+    },
     "/api/terms": {
       "get": {
         "description": "用語を探す。`q` の字を、名・表示名・別名・説明のどれかに含む用語（英字は大文字・小文字を問わない）を、FQN の順に返す。\n`glossary` を付けると、その用語集の中だけを探す。消した用語は出ない。",
@@ -1032,6 +1877,55 @@
   },
   "components": {
     "schemas": {
+      "Actor": {
+        "type": "object",
+        "description": "提案・決めをした者（IdP の利用者）。",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 264,
+            "minLength": 10,
+            "pattern": "^user:idp/[A-Za-z0-9._@+-]+$",
+            "description": "IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。"
+          },
+          "username": {
+            "type": "string",
+            "description": "IdP の利用者の名（token の `username`）。"
+          },
+          "issuer": {
+            "type": "string",
+            "description": "token の発行元。"
+          }
+        },
+        "required": [
+          "issuer",
+          "subject",
+          "username"
+        ]
+      },
+      "ApproveProposalRequestContent": {
+        "type": "object",
+        "description": "決めに添える物。",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "description": "提案の訳・決めの添え書き。"
+          }
+        }
+      },
+      "ApproveProposalResponseContent": {
+        "type": "object",
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/Proposal"
+          }
+        },
+        "required": [
+          "proposal"
+        ]
+      },
       "CallerGlossary": {
         "type": "object",
         "description": "token の主体が、用語集 1 つにできる事。",
@@ -1056,9 +1950,90 @@
           "glossary"
         ]
       },
+      "ConflictResponseContent": {
+        "type": "object",
+        "description": "今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "CreateGlossaryRequestContent": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "表示名。"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "説明（Markdown）。"
+          }
+        },
+        "required": [
+          "description",
+          "displayName"
+        ]
+      },
+      "CreateGlossaryResponseContent": {
+        "type": "object",
+        "properties": {
+          "glossary": {
+            "$ref": "#/components/schemas/Glossary"
+          }
+        },
+        "required": [
+          "glossary"
+        ]
+      },
+      "Decision": {
+        "type": "object",
+        "description": "決め（承認・却下・取り下げ）。",
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          },
+          "decider": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "description": "提案の訳・決めの添え書き。"
+          },
+          "resultVersion": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
+            "description": "承認でできた用語の版。"
+          },
+          "resultRevision": {
+            "type": "number",
+            "minimum": 1,
+            "description": "承認でできた用語集の版の番号。"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "createdAt",
+          "decider",
+          "outcome"
+        ]
+      },
       "ForbiddenResponseContent": {
         "type": "object",
-        "description": "受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。",
+        "description": "受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。\n書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。",
         "properties": {
           "message": {
             "type": "string"
@@ -1132,6 +2107,17 @@
           "now",
           "status",
           "version"
+        ]
+      },
+      "GetProposalResponseContent": {
+        "type": "object",
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/Proposal"
+          }
+        },
+        "required": [
+          "proposal"
         ]
       },
       "GetTermResponseContent": {
@@ -1292,6 +2278,26 @@
           "revisions"
         ]
       },
+      "ListProposalsResponseContent": {
+        "type": "object",
+        "properties": {
+          "proposals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Proposal"
+            }
+          },
+          "nextToken": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "次のページが在る時だけ。"
+          }
+        },
+        "required": [
+          "proposals"
+        ]
+      },
       "ListTermRevisionsResponseContent": {
         "type": "object",
         "properties": {
@@ -1354,6 +2360,224 @@
         },
         "required": [
           "message"
+        ]
+      },
+      "Proposal": {
+        "type": "object",
+        "description": "提案。",
+        "properties": {
+          "glossary": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProposalKind"
+          },
+          "term": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語の名。`glossary_update` では書かない。ほかでは要る。"
+          },
+          "baseVersion": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
+            "description": "もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。"
+          },
+          "baseRevision": {
+            "type": "number",
+            "minimum": 1,
+            "description": "もとにした用語集の版の番号（今の版）。`glossary_update` で要る。"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "提案する表示名。`term_create`・`term_update`・`glossary_update` で要る。"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "提案する説明。`term_create`・`term_update`・`glossary_update` で要る。"
+          },
+          "synonyms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "別名 1 つ。"
+            },
+            "maxItems": 50,
+            "description": "提案する別名。`term_create`・`term_update` で要る（無ければ空の並び）。"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "description": "提案の訳。"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "名乗りの添え書き（共用の利用者で出す時に、どのメンバーが出したかを書く。server は確かめない）。"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+            "description": "提案の id。呼ぶ側が決める（UUID など。同じ id の同じ提案を送り直しても、提案は 1 つ）。"
+          },
+          "proposer": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          }
+        },
+        "required": [
+          "createdAt",
+          "glossary",
+          "id",
+          "kind",
+          "proposer",
+          "reason",
+          "status"
+        ]
+      },
+      "ProposalKind": {
+        "type": "string",
+        "description": "提案の種類。",
+        "enum": [
+          "term_create",
+          "term_update",
+          "term_delete",
+          "term_restore",
+          "glossary_update"
+        ]
+      },
+      "ProposalStatus": {
+        "type": "string",
+        "description": "提案の状態。",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "withdrawn"
+        ]
+      },
+      "PutProposalRequestContent": {
+        "type": "object",
+        "description": "提案の中身（出す時に書く欄）。",
+        "properties": {
+          "glossary": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProposalKind"
+          },
+          "term": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語の名。`glossary_update` では書かない。ほかでは要る。"
+          },
+          "baseVersion": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
+            "description": "もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。"
+          },
+          "baseRevision": {
+            "type": "number",
+            "minimum": 1,
+            "description": "もとにした用語集の版の番号（今の版）。`glossary_update` で要る。"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "提案する表示名。`term_create`・`term_update`・`glossary_update` で要る。"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "提案する説明。`term_create`・`term_update`・`glossary_update` で要る。"
+          },
+          "synonyms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "description": "別名 1 つ。"
+            },
+            "maxItems": 50,
+            "description": "提案する別名。`term_create`・`term_update` で要る（無ければ空の並び）。"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "description": "提案の訳。"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "名乗りの添え書き（共用の利用者で出す時に、どのメンバーが出したかを書く。server は確かめない）。"
+          }
+        },
+        "required": [
+          "glossary",
+          "kind",
+          "reason"
+        ]
+      },
+      "PutProposalResponseContent": {
+        "type": "object",
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/Proposal"
+          },
+          "notice": {
+            "type": "string",
+            "description": "知らせ（出した者が、この用語集の承認もできる時: 自分の提案は自分では承認できない）。"
+          }
+        },
+        "required": [
+          "proposal"
+        ]
+      },
+      "RejectProposalRequestContent": {
+        "type": "object",
+        "description": "決めに添える物。",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "description": "提案の訳・決めの添え書き。"
+          }
+        }
+      },
+      "RejectProposalResponseContent": {
+        "type": "object",
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/Proposal"
+          }
+        },
+        "required": [
+          "proposal"
         ]
       },
       "SearchTermsResponseContent": {
@@ -1586,6 +2810,29 @@
         "required": [
           "message"
         ]
+      },
+      "WithdrawProposalRequestContent": {
+        "type": "object",
+        "description": "決めに添える物。",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "description": "提案の訳・決めの添え書き。"
+          }
+        }
+      },
+      "WithdrawProposalResponseContent": {
+        "type": "object",
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/Proposal"
+          }
+        },
+        "required": [
+          "proposal"
+        ]
       }
     },
     "securitySchemes": {
@@ -1603,11 +2850,15 @@
     },
     {
       "name": "用語集",
-      "description": "用語集と、その表示名・説明の履歴を読む。"
+      "description": "用語集と、その表示名・説明の履歴を読む。用語集を作る。"
     },
     {
       "name": "用語",
       "description": "承認された用語と、その版の履歴を読む・探す。"
+    },
+    {
+      "name": "提案",
+      "description": "正本を直す提案と、その承認・却下・取り下げ。"
     },
     {
       "name": "自分",

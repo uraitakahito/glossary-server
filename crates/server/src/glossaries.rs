@@ -1,21 +1,24 @@
-//! 用語集を読む操作。今の用語集は、いちばん新しい版（`glossary_revisions`）の表示名と説明を持つ。
+//! 用語集を読む操作と、作る操作。今の用語集は、いちばん新しい版（`glossary_revisions`）の表示名と説明を持つ。
+//! 表示名と説明を直すのは提案（[`crate::proposals`]）で、ここには無い。
 use std::sync::Arc;
 
 use glossary_core::name::GlossaryName;
 use glossary_server_sdk::error::{
-    GetGlossaryError, ListGlossariesError, ListGlossaryRevisionsError,
+    CreateGlossaryError, GetGlossaryError, ListGlossariesError, ListGlossaryRevisionsError,
 };
 use glossary_server_sdk::input::{
-    GetGlossaryInput, ListGlossariesInput, ListGlossaryRevisionsInput,
+    CreateGlossaryInput, GetGlossaryInput, ListGlossariesInput, ListGlossaryRevisionsInput,
 };
 use glossary_server_sdk::model::{Glossary, GlossaryRevision};
 use glossary_server_sdk::output::{
-    GetGlossaryOutput, ListGlossariesOutput, ListGlossaryRevisionsOutput,
+    CreateGlossaryOutput, GetGlossaryOutput, ListGlossariesOutput, ListGlossaryRevisionsOutput,
 };
+use glossary_server_sdk::server::Extension;
 use sqlx::SqliteConnection;
 
-use crate::db::Db;
+use crate::db::{Db, now};
 use crate::errors::Failure;
+use crate::gate::{Bearer, Gate};
 use crate::page;
 
 /// 今の用語集の列（用語集と、そのいちばん新しい版）。
@@ -42,14 +45,9 @@ fn glossary(operation: &str, row: Row) -> Result<Glossary, Failure> {
         name: row.name,
         display_name: row.display_name,
         description: row.description,
-        revision: number(operation, row.revision)?,
+        revision: page::number(operation, row.revision)?,
         updated_at: page::time(operation, &row.created_at)?,
     })
-}
-
-/// DB の版の番号を、答えの数にする。
-fn number(operation: &str, revision: i64) -> Result<i32, Failure> {
-    i32::try_from(revision).map_err(|e| Failure::internal(operation, &e))
 }
 
 /// 用語集が在るかを見る。無ければ 404。用語の操作も使う。
@@ -154,7 +152,7 @@ pub async fn list_glossary_revisions(
         .map(|row| {
             Ok(GlossaryRevision {
                 glossary: row.glossary,
-                revision: number(OP, row.revision)?,
+                revision: page::number(OP, row.revision)?,
                 display_name: row.display_name,
                 description: row.description,
                 source: row.source,
@@ -165,5 +163,94 @@ pub async fn list_glossary_revisions(
     Ok(ListGlossaryRevisionsOutput {
         revisions,
         next_token,
+    })
+}
+
+/// 用語集を作る（ただ 1 つ、提案を通らない書く操作）。
+pub async fn create_glossary(
+    db: Arc<Db>,
+    gate: Arc<Gate>,
+    input: CreateGlossaryInput,
+    Extension(bearer): Extension<Bearer>,
+) -> Result<CreateGlossaryOutput, CreateGlossaryError> {
+    const OP: &str = "CreateGlossary";
+    let caller = gate.caller(&bearer).await?;
+    let name = &input.glossary;
+    if GlossaryName::parse(name).is_none() {
+        return Err(
+            Failure::invalid(format!("glossary {name} が用語集の名の形でありません")).into(),
+        );
+    }
+    if !gate.can_create(&caller, name).await? {
+        return Err(Failure::forbidden(format!(
+            "用語集 {name} を作る権限がありません（組の管理者で、authzdesk にこの用語集の区分の登録が要ります）"
+        ))
+        .into());
+    }
+    let subject = caller.subject();
+    let mut tx = db
+        .write()
+        .begin_with("begin immediate")
+        .await
+        .map_err(|e| Failure::db(OP, e))?;
+    let first: Option<(String, String, String)> = sqlx::query_as(
+        "select g.created_by, r.display_name, r.description \
+         from glossaries g join glossary_revisions r on r.glossary = g.name and r.revision = 1 \
+         where g.name = ?1",
+    )
+    .bind(name)
+    .fetch_optional(&mut *tx)
+    .await
+    .map_err(|e| Failure::db(OP, e))?;
+    match first {
+        // 同じ主体の同じ要求の送り直しは、初めの用語集を返す。
+        Some((by, display_name, description))
+            if by == subject
+                && display_name == input.display_name
+                && description == input.description => {}
+        Some(_) => {
+            return Err(Failure::conflict(format!("用語集 {name} は、もう在ります")).into());
+        }
+        None => {
+            let at = now();
+            sqlx::query(
+                "insert into glossaries (name, created_by, created_at) values (?1, ?2, ?3)",
+            )
+            .bind(name)
+            .bind(&subject)
+            .bind(&at)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| Failure::db(OP, e))?;
+            sqlx::query(
+                "insert into glossary_revisions \
+                 (glossary, revision, display_name, description, source, decided_by, created_at) \
+                 values (?1, 1, ?2, ?3, 'create', ?4, ?5)",
+            )
+            .bind(name)
+            .bind(&input.display_name)
+            .bind(&input.description)
+            .bind(&subject)
+            .bind(&at)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| Failure::db(OP, e))?;
+            tracing::info!(
+                operation = OP,
+                glossary = name,
+                subject,
+                username = caller.username,
+                "glossary created"
+            );
+        }
+    }
+    let row = sqlx::query_as::<_, Row>(concat!(current!(), " where g.name = ?1"))
+        .bind(name)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(|e| Failure::db(OP, e))?;
+    tx.commit().await.map_err(|e| Failure::db(OP, e))?;
+    Ok(CreateGlossaryOutput {
+        glossary: glossary(OP, row)?,
     })
 }

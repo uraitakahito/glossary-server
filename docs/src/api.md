@@ -1,6 +1,6 @@
 # API の決まり
 
-道は `/api/…` と `/healthz`。定義は Smithy（`model/model/glossary-server.smithy`）で、OpenAPI は [`api-reference/glossary-server.openapi.json`](api-reference/glossary-server.openapi.json)。今在るのは読む操作と、token の主体を返す `GetCaller`（書く操作 = 提案と承認は、後のバージョンで足す）。
+道は `/api/…` と `/healthz`。定義は Smithy（`model/model/glossary-server.smithy`）で、OpenAPI は [`api-reference/glossary-server.openapi.json`](api-reference/glossary-server.openapi.json)。読む操作は token 無しで読め、書く操作（提案・承認・用語集を作る）には人の token が要る。
 
 ## 読む操作
 
@@ -16,6 +16,8 @@
 | `GetTerm` | `/api/glossaries/{glossary}/terms/{term}` | 用語 1 つ |
 | `ListTermRevisions` | `/api/glossaries/{glossary}/terms/{term}/revisions` | 用語の版の履歴（新しい順。消した版も出る） |
 | `GetTermRevision` | `/api/glossaries/{glossary}/terms/{term}/revisions/{version}` | 用語の版 1 つ |
+| `ListProposals` | `/api/proposals` | 提案の一覧（新しい順。`glossary=`・`term=`・`status=` で絞れる） |
+| `GetProposal` | `/api/proposals/{id}` | 提案 1 つ（出した者・中身・状態・決め） |
 | `SearchTerms` | `/api/terms?q=…` | `q` の字を名・表示名・別名・説明のどれかに含む用語（FQN の順。`glossary=` で用語集を絞れる） |
 
 ```sh
@@ -26,7 +28,7 @@ curl -s http://127.0.0.1:8815/api/glossaries/example/terms/sample-term
 {"term":{"fullyQualifiedName":"example.sample-term","glossary":"example","name":"sample-term","displayName":"見本の用語","description":"作り物の説明。","synonyms":["見本"],"status":"Approved","version":"0.3","updatedAt":"2026-12-26T00:00:00Z"}}
 ```
 
-- **読む口に出るのは、承認された文だけ。**`status` はいつも `Approved`。承認待ちの文は、提案の側に在る（後のバージョン）。
+- **読む口に出るのは、承認された文だけ。**`status` はいつも `Approved`。承認待ちの文は、提案の側に在る（[提案と承認](proposals.md)）。
 - **版**は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる（減らない）。取り込んだ用語は、取り込み元の版の番号を引き継ぐ。
 - **消した用語**は、`GetTerm`・`ListTerms`・`SearchTerms` に出ない（`GetTerm` は 404）。版の履歴には、消した版（`deleted: true`）も含めて残る。
 - **探す**（`SearchTerms`）は、英字の大文字・小文字を問わない。字の並びをそのまま探す（`%`・`_` などの記号に特別な意味は無い）。
@@ -38,6 +40,13 @@ curl -s http://127.0.0.1:8815/api/glossaries/example/terms/sample-term
 | 操作 | 道 | 返す物 |
 |---|---|---|
 | `GetCaller` | `GET /api/caller` | token の主体（`subject` = `user:idp/<sub>`・`username`・`issuer`）と、用語集ごとにできる事（`glossaries` = 名の順に `glossary`・`canPropose`・`canApprove`） |
+| `PutProposal` | `PUT /api/proposals/{id}` | 出した提案（承認もできる者には、知らせ `notice`） |
+| `WithdrawProposal` | `POST /api/proposals/{id}/withdraw` | 取り下げた提案 |
+| `ApproveProposal` | `POST /api/proposals/{id}/approve` | 承認した提案（決めに、できた版） |
+| `RejectProposal` | `POST /api/proposals/{id}/reject` | 却下した提案 |
+| `CreateGlossary` | `PUT /api/glossaries/{glossary}` | 作った用語集 |
+
+種類ごとの欄・自分の提案を承認できない決まり・もとにした版・送り直しは [提案と承認](proposals.md)。
 
 ## ページ送り
 
@@ -54,10 +63,11 @@ curl -s 'http://127.0.0.1:8815/api/glossaries/example/terms?maxResults=2&nextTok
 
 | status | 型 | いつ |
 |---|---|---|
-| 400 | `ValidationException` | 引数が決まりに合わない（名の形・`maxResults` の範囲・読めない `nextToken`・読めない版の字） |
+| 400 | `ValidationException` | 引数が決まりに合わない（名の形・`maxResults` の範囲・読めない `nextToken`・読めない版の字・提案の種類に合わない欄） |
 | 401 | `Unauthorized` | token の要る操作に、token が無い・受けられない（`WWW-Authenticate: Bearer` が付く） |
-| 403 | `Forbidden` | `Host` が `127.0.0.1`・`localhost` でない。browser の中のページからの書く要求（`Origin` の付いた、`GET`・`HEAD` のほかの要求） |
-| 404 | `NotFound` | 名指した用語集・用語・版が無い |
+| 403 | `Forbidden` | `Host` が `127.0.0.1`・`localhost` でない。browser の中のページからの書く要求（`Origin` の付いた、`GET`・`HEAD` のほかの要求）。書く操作の権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした |
+| 404 | `NotFound` | 名指した用語集・用語・版・提案が無い |
+| 409 | `Conflict` | 今の状態と合わない（もとにした版が今の版でない・もう決めが在る・同じ id の別の提案や同じ名の用語集が在る） |
 | 413 | `PayloadTooLarge` | 本文が 4 MiB を超える |
 | 500 | `InternalError` | server の中の失敗（訳は server の記録にだけ書く） |
 | 503 | `Unavailable` | 混んでいる・時間切れ（5 秒）。token の確かめか権限の判定ができない（IdP・authzdesk に届かない。書く口の設定が無い）。少し待って送り直す |
@@ -68,4 +78,4 @@ curl -s 'http://127.0.0.1:8815/api/glossaries/example/terms?maxResults=2&nextTok
 |---|---|
 | `GET /api/backup` | DB の揃った控えを、1 つの SQLite の file で返す（[動かす](run.md) の「控えを取る」）。browser の中のページからの要求は断る |
 
-用語集を入れる口は API に無い。初めの中身は、server の binary の副命令で取り込む（[動かす](run.md) の「用語集を取り込む」）。
+用語をまとめて入れる口は API に無い。今の用語集の中身は、server の binary の副命令で取り込む（[動かす](run.md) の「用語集を取り込む」）。空の用語集は `CreateGlossary` で作れる。

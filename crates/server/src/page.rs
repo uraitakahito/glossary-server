@@ -1,6 +1,7 @@
 //! 一覧のページ送りと、DB の字を答えの形にする所（どの読む操作も使う）。
 use aws_smithy_types::DateTime;
 use aws_smithy_types::date_time::Format;
+use glossary_core::version::Version;
 
 use crate::errors::Failure;
 
@@ -37,6 +38,19 @@ pub fn cut<R>(rows: &mut Vec<R>, page: i64, key: impl Fn(&R) -> String) -> Optio
 /// DB の時刻の字を、答えの時刻にする。
 pub fn time(operation: &str, stamp: &str) -> Result<DateTime, Failure> {
     DateTime::from_str(stamp, Format::DateTime).map_err(|e| Failure::internal(operation, &e))
+}
+
+/// DB の版（10 倍の整数）を、版にする。
+pub fn version(operation: &str, tenths: i64) -> Result<Version, Failure> {
+    u32::try_from(tenths)
+        .ok()
+        .and_then(Version::from_tenths)
+        .ok_or_else(|| Failure::internal(operation, &format!("版 {tenths} を読めない")))
+}
+
+/// DB の版の番号を、答えの数にする。
+pub fn number(operation: &str, revision: i64) -> Result<i32, Failure> {
+    i32::try_from(revision).map_err(|e| Failure::internal(operation, &e))
 }
 
 /// DB の別名の字（JSON の配列）を、答えの並びにする。

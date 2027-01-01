@@ -3,22 +3,377 @@
 ///
 /// Constructed via [`GlossaryServer::builder`].
 pub struct GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
+    approve_proposal: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    create_glossary: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_caller: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_glossary: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_health: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    get_proposal: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_term: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_term_revision: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_glossaries: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_glossary_revisions: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    list_proposals: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_term_revisions: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_terms: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    put_proposal: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    reject_proposal: Option<::aws_smithy_http_server::routing::Route<Body>>,
     search_terms: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    withdraw_proposal: Option<::aws_smithy_http_server::routing::Route<Body>>,
     layer: L,
     http_plugin: HttpPl,
     model_plugin: ModelPl,
 }
 
 impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
+    /// Sets the [`ApproveProposal`](crate::operation_shape::ApproveProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ApproveProposalInput) -> Result<output::ApproveProposalOutput, error::ApproveProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let app = GlossaryServer::builder(config)
+    ///     .approve_proposal(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn approve_proposal<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::ApproveProposal, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ApproveProposal,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::ApproveProposal, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ApproveProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ApproveProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::ApproveProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ApproveProposal::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#ApproveProposal",
+                        "dev.glossaryserver",
+                        "ApproveProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#ApproveProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.approve_proposal_custom(svc)
+    }
+
+    /// Sets the [`ApproveProposal`](crate::operation_shape::ApproveProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ApproveProposalInput) -> Result<output::ApproveProposalOutput, error::ApproveProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = GlossaryServer::builder(config)
+    ///     .approve_proposal_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn approve_proposal_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::ApproveProposal, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ApproveProposal,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::ApproveProposal, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ApproveProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ApproveProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::ApproveProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ApproveProposal::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#ApproveProposal",
+                        "dev.glossaryserver",
+                        "ApproveProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#ApproveProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.approve_proposal_custom(svc)
+    }
+
+    /// Sets the [`ApproveProposal`](crate::operation_shape::ApproveProposal) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn approve_proposal_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.approve_proposal = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`CreateGlossary`](crate::operation_shape::CreateGlossary) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::CreateGlossaryInput) -> Result<output::CreateGlossaryOutput, error::CreateGlossaryError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let app = GlossaryServer::builder(config)
+    ///     .create_glossary(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn create_glossary<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::CreateGlossary, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::CreateGlossary,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::CreateGlossary, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::CreateGlossary,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::CreateGlossary,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::CreateGlossary,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::CreateGlossary::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#CreateGlossary",
+                        "dev.glossaryserver",
+                        "CreateGlossary",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#CreateGlossary",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.create_glossary_custom(svc)
+    }
+
+    /// Sets the [`CreateGlossary`](crate::operation_shape::CreateGlossary) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::CreateGlossaryInput) -> Result<output::CreateGlossaryOutput, error::CreateGlossaryError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = GlossaryServer::builder(config)
+    ///     .create_glossary_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn create_glossary_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::CreateGlossary, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::CreateGlossary,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::CreateGlossary, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::CreateGlossary,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::CreateGlossary,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::CreateGlossary,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::CreateGlossary::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#CreateGlossary",
+                        "dev.glossaryserver",
+                        "CreateGlossary",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#CreateGlossary",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.create_glossary_custom(svc)
+    }
+
+    /// Sets the [`CreateGlossary`](crate::operation_shape::CreateGlossary) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn create_glossary_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.create_glossary = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
     /// Sets the [`GetCaller`](crate::operation_shape::GetCaller) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -538,6 +893,180 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.get_health = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`GetProposal`](crate::operation_shape::GetProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetProposalInput) -> Result<output::GetProposalOutput, error::GetProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let app = GlossaryServer::builder(config)
+    ///     .get_proposal(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_proposal<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetProposal, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::GetProposal,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetProposal, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::GetProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::GetProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::GetProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetProposal::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#GetProposal",
+                        "dev.glossaryserver",
+                        "GetProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#GetProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_proposal_custom(svc)
+    }
+
+    /// Sets the [`GetProposal`](crate::operation_shape::GetProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetProposalInput) -> Result<output::GetProposalOutput, error::GetProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = GlossaryServer::builder(config)
+    ///     .get_proposal_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_proposal_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetProposal, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::GetProposal,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetProposal, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::GetProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::GetProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::GetProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetProposal::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#GetProposal",
+                        "dev.glossaryserver",
+                        "GetProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#GetProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_proposal_custom(svc)
+    }
+
+    /// Sets the [`GetProposal`](crate::operation_shape::GetProposal) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn get_proposal_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.get_proposal = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -1237,6 +1766,180 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
         self
     }
 
+    /// Sets the [`ListProposals`](crate::operation_shape::ListProposals) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ListProposalsInput) -> Result<output::ListProposalsOutput, error::ListProposalsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let app = GlossaryServer::builder(config)
+    ///     .list_proposals(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn list_proposals<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::ListProposals, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ListProposals,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::ListProposals, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ListProposals,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ListProposals,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::ListProposals,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ListProposals::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#ListProposals",
+                        "dev.glossaryserver",
+                        "ListProposals",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#ListProposals",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.list_proposals_custom(svc)
+    }
+
+    /// Sets the [`ListProposals`](crate::operation_shape::ListProposals) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ListProposalsInput) -> Result<output::ListProposalsOutput, error::ListProposalsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = GlossaryServer::builder(config)
+    ///     .list_proposals_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn list_proposals_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::ListProposals, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ListProposals,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::ListProposals, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ListProposals,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::ListProposals,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::ListProposals,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ListProposals::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#ListProposals",
+                        "dev.glossaryserver",
+                        "ListProposals",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#ListProposals",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.list_proposals_custom(svc)
+    }
+
+    /// Sets the [`ListProposals`](crate::operation_shape::ListProposals) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn list_proposals_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.list_proposals = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
     /// Sets the [`ListTermRevisions`](crate::operation_shape::ListTermRevisions) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -1585,6 +2288,354 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
         self
     }
 
+    /// Sets the [`PutProposal`](crate::operation_shape::PutProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::PutProposalInput) -> Result<output::PutProposalOutput, error::PutProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let app = GlossaryServer::builder(config)
+    ///     .put_proposal(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn put_proposal<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::PutProposal, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::PutProposal,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::PutProposal, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::PutProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::PutProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::PutProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::PutProposal::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#PutProposal",
+                        "dev.glossaryserver",
+                        "PutProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#PutProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.put_proposal_custom(svc)
+    }
+
+    /// Sets the [`PutProposal`](crate::operation_shape::PutProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::PutProposalInput) -> Result<output::PutProposalOutput, error::PutProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = GlossaryServer::builder(config)
+    ///     .put_proposal_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn put_proposal_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::PutProposal, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::PutProposal,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::PutProposal, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::PutProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::PutProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::PutProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::PutProposal::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#PutProposal",
+                        "dev.glossaryserver",
+                        "PutProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#PutProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.put_proposal_custom(svc)
+    }
+
+    /// Sets the [`PutProposal`](crate::operation_shape::PutProposal) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn put_proposal_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.put_proposal = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`RejectProposal`](crate::operation_shape::RejectProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::RejectProposalInput) -> Result<output::RejectProposalOutput, error::RejectProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let app = GlossaryServer::builder(config)
+    ///     .reject_proposal(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn reject_proposal<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::RejectProposal, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::RejectProposal,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::RejectProposal, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::RejectProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::RejectProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::RejectProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::RejectProposal::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#RejectProposal",
+                        "dev.glossaryserver",
+                        "RejectProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#RejectProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.reject_proposal_custom(svc)
+    }
+
+    /// Sets the [`RejectProposal`](crate::operation_shape::RejectProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::RejectProposalInput) -> Result<output::RejectProposalOutput, error::RejectProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = GlossaryServer::builder(config)
+    ///     .reject_proposal_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn reject_proposal_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::RejectProposal, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::RejectProposal,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::RejectProposal, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::RejectProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::RejectProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::RejectProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::RejectProposal::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#RejectProposal",
+                        "dev.glossaryserver",
+                        "RejectProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#RejectProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.reject_proposal_custom(svc)
+    }
+
+    /// Sets the [`RejectProposal`](crate::operation_shape::RejectProposal) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn reject_proposal_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.reject_proposal = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
     /// Sets the [`SearchTerms`](crate::operation_shape::SearchTerms) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -1758,6 +2809,180 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
         self.search_terms = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
+
+    /// Sets the [`WithdrawProposal`](crate::operation_shape::WithdrawProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::WithdrawProposalInput) -> Result<output::WithdrawProposalOutput, error::WithdrawProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let app = GlossaryServer::builder(config)
+    ///     .withdraw_proposal(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn withdraw_proposal<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::WithdrawProposal, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::WithdrawProposal,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::WithdrawProposal, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::WithdrawProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::WithdrawProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::WithdrawProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::WithdrawProposal::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#WithdrawProposal",
+                        "dev.glossaryserver",
+                        "WithdrawProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#WithdrawProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.withdraw_proposal_custom(svc)
+    }
+
+    /// Sets the [`WithdrawProposal`](crate::operation_shape::WithdrawProposal) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use glossary_server_sdk::{GlossaryServer, GlossaryServerConfig};
+    ///
+    /// use glossary_server_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::WithdrawProposalInput) -> Result<output::WithdrawProposalOutput, error::WithdrawProposalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = GlossaryServerConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = GlossaryServer::builder(config)
+    ///     .withdraw_proposal_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: GlossaryServer<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn withdraw_proposal_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::WithdrawProposal, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::WithdrawProposal,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::WithdrawProposal, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::WithdrawProposal,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            GlossaryServer<L>,
+                            crate::operation_shape::WithdrawProposal,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    GlossaryServer<L>,
+                                    crate::operation_shape::WithdrawProposal,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::WithdrawProposal::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.glossaryserver#WithdrawProposal",
+                        "dev.glossaryserver",
+                        "WithdrawProposal",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.glossaryserver#WithdrawProposal",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.withdraw_proposal_custom(svc)
+    }
+
+    /// Sets the [`WithdrawProposal`](crate::operation_shape::WithdrawProposal) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn withdraw_proposal_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.withdraw_proposal = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
 }
 
 impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
@@ -1784,6 +3009,18 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
         let router = {
             use ::aws_smithy_http_server::operation::OperationShape;
             let mut missing_operation_names = std::collections::HashMap::new();
+            if self.approve_proposal.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::ApproveProposal::ID,
+                    ".approve_proposal()",
+                );
+            }
+            if self.create_glossary.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::CreateGlossary::ID,
+                    ".create_glossary()",
+                );
+            }
             if self.get_caller.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::GetCaller::ID, ".get_caller()");
@@ -1795,6 +3032,10 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
             if self.get_health.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::GetHealth::ID, ".get_health()");
+            }
+            if self.get_proposal.is_none() {
+                missing_operation_names
+                    .insert(crate::operation_shape::GetProposal::ID, ".get_proposal()");
             }
             if self.get_term.is_none() {
                 missing_operation_names.insert(crate::operation_shape::GetTerm::ID, ".get_term()");
@@ -1817,6 +3058,12 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
                     ".list_glossary_revisions()",
                 );
             }
+            if self.list_proposals.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::ListProposals::ID,
+                    ".list_proposals()",
+                );
+            }
             if self.list_term_revisions.is_none() {
                 missing_operation_names.insert(
                     crate::operation_shape::ListTermRevisions::ID,
@@ -1827,9 +3074,25 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
                 missing_operation_names
                     .insert(crate::operation_shape::ListTerms::ID, ".list_terms()");
             }
+            if self.put_proposal.is_none() {
+                missing_operation_names
+                    .insert(crate::operation_shape::PutProposal::ID, ".put_proposal()");
+            }
+            if self.reject_proposal.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::RejectProposal::ID,
+                    ".reject_proposal()",
+                );
+            }
             if self.search_terms.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::SearchTerms::ID, ".search_terms()");
+            }
+            if self.withdraw_proposal.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::WithdrawProposal::ID,
+                    ".withdraw_proposal()",
+                );
             }
             if !missing_operation_names.is_empty() {
                 return Err(MissingOperationsError {
@@ -1842,11 +3105,20 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::TermName::compile_regex();
             crate::model::TermVersion::compile_regex();
             crate::model::Subject::compile_regex();
+            crate::model::ProposalId::compile_regex();
             crate::model::TermFqn::compile_regex();
             crate::model::TermStatus::compile_regex();
             crate::model::RevisionSource::compile_regex();
 
             ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
+                (
+                    request_specs::approve_proposal(),
+                    self.approve_proposal.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::create_glossary(),
+                    self.create_glossary.expect(unexpected_error_msg),
+                ),
                 (
                     request_specs::get_caller(),
                     self.get_caller.expect(unexpected_error_msg),
@@ -1858,6 +3130,10 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::get_health(),
                     self.get_health.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::get_proposal(),
+                    self.get_proposal.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::get_term(),
@@ -1876,6 +3152,10 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
                     self.list_glossary_revisions.expect(unexpected_error_msg),
                 ),
                 (
+                    request_specs::list_proposals(),
+                    self.list_proposals.expect(unexpected_error_msg),
+                ),
+                (
                     request_specs::list_term_revisions(),
                     self.list_term_revisions.expect(unexpected_error_msg),
                 ),
@@ -1884,8 +3164,20 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
                     self.list_terms.expect(unexpected_error_msg),
                 ),
                 (
+                    request_specs::put_proposal(),
+                    self.put_proposal.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::reject_proposal(),
+                    self.reject_proposal.expect(unexpected_error_msg),
+                ),
+                (
                     request_specs::search_terms(),
                     self.search_terms.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::withdraw_proposal(),
+                    self.withdraw_proposal.expect(unexpected_error_msg),
                 ),
             ])
         };
@@ -1913,6 +3205,24 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
     {
         let router = ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
             (
+                request_specs::approve_proposal(),
+                self.approve_proposal.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::create_glossary(),
+                self.create_glossary.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
                 request_specs::get_caller(),
                 self.get_caller.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
@@ -1933,6 +3243,15 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::get_health(),
                 self.get_health.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::get_proposal(),
+                self.get_proposal.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -1976,6 +3295,15 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
                 }),
             ),
             (
+                request_specs::list_proposals(),
+                self.list_proposals.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
                 request_specs::list_term_revisions(),
                 self.list_term_revisions.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
@@ -1994,8 +3322,35 @@ impl<Body, L, HttpPl, ModelPl> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
                 }),
             ),
             (
+                request_specs::put_proposal(),
+                self.put_proposal.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::reject_proposal(),
+                self.reject_proposal.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
                 request_specs::search_terms(),
                 self.search_terms.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::withdraw_proposal(),
+                self.withdraw_proposal.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -2042,6 +3397,41 @@ impl std::fmt::Display for MissingOperationsError {
 impl std::error::Error for MissingOperationsError {}
 
 mod request_specs {
+    pub(super) fn approve_proposal() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
+    {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::POST,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("proposals")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("approve")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn create_glossary() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
+    {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::PUT,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("glossaries")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
     pub(super) fn get_caller() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::GET,
@@ -2080,6 +3470,22 @@ mod request_specs {
                         ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
                             ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("healthz")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn get_proposal() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("proposals")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
 ])
@@ -2160,6 +3566,21 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn list_proposals() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("proposals")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
     pub(super) fn list_term_revisions(
     ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
@@ -2197,6 +3618,40 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn put_proposal() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::PUT,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("proposals")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn reject_proposal() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
+    {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::POST,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("proposals")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("reject")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
     pub(super) fn search_terms() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::GET,
@@ -2212,10 +3667,28 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn withdraw_proposal() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
+    {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::POST,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("proposals")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("withdraw")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
 }
 
 /// 用語集の正本を持つサーバー。 - URL は `http://127.0.0.1:8815/`。 - 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。 - 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。 - 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <idp の access token>
-/// ` を付ける（無い・受けられない時は 401）。 token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。 - 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。 - 本文を読めない時は、どの操作も 400（型は `SerializationException`）。 - 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。 - 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{"message": …}`。
+/// ` を付ける（無い・受けられない時は 401）。 token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。 - 正本（読む口の文）を替えるのは、承認された提案だけ（用語集を作る事のほかは、全て提案を通す）。書く操作は、id と名を呼ぶ側が 決めるので、同じ要求の送り直しは同じ結果になる（2 重に書かれない）。 - 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。 - 本文を読めない時は、どの操作も 400（型は `SerializationException`）。 - 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。 - 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{"message": …}`。
 /// </idp>
 ///
 /// See the [root](crate) documentation for more information.
@@ -2245,16 +3718,23 @@ impl GlossaryServer<()> {
         config: GlossaryServerConfig<L, HttpPl, ModelPl>,
     ) -> GlossaryServerBuilder<Body, L, HttpPl, ModelPl> {
         GlossaryServerBuilder {
+            approve_proposal: None,
+            create_glossary: None,
             get_caller: None,
             get_glossary: None,
             get_health: None,
+            get_proposal: None,
             get_term: None,
             get_term_revision: None,
             list_glossaries: None,
             list_glossary_revisions: None,
+            list_proposals: None,
             list_term_revisions: None,
             list_terms: None,
+            put_proposal: None,
+            reject_proposal: None,
             search_terms: None,
+            withdraw_proposal: None,
             layer: config.layers,
             http_plugin: config.http_plugins,
             model_plugin: config.model_plugins,
@@ -2282,16 +3762,23 @@ impl GlossaryServer<()> {
         model_plugin: ModelPl,
     ) -> GlossaryServerBuilder<Body, ::tower::layer::util::Identity, HttpPl, ModelPl> {
         GlossaryServerBuilder {
+            approve_proposal: None,
+            create_glossary: None,
             get_caller: None,
             get_glossary: None,
             get_health: None,
+            get_proposal: None,
             get_term: None,
             get_term_revision: None,
             list_glossaries: None,
             list_glossary_revisions: None,
+            list_proposals: None,
             list_term_revisions: None,
             list_terms: None,
+            put_proposal: None,
+            reject_proposal: None,
             search_terms: None,
+            withdraw_proposal: None,
             layer: ::tower::layer::util::Identity::new(),
             http_plugin,
             model_plugin,
@@ -2414,22 +3901,39 @@ where
 #[allow(clippy::enum_variant_names)]
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Operation {
+    ApproveProposal,
+    CreateGlossary,
     GetCaller,
     GetGlossary,
     GetHealth,
+    GetProposal,
     GetTerm,
     GetTermRevision,
     ListGlossaries,
     ListGlossaryRevisions,
+    ListProposals,
     ListTermRevisions,
     ListTerms,
+    PutProposal,
+    RejectProposal,
     SearchTerms,
+    WithdrawProposal,
 }
 
 impl Operation {
     /// Returns the [operations](https://smithy.io/2.0/spec/service-types.html#operation) [`ShapeId`](::aws_smithy_http_server::shape_id::ShapeId).
     pub fn shape_id(&self) -> ::aws_smithy_http_server::shape_id::ShapeId {
         match self {
+            Operation::ApproveProposal => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.glossaryserver#ApproveProposal",
+                "dev.glossaryserver",
+                "ApproveProposal",
+            ),
+            Operation::CreateGlossary => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.glossaryserver#CreateGlossary",
+                "dev.glossaryserver",
+                "CreateGlossary",
+            ),
             Operation::GetCaller => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "dev.glossaryserver#GetCaller",
                 "dev.glossaryserver",
@@ -2444,6 +3948,11 @@ impl Operation {
                 "dev.glossaryserver#GetHealth",
                 "dev.glossaryserver",
                 "GetHealth",
+            ),
+            Operation::GetProposal => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.glossaryserver#GetProposal",
+                "dev.glossaryserver",
+                "GetProposal",
             ),
             Operation::GetTerm => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "dev.glossaryserver#GetTerm",
@@ -2465,6 +3974,11 @@ impl Operation {
                 "dev.glossaryserver",
                 "ListGlossaryRevisions",
             ),
+            Operation::ListProposals => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.glossaryserver#ListProposals",
+                "dev.glossaryserver",
+                "ListProposals",
+            ),
             Operation::ListTermRevisions => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "dev.glossaryserver#ListTermRevisions",
                 "dev.glossaryserver",
@@ -2475,13 +3989,39 @@ impl Operation {
                 "dev.glossaryserver",
                 "ListTerms",
             ),
+            Operation::PutProposal => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.glossaryserver#PutProposal",
+                "dev.glossaryserver",
+                "PutProposal",
+            ),
+            Operation::RejectProposal => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.glossaryserver#RejectProposal",
+                "dev.glossaryserver",
+                "RejectProposal",
+            ),
             Operation::SearchTerms => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "dev.glossaryserver#SearchTerms",
                 "dev.glossaryserver",
                 "SearchTerms",
             ),
+            Operation::WithdrawProposal => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.glossaryserver#WithdrawProposal",
+                "dev.glossaryserver",
+                "WithdrawProposal",
+            ),
         }
     }
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ApproveProposal>
+    for GlossaryServer<L>
+{
+    const VALUE: Operation = Operation::ApproveProposal;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::CreateGlossary>
+    for GlossaryServer<L>
+{
+    const VALUE: Operation = Operation::CreateGlossary;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetCaller>
     for GlossaryServer<L>
@@ -2497,6 +4037,11 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
     for GlossaryServer<L>
 {
     const VALUE: Operation = Operation::GetHealth;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetProposal>
+    for GlossaryServer<L>
+{
+    const VALUE: Operation = Operation::GetProposal;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetTerm>
     for GlossaryServer<L>
@@ -2521,6 +4066,11 @@ impl<L>
 {
     const VALUE: Operation = Operation::ListGlossaryRevisions;
 }
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListProposals>
+    for GlossaryServer<L>
+{
+    const VALUE: Operation = Operation::ListProposals;
+}
 impl<L>
     ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListTermRevisions>
     for GlossaryServer<L>
@@ -2532,10 +4082,26 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
 {
     const VALUE: Operation = Operation::ListTerms;
 }
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::PutProposal>
+    for GlossaryServer<L>
+{
+    const VALUE: Operation = Operation::PutProposal;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::RejectProposal>
+    for GlossaryServer<L>
+{
+    const VALUE: Operation = Operation::RejectProposal;
+}
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::SearchTerms>
     for GlossaryServer<L>
 {
     const VALUE: Operation = Operation::SearchTerms;
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::WithdrawProposal>
+    for GlossaryServer<L>
+{
+    const VALUE: Operation = Operation::WithdrawProposal;
 }
 
 impl<S> ::aws_smithy_http_server::service::ServiceShape for GlossaryServer<S> {
@@ -2687,16 +4253,16 @@ impl<L, H, M> GlossaryServerConfigBuilder<L, H, M> {
 ///
 /// ```rust
 /// scope! {
-///     /// Includes [`GetCaller`], excluding all other operations.
+///     /// Includes [`ApproveProposal`], excluding all other operations.
 ///     struct ScopeA {
-///         includes: [GetCaller]
+///         includes: [ApproveProposal]
 ///     }
 /// }
 ///
 /// scope! {
-///     /// Excludes [`GetCaller`], excluding all other operations.
+///     /// Excludes [`ApproveProposal`], excluding all other operations.
 ///     struct ScopeB {
-///         excludes: [GetCaller]
+///         excludes: [ApproveProposal]
 ///     }
 /// }
 ///
@@ -2706,8 +4272,8 @@ impl<L, H, M> GlossaryServerConfigBuilder<L, H, M> {
 /// # impl<S, Op, T> Plugin<S, Op, T> for MockPlugin { type Output = u32; fn apply(&self, input: T) -> u32 { 3 } }
 /// # let scoped_a = Scoped::new::<ScopeA>(MockPlugin);
 /// # let scoped_b = Scoped::new::<ScopeB>(MockPlugin);
-/// # let a = Plugin::<(), glossary_server_sdk::operation_shape::GetCaller, u64>::apply(&scoped_a, 6);
-/// # let b = Plugin::<(), glossary_server_sdk::operation_shape::GetCaller, u64>::apply(&scoped_b, 6);
+/// # let a = Plugin::<(), glossary_server_sdk::operation_shape::ApproveProposal, u64>::apply(&scoped_a, 6);
+/// # let b = Plugin::<(), glossary_server_sdk::operation_shape::ApproveProposal, u64>::apply(&scoped_b, 6);
 /// # assert_eq!(a, 3_u32);
 /// # assert_eq!(b, 6_u64);
 /// ```
@@ -2730,6 +4296,24 @@ macro_rules! scope {
                     (@ $ name: ident, $ contains: ident ($($ member: ident)*) ($($ temp: ident)*) ()) => {
                         scope! { @ $ name, $ contains ($($ member)*) () ($($ temp)*) }
                     };
+
+                        // ApproveProposal match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (ApproveProposal $($ member: ident)*) ($($ temp: ident)*) (ApproveProposal $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // ApproveProposal match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (ApproveProposal $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (ApproveProposal $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // CreateGlossary match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (CreateGlossary $($ member: ident)*) ($($ temp: ident)*) (CreateGlossary $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // CreateGlossary match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (CreateGlossary $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (CreateGlossary $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
 
                         // GetCaller match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (GetCaller $($ member: ident)*) ($($ temp: ident)*) (GetCaller $($ not_member: ident)*)) => {
@@ -2756,6 +4340,15 @@ macro_rules! scope {
                         // GetHealth match not found, pop from `not_member` into `temp` stack
                         (@ $ name: ident, $ contains: ident (GetHealth $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains (GetHealth $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // GetProposal match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (GetProposal $($ member: ident)*) ($($ temp: ident)*) (GetProposal $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // GetProposal match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (GetProposal $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (GetProposal $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
                         // GetTerm match found, pop from both `member` and `not_member`
@@ -2794,6 +4387,15 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (ListGlossaryRevisions $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // ListProposals match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (ListProposals $($ member: ident)*) ($($ temp: ident)*) (ListProposals $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // ListProposals match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (ListProposals $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (ListProposals $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // ListTermRevisions match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (ListTermRevisions $($ member: ident)*) ($($ temp: ident)*) (ListTermRevisions $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -2812,6 +4414,24 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (ListTerms $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // PutProposal match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (PutProposal $($ member: ident)*) ($($ temp: ident)*) (PutProposal $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // PutProposal match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (PutProposal $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (PutProposal $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // RejectProposal match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (RejectProposal $($ member: ident)*) ($($ temp: ident)*) (RejectProposal $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // RejectProposal match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (RejectProposal $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (RejectProposal $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // SearchTerms match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (SearchTerms $($ member: ident)*) ($($ temp: ident)*) (SearchTerms $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -2819,6 +4439,15 @@ macro_rules! scope {
                         // SearchTerms match not found, pop from `not_member` into `temp` stack
                         (@ $ name: ident, $ contains: ident (SearchTerms $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains (SearchTerms $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // WithdrawProposal match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (WithdrawProposal $($ member: ident)*) ($($ temp: ident)*) (WithdrawProposal $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // WithdrawProposal match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (WithdrawProposal $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (WithdrawProposal $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
                     (
@@ -2835,7 +4464,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (GetCaller GetGlossary GetHealth GetTerm GetTermRevision ListGlossaries ListGlossaryRevisions ListTermRevisions ListTerms SearchTerms) }
+                        scope! { @ $ name, False ($($ include)*) () (ApproveProposal CreateGlossary GetCaller GetGlossary GetHealth GetProposal GetTerm GetTermRevision ListGlossaries ListGlossaryRevisions ListProposals ListTermRevisions ListTerms PutProposal RejectProposal SearchTerms WithdrawProposal) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -2852,6 +4481,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (GetCaller GetGlossary GetHealth GetTerm GetTermRevision ListGlossaries ListGlossaryRevisions ListTermRevisions ListTerms SearchTerms) }
+                        scope! { @ $ name, True ($($ exclude)*) () (ApproveProposal CreateGlossary GetCaller GetGlossary GetHealth GetProposal GetTerm GetTermRevision ListGlossaries ListGlossaryRevisions ListProposals ListTermRevisions ListTerms PutProposal RejectProposal SearchTerms WithdrawProposal) }
                     };
                 }

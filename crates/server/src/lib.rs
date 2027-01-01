@@ -2,8 +2,8 @@
 //!
 //! 定義（model/）から作った骨（crates/glossary-server-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
 //! 画面は持たない（glossary-view が API を読んで描く）。
-//! 今在るのは読む操作と、取り込み（[`import`]）・控え（[`hand`]）・token の主体を返す操作（[`gate`] を通る）。
-//! 書く操作（提案・承認）は、後の段で足す。
+//! 読む操作と、取り込み（[`import`]）・控え（[`hand`]）のほかに、token の要る操作（[`gate`] を通る）を持つ:
+//! token の主体を返す操作・用語集を作る操作・提案と決め（[`proposals`]）。
 mod authz;
 mod caller;
 pub mod config;
@@ -17,6 +17,7 @@ mod hand;
 mod identity;
 pub mod import;
 mod page;
+mod proposals;
 mod terms;
 
 use std::sync::Arc;
@@ -54,6 +55,14 @@ pub fn app_with(db: Arc<Db>, gate: Arc<Gate>, timeout: Duration) -> Router {
             move |input| $handler(db.clone(), input)
         }};
     }
+    // token の要る操作には、門と、要求の token も渡す。
+    macro_rules! with_gate {
+        ($handler:path) => {{
+            let db = db.clone();
+            let gate = gate.clone();
+            move |input, bearer| $handler(db.clone(), gate.clone(), input, bearer)
+        }};
+    }
     let generated = GlossaryServer::builder(GlossaryServerConfig::builder().build())
         .get_health(get_health)
         .list_glossaries(with_db!(glossaries::list_glossaries))
@@ -64,10 +73,14 @@ pub fn app_with(db: Arc<Db>, gate: Arc<Gate>, timeout: Duration) -> Router {
         .list_term_revisions(with_db!(terms::list_term_revisions))
         .get_term_revision(with_db!(terms::get_term_revision))
         .search_terms(with_db!(terms::search_terms))
-        .get_caller({
-            let db = db.clone();
-            move |input, bearer| caller::get_caller(db.clone(), gate.clone(), input, bearer)
-        })
+        .get_caller(with_gate!(caller::get_caller))
+        .create_glossary(with_gate!(glossaries::create_glossary))
+        .list_proposals(with_db!(proposals::list_proposals))
+        .get_proposal(with_db!(proposals::get_proposal))
+        .put_proposal(with_gate!(proposals::put_proposal))
+        .withdraw_proposal(with_gate!(proposals::withdraw_proposal))
+        .approve_proposal(with_gate!(proposals::approve_proposal))
+        .reject_proposal(with_gate!(proposals::reject_proposal))
         .build()
         .expect("どの操作にも handler がある");
     hand::routes(db.clone())

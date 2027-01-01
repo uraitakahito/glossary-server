@@ -42,8 +42,9 @@
       "jsonAdd": {
         "/tags": [
           { "name": "動いているか", "description": "サーバーが動いているか。" },
-          { "name": "用語集", "description": "用語集と、その表示名・説明の履歴を読む。" },
+          { "name": "用語集", "description": "用語集と、その表示名・説明の履歴を読む。用語集を作る。" },
           { "name": "用語", "description": "承認された用語と、その版の履歴を読む・探す。" },
+          { "name": "提案", "description": "正本を直す提案と、その承認・却下・取り下げ。" },
           { "name": "自分", "description": "token の主体と、できる事。" }
         ]
       }

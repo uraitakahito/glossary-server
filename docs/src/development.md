@@ -33,7 +33,7 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 
 | crate | 中身 |
 |---|---|
-| `crates/core`（`glossary_core`） | 用語集と用語の名・FQN（`example.sample-term`）の読みと、版（`0.3`）の数え方。DB も網も持たない |
+| `crates/core`（`glossary_core`） | 用語集と用語の名・FQN（`example.sample-term`）の読み、版（`0.3`）の数え方、提案の決まり（種類ごとの欄・もとにした版の照らし・自分の提案は承認できない）。DB も網も持たない |
 | `crates/server`（`glossary-server`。binary `glossary-server`） | server。生成した骨に処理を入れ、守りの層（`Host`・`Origin`・本文の上限・時間切れ）を前に掛ける。DB は SQLite（`crates/server/migrations/`）で、file は 600。副命令 `import` で用語集を取り込む |
 | `crates/glossary-server-sdk`（`glossary_server_sdk`） | Smithy の定義 `model/` から smithy-rs が作った server の骨。手で直さない |
 | `crates/authzdesk-client`（`authzdesk_client`） | 権限を訊く先 authzdesk の定義（`model/authzdesk/`）から smithy-rs が作った、訊く側の crate。手で直さない |
@@ -47,11 +47,12 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 | `glossaries` | 用語集（名・作った者・作った時） | 足すだけ |
 | `glossary_revisions` | 用語集の版（表示名・説明）。いちばん新しい版が今の正本 | 足すだけ |
 | `term_revisions` | 用語の版（版の番号・表示名・説明・別名・消した印）。いちばん新しい版が今の正本 | 足すだけ |
-| `proposals` | 提案（後の段で使い始める） | 足すだけ |
-| `decisions` | 決め（承認・却下・取り下げ。提案 1 つに 1 つまで。後の段で使い始める） | 足すだけ |
+| `proposals` | 提案（種類・もとにした版・提案する中身・訳・出した者） | 足すだけ |
+| `decisions` | 決め（承認・却下・取り下げ。提案 1 つに 1 つまで・決めた者・承認でできた版） | 足すだけ |
 | `meta` | 取り込みを済ませた印など | 書き替えてよい |
 
 - 足すだけの表は、書き替えと消しを DB の trigger が断る。source と移行の SQL に、書き替えの SQL（`update … set`・`delete from`・`insert or replace`・`replace into`・`do update`）と、守りの trigger を外す・表を消す SQL（`drop trigger`・`drop table`）が無い事は、`ci/check-sql.sh` が見る（見る形を全て当てるかは `ci/test-check-sql.sh`）。
+- 承認は、もとにした版の照らし・版を足す・決めを足すを、1 つの transaction でする（書く接続は 1 本。始めに書く鍵を取る）。権限を authzdesk に訊く間は、書く接続を握らない。提案の決まり（種類ごとの欄・版の照らし・同じ者かの見方）は `glossary_core` の `proposal` に在り、DB に依らない。
 - 用語の版は、10 倍の整数で持つ（`0.3` は 3）。字にするのは `glossary_core` の `Version` だけで、いつも小数 1 桁で返す。
 - 初めのバージョンを出すまでは、移行 `0001_init.sql` を直してよい（出した後は足すだけ。`ci/check-migrations.sh` が見る）。
 

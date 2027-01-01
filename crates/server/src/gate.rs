@@ -18,6 +18,8 @@ pub use crate::authz::TIMEOUT;
 
 /// 提案を出す時に訊く関係。
 const EDIT_RELATION: &str = "can_edit";
+/// 用語集を作る時に訊く関係（組の管理者）。
+const MANAGE_RELATION: &str = "can_manage";
 
 /// 要求の `Authorization: Bearer <token>` の token（無い・形が違えば `None`）。[`bearer`] がどの要求にも付ける。
 #[derive(Clone)]
@@ -120,11 +122,7 @@ impl Gate {
                 })
             })
             .collect();
-        let allowed = access
-            .authz
-            .check_batch(&caller.subject(), &questions)
-            .await
-            .map_err(|_| Failure::undecided("権限を判定できません（authzdesk が答えません）"))?;
+        let allowed = ask(access, caller, &questions).await?;
         // 用語集 1 つにつき、問いは 2 つ（提案・承認の順）。
         Ok(allowed
             .as_chunks::<2>()
@@ -136,4 +134,43 @@ impl Gate {
             })
             .collect())
     }
+
+    /// 主体が、用語集 1 つにできる事。書く操作が、その操作のたびに訊く。
+    pub async fn ability(&self, caller: &Caller, glossary: &str) -> Result<Ability, Failure> {
+        let abilities = self.abilities(caller, &[glossary.to_owned()]).await?;
+        // 問いと同じ数の答えが返る（合わなければ、判定できないとして断ってある）。
+        abilities
+            .first()
+            .copied()
+            .ok_or_else(|| Failure::undecided(UNDECIDED))
+    }
+
+    /// 主体が、その名の用語集を作ってよいか（区分の登録が無い名は、誰にも作れない）。
+    pub async fn can_create(&self, caller: &Caller, glossary: &str) -> Result<bool, Failure> {
+        let question = Question {
+            relation: MANAGE_RELATION.to_owned(),
+            glossary: glossary.to_owned(),
+        };
+        let allowed = ask(self.access()?, caller, &[question]).await?;
+        allowed
+            .first()
+            .copied()
+            .ok_or_else(|| Failure::undecided(UNDECIDED))
+    }
+}
+
+/// 判定できない時の字。
+const UNDECIDED: &str = "権限を判定できません（authzdesk が答えません）";
+
+/// authzdesk に訊く。判定できなければ断る（許す側に倒さない）。
+async fn ask(
+    access: &Access,
+    caller: &Caller,
+    questions: &[Question],
+) -> Result<Vec<bool>, Failure> {
+    access
+        .authz
+        .check_batch(&caller.subject(), questions)
+        .await
+        .map_err(|_| Failure::undecided(UNDECIDED))
 }
