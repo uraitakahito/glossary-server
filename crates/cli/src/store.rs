@@ -135,12 +135,16 @@ mod tests {
         );
         assert_eq!(
             path(env(&[("XDG_CONFIG_HOME", "/cfg"), ("HOME", "/home/a")])),
-            Ok(PathBuf::from("/cfg/glossary-server/glossary-cli-token.json"))
+            Ok(PathBuf::from(
+                "/cfg/glossary-server/glossary-cli-token.json"
+            ))
         );
         // 空の値は、無いのと同じ。
         assert_eq!(
             path(env(&[("XDG_CONFIG_HOME", ""), ("HOME", "/home/a")])),
-            Ok(PathBuf::from("/home/a/.config/glossary-server/glossary-cli-token.json"))
+            Ok(PathBuf::from(
+                "/home/a/.config/glossary-server/glossary-cli-token.json"
+            ))
         );
         assert!(path(env(&[])).is_err());
     }
