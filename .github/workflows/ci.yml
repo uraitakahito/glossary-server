@@ -30,7 +30,7 @@ jobs:
       # 塞ぐ呼び出し（clippy.toml の disallowed-methods）と、鍵を握ったままの await も、ここで落ちる。
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
-      # 正本の表は足すだけ: Rust の source と移行の SQL に、行を書き替える・消す SQL と、守りの trigger を外す SQL が無いか。
+      # 正本の表は足すだけ: Rust の source と移行の SQL に、行を書き替える・消す SQL と、守りの trigger を外す・表を消す SQL が無いか。
       - run: ci/check-sql.sh
       # 見張りが、見る形を全て当てるか。
       - run: ci/test-check-sql.sh

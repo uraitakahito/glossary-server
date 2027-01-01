@@ -50,13 +50,15 @@ authzdesk が自分の画面のサインインでする確かめと同じ決ま�
 |---|---|---|
 | `GLOSSARY_SERVER_OIDC_ISSUER` | IdP の issuer（token の `iss` と字で照らす） | 無い |
 | `GLOSSARY_SERVER_OIDC_BACKCHANNEL` | server が IdP に行く頭（`http://` だけ） | issuer と同じ |
-| `GLOSSARY_SERVER_OIDC_CLIENT_IDS` | 受ける app client の id（`,` で並べる） | 無い |
+| `GLOSSARY_SERVER_OIDC_CLIENT_IDS` | 受ける app client の id（`,` で並べる）。glossary 用に作った app client（CLI・画面）だけを書く | 無い |
 | `GLOSSARY_SERVER_AUTHZDESK_URL` | authzdesk の頭（`http://` だけ） | 無い |
 | `GLOSSARY_SERVER_AUTHZDESK_KEY_FILE` | authzdesk の使い手の鍵を 1 行で書いた file の path | 無い |
 | `GLOSSARY_SERVER_AUTHZDESK_TENANT` | authzdesk の `<使い手>/<組>` | `glossary/default` |
-| `GLOSSARY_SERVER_APPROVE_RELATION` | 承認・却下の時に訊く関係（`can_` で始まる名） | `can_manage` |
+| `GLOSSARY_SERVER_APPROVE_RELATION` | 承認・却下の時に訊く関係。固めた authzdesk の定義に在る名（`can_view`・`can_edit`・`can_manage`）だけを受ける | `can_manage` |
 
 - 既定の無い 4 つは、全て書くか、全て書かない。全て書かなければ、server は読む口だけで起き、token の要る操作を 503 で断る。一部だけ書くと、起きずに止まる（どれが無いかを出す）。
+- **app client の一覧には、ほかの製品の app client を書かない。**手元の IdP のプールは、ほかの製品と共に使う。ほかの製品の client を書くと、その製品に渡した人の token が、glossary-server の書く口でもそのまま通る（client の照らしが、token の宛先の照らしを兼ねる）。
+- 承認の関係に、定義に無い名を書くと、起きずに止まる。authzdesk に関係が足されたら、先に authzdesk の定義の版を上げ（[開発](development.md) の「定義と生成」）、その版の server で設定を替える。
 - 鍵は環境変数に書かない。file に 1 行で書き、container に読むだけで mount して、その path を渡す。鍵の file を読めない・空・空白の混じった字なら、起きずに止まる。
 - server は TLS で繋がない（IdP と authzdesk へは、同じ host の中の `http://` だけ）。issuer が `https://` の IdP に替える時は、TLS を解く口を backchannel に書く（server が TLS で繋ぐ作りは、まだ無い）。
 - issuer と app client は設定で渡すので、IdP を本物（Amazon Cognito）に替える時も、server の作りは替えない。

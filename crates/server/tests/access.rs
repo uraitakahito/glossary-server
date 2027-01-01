@@ -162,14 +162,14 @@ async fn 承認の時に訊く関係は設定で替わる() {
     let idp = idp::start().await;
     let authz = authzdesk::start().await;
     let mut settings = settings(&idp, &authz.origin);
-    settings.approve_relation = "can_approve".to_owned();
+    settings.approve_relation = "can_view".to_owned();
     settings.tenant = "glossary/team-a".to_owned();
     let app =
         App::with_gate(Gate::open(&settings, authzdesk::KEY, TIMEOUT).expect("門を作る")).await;
     import(&app.db, "example", "example", "", b"[]")
         .await
         .expect("取り込む");
-    authz.grant(&subject(EDITOR), "can_approve", "glossary/team-a/example");
+    authz.grant(&subject(EDITOR), "can_view", "glossary/team-a/example");
     let w = World { app, idp, authz };
     let (status, _, body) = w.caller(&idp::good_token(EDITOR.0, EDITOR.1)).await;
     assert_eq!(status, StatusCode::OK, "{body}");

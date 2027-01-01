@@ -15,7 +15,7 @@
 | 骨の試験（定義の例から作った protocol の試験） | `cargo test --locked -p glossary_server_sdk` | CI |
 | 定義と生成した物が合うか | `ci/gen.sh --check` | CI |
 | 定義が出した版から壊れていないか | `ci/gen.sh --diff` | CI |
-| 正本の表を書き替える・消す SQL と、守りの trigger を外す SQL が、source と移行に無いか | `ci/check-sql.sh`（見る形を全て当てるかは `ci/test-check-sql.sh`） | push の前と CI |
+| 正本の表を書き替える・消す SQL と、守りの trigger を外す・表を消す SQL が、source と移行に無いか | `ci/check-sql.sh`（見る形を全て当てるかは `ci/test-check-sql.sh`） | push の前と CI |
 | 出した移行を替えていないか | `ci/check-migrations.sh` | push の前と CI |
 | image に入ってよい物だけが入り、動くか | `ci/check-image.sh`・`ci/smoke-image.sh`（[release を出す](release.md) の「image に入る物」） | CI（job `image`）と release |
 | 本（ERROR・WARN の行が出たら落とす） | `ci/docs-build.sh` | push の前と CI |
@@ -51,7 +51,7 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 | `decisions` | 決め（承認・却下・取り下げ。提案 1 つに 1 つまで。後の段で使い始める） | 足すだけ |
 | `meta` | 取り込みを済ませた印など | 書き替えてよい |
 
-- 足すだけの表は、書き替えと消しを DB の trigger が断る。source と移行の SQL に、書き替えの SQL（`update … set`・`delete from`・`insert or replace`・`replace into`・`do update`）と、守りの trigger を外す SQL（`drop trigger`）が無い事は、`ci/check-sql.sh` が見る（見る形を全て当てるかは `ci/test-check-sql.sh`）。
+- 足すだけの表は、書き替えと消しを DB の trigger が断る。source と移行の SQL に、書き替えの SQL（`update … set`・`delete from`・`insert or replace`・`replace into`・`do update`）と、守りの trigger を外す・表を消す SQL（`drop trigger`・`drop table`）が無い事は、`ci/check-sql.sh` が見る（見る形を全て当てるかは `ci/test-check-sql.sh`）。
 - 用語の版は、10 倍の整数で持つ（`0.3` は 3）。字にするのは `glossary_core` の `Version` だけで、いつも小数 1 桁で返す。
 - 初めのバージョンを出すまでは、移行 `0001_init.sql` を直してよい（出した後は足すだけ。`ci/check-migrations.sh` が見る）。
 

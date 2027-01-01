@@ -8,10 +8,11 @@
 //! | `GLOSSARY_SERVER_AUTHZDESK_URL` | authzdesk の頭（`http://` だけ） | 無い |
 //! | `GLOSSARY_SERVER_AUTHZDESK_KEY_FILE` | authzdesk の使い手の鍵を 1 行で書いた file の path | 無い |
 //! | `GLOSSARY_SERVER_AUTHZDESK_TENANT` | authzdesk の `<使い手>/<組>`（区分は `<これ>/<用語集の名>`） | `glossary/default` |
-//! | `GLOSSARY_SERVER_APPROVE_RELATION` | 承認・却下の時に訊く関係 | `can_manage` |
+//! | `GLOSSARY_SERVER_APPROVE_RELATION` | 承認・却下の時に訊く関係（固めた authzdesk の定義に在る名） | `can_manage` |
 //!
 //! 既定の無い 4 つは、全て書くか、全て書かない。全て書かなければ、server は読む口だけで起き、token の要る操作は 503 で断る。
 //! 鍵そのものは環境に置かない（file で渡す）。
+use authzdesk_client::types::Relation;
 
 /// authzdesk の `<使い手>/<組>` の既定。
 pub const DEFAULT_TENANT: &str = "glossary/default";
@@ -111,13 +112,12 @@ impl AccessSettings {
         }
         let approve_relation = get("GLOSSARY_SERVER_APPROVE_RELATION")
             .unwrap_or_else(|| DEFAULT_APPROVE_RELATION.to_owned());
-        if !approve_relation.strip_prefix("can_").is_some_and(|rest| {
-            !rest.is_empty()
-                && rest.len() <= 40
-                && rest.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
-        }) {
+        // 固めた authzdesk の定義が知らない関係は、authzdesk が断る（全ての判定が 503 になる）ので、起きる時に止める。
+        let relations = Relation::values();
+        if !relations.contains(&approve_relation.as_str()) {
             return Err(format!(
-                "GLOSSARY_SERVER_APPROVE_RELATION は can_ で始まる関係の名で書く（{approve_relation}）"
+                "GLOSSARY_SERVER_APPROVE_RELATION は、固めた authzdesk の定義に在る関係（{}）で書く（{approve_relation}）",
+                relations.join("・")
             ));
         }
         Ok(Some(Self {
@@ -167,7 +167,7 @@ mod tests {
         // 空の値は、無いのと同じ。既定の在る物だけを書いても、書く口は無い。
         assert_eq!(read(&[("GLOSSARY_SERVER_OIDC_ISSUER", "")]), Ok(None));
         assert_eq!(
-            read(&[("GLOSSARY_SERVER_APPROVE_RELATION", "can_approve")]),
+            read(&[("GLOSSARY_SERVER_APPROVE_RELATION", "can_edit")]),
             Ok(None)
         );
     }
@@ -186,13 +186,13 @@ mod tests {
                 "http://idp.box:4566/pool",
             ),
             ("GLOSSARY_SERVER_AUTHZDESK_TENANT", "glossary/team-a"),
-            ("GLOSSARY_SERVER_APPROVE_RELATION", "can_approve"),
+            ("GLOSSARY_SERVER_APPROVE_RELATION", "can_edit"),
         ]))
         .unwrap()
         .unwrap();
         assert_eq!(s.backchannel, "http://idp.box:4566/pool");
         assert_eq!(s.tenant, "glossary/team-a");
-        assert_eq!(s.approve_relation, "can_approve");
+        assert_eq!(s.approve_relation, "can_edit");
     }
 
     #[test]
@@ -214,6 +214,8 @@ mod tests {
             ("GLOSSARY_SERVER_AUTHZDESK_TENANT", "a/b/c"),
             ("GLOSSARY_SERVER_APPROVE_RELATION", "manage"),
             ("GLOSSARY_SERVER_APPROVE_RELATION", "can_"),
+            // 固めた authzdesk の定義に無い関係（authzdesk に足されたら、定義の版を上げてから書く）。
+            ("GLOSSARY_SERVER_APPROVE_RELATION", "can_approve"),
         ] {
             assert!(read(&with(&[bad])).is_err(), "{bad:?}");
         }
