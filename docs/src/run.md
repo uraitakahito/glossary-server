@@ -62,8 +62,9 @@ container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-s
 
 ```sh
 mkdir -p -m 700 ~/.config/glossary-server/server
-# authzdesk が出した使い手の鍵を、1 行で ~/.config/glossary-server/server/glossary-authzdesk-key に書く（600。鍵は 1 度しか出ない）
-chmod 600 ~/.config/glossary-server/server/glossary-authzdesk-key
+# authzdesk が出した使い手の鍵を、1 行で ~/.config/glossary-server/server/glossary-authzdesk-key に書く（鍵は 1 度しか出ない）。
+# file は umask 077 の下で作り、作る時から本人だけが読める 600 にする（作った後に chmod するのでは、その間ほかの利用者に読める）。
+(umask 077 && "${EDITOR:-vi}" ~/.config/glossary-server/server/glossary-authzdesk-key)
 container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-server-data-v1:/data \
   -v "$HOME/.config/glossary-server/server:/keys:ro" \
   -e GLOSSARY_SERVER_OIDC_ISSUER=http://127.0.0.1:8814/<プールの id> \
@@ -113,7 +114,7 @@ container start glossary-server.box
 
    書く口を開いて起こしていた時は、「書く口を開いて起こす」の行（`-v` の鍵の folder と `-e` の設定）の image のバージョンだけを替えて打つ。前の設定は、消す前に `container inspect glossary-server.box` で見られる。
 
-5. 「確かめる」をする。駄目なら、`container stop glossary-server.box`・`container rm glossary-server.box` の後、前のバージョンで `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の控えから戻す。「控えから戻す」）。
+5. 「確かめる」をする。駄目なら、`container stop glossary-server.box`・`container rm glossary-server.box` の後、前のバージョンで `container run` を打つ（書く口を開いて起こしていた時は、ここも「書く口を開いて起こす」の行で。移行が足されていなければ、同じ volume で起きる。足されていたら、3 の控えから戻す。「控えから戻す」）。
 6. 古い image は `container image rm` で消す。
 
 ## 用語集を取り込む
