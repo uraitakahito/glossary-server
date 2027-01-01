@@ -10,8 +10,8 @@ glossary-server は、公開済みの image を Docker などの container ラ�
 | 物 | 値 |
 |---|---|
 | image | `ghcr.io/uraitakahito/glossary-server:v<version>`（[release](https://github.com/uraitakahito/glossary-server/releases) に digest がある。arm64 だけなので、arm64 の host で動かす） |
-| container | `glossary-server.box`（`127.0.0.1:8814` → 中の 8080。メモリは 200 MiB（Apple Container で付けられる下限）、CPU は 1） |
-| URL | host からは `http://127.0.0.1:8814/`（API は `/api/`）。同じ network の container（画面 glossary-view）からは `http://glossary-server.box:8080/` に `Host: 127.0.0.1` を付けて |
+| container | `glossary-server.box`（`127.0.0.1:8815` → 中の 8080。メモリは 200 MiB（Apple Container で付けられる下限）、CPU は 1） |
+| URL | host からは `http://127.0.0.1:8815/`（API は `/api/`）。同じ network の container（画面 glossary-view）からは `http://glossary-server.box:8080/` に `Host: 127.0.0.1` を付けて |
 | DB | 名前つきの volume `glossary-server-data-v1`（中の `/data/glossary-server.db`。file は 600）。host の folder は mount しない |
 | 設定 | 環境変数 `GLOSSARY_SERVER_DB`（既定 `/data/glossary-server.db`）・`GLOSSARY_SERVER_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
 | 外へのつながり | 今は無い。書く操作（提案・承認）を足す版から、IdP（公開鍵を取る）と authzdesk（権限を訊く）につなぐ。読む操作は、どこにもつながない |
@@ -43,7 +43,7 @@ container system dns list                    # Apple Container だけ。domain b
 container image pull ghcr.io/uraitakahito/glossary-server:v0.1.0
 container image inspect ghcr.io/uraitakahito/glossary-server:v0.1.0 | grep -o 'sha256:[0-9a-f]*'   # release の digest がこの中にあるか
 container volume create glossary-server-data-v1
-container run -d --name glossary-server.box -p 127.0.0.1:8814:8080 -v glossary-server-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v0.1.0
+container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-server-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v0.1.0
 ```
 
 - 0.1.0 を出すまでは、image は無い（作っている途中）。
@@ -52,7 +52,7 @@ container run -d --name glossary-server.box -p 127.0.0.1:8814:8080 -v glossary-s
 - 起きる時に、まだ当てていない移行の SQL（`crates/server/migrations/`）を DB に当てる。DB の file が無ければ 600 で作り、在れば 600 に直す。
 
 > [!WARNING]
-> `-p` には必ず `127.0.0.1:` を書く。`-p 8814:8080` と書くと LAN に開く。
+> `-p` には必ず `127.0.0.1:` を書く。`-p 8815:8080` と書くと LAN に開く。
 
 ## 止める・起こし直す
 
@@ -66,9 +66,9 @@ container start glossary-server.box
 ## 確かめる
 
 1. `container list` に `glossary-server.box` が `running` で出る。
-2. `curl -s http://127.0.0.1:8814/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こしたバージョン）。
-3. `lsof -nP -iTCP:8814 -sTCP:LISTEN` が `127.0.0.1:8814` だけを出す（`*:` で始まる行があれば LAN に開いている）。
-4. `curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8814/healthz` が `403`。
+2. `curl -s http://127.0.0.1:8815/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こしたバージョン）。
+3. `lsof -nP -iTCP:8815 -sTCP:LISTEN` が `127.0.0.1:8815` だけを出す（`*:` で始まる行があれば LAN に開いている）。
+4. `curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8815/healthz` が `403`。
 
 ## バージョンを上げる
 
@@ -80,7 +80,7 @@ container start glossary-server.box
    ```sh
    container stop glossary-server.box
    container rm glossary-server.box
-   container run -d --name glossary-server.box -p 127.0.0.1:8814:8080 -v glossary-server-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v<新しいバージョン>
+   container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-server-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v<新しいバージョン>
    ```
 
 5. 「確かめる」をする。駄目なら、`container stop glossary-server.box`・`container rm glossary-server.box` の後、前のバージョンで `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写しを戻す）。
