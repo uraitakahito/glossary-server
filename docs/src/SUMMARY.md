@@ -5,6 +5,7 @@
 # 使う
 
 - [動かす](run.md)
+- [API](api-reference/index.md)
 - [API の決まり](api.md)
 - [提案と承認](proposals.md)
 - [身元と権限（書く口）](access.md)

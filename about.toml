@@ -28,3 +28,5 @@ license = "Apache-2.0"
 path = "LICENSE"
 license = "Apache-2.0"
 checksum = "0382b0057770ca05e9c350a50aa3b1c1fea84da0bc81d723bf00b9aa841be58a"
+# license は crate の Cargo.toml の値（Apache-2.0）。LICENSE の頭の断りのとおり、一部の貢献は MIT のままで、その MIT の文
+# （著作権の行を含む）も、同じ file ごと載せている。

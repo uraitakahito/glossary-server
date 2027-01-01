@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # image が、空の image の中で起き、/healthz に答え、外の Host と browser からの書き込みと大きすぎる本文を断り、
-# 作り物の用語集を取り込んで読み返し、控え（/api/backup）を取れ、止める合図で自分から終わり、同じ volume で起こし直しても
+# 作り物の用語集を取り込んで読み返し（API と MCP の口）、控え（/api/backup）を取れ、止める合図で自分から終わり、同じ volume で起こし直しても
 # 用語が残るかを見る。断る答えは restJson1 の形（X-Amzn-Errortype）。取り込む用語は作り物だけ（試験の材料と同じ file）。
 # 使い方: ci/smoke-image.sh <image>
 # container の名は smoke-glossary-server にする（.claude/roles/config.jsonc の環境 glossary-server の match（--name glossary-server.box・
@@ -60,6 +60,11 @@ rm -f "$tmp/large.bin"
 docker exec -i "$name" /glossary-server import --glossary example --display-name '見本の用語集' - <"$terms"
 curl -fsS "$url/api/glossaries/example/terms/sample-term" >"$tmp/term.json"
 jq -e '.term.fullyQualifiedName == "example.sample-term" and .term.version == "1.2" and .term.status == "Approved"' "$tmp/term.json" >/dev/null
+# MCP の口（/mcp）も、同じ用語を返す（session 無し・答えは JSON 1 つ）。
+curl -fsS -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_term","arguments":{"terms":["example.sample-term"]}}}' \
+  "$url/mcp" >"$tmp/mcp.json"
+jq -e '.result.isError == false and .result.structuredContent.terms[0].fullyQualifiedName == "example.sample-term" and .result.structuredContent.terms[0].version == "1.2"' "$tmp/mcp.json" >/dev/null
 # 同じ用語集は 2 度取り込めない（取り込みは用語集 1 つに 1 度）。
 if docker exec -i "$name" /glossary-server import --glossary example - <"$terms"; then
   echo "NG: 同じ用語集を 2 度取り込めた" >&2
