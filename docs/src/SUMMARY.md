@@ -9,6 +9,7 @@
 - [提案と承認](proposals.md)
 - [身元と権限（書く口）](access.md)
 - [CLI（glossary）](cli.md)
+- [MCP の口](mcp.md)
 
 # 作る
 

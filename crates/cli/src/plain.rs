@@ -2,23 +2,12 @@
 //!
 //! 提案の字は、提案した者が決める。制御字（ANSI の並び・行の頭へ戻る `\r`）や、字の向きを替える字・見えない字を
 //! そのまま terminal に出すと、承認者の見る字と、承認で正本に入る字を違えられる。出す前に、見える形（`\u{1b}`）に替える。
+//!
+//! どの字を替えるかは、server が受ける時に断る字と同じ（`glossary_core::text`）。server が断っても、ここでも替える
+//! （前から在る字・ほかの道から入った字のため）。
 use std::fmt::Write as _;
 
-/// terminal にそのまま出さない字。
-fn risky(c: char) -> bool {
-    c.is_control() // C0（\n・\r・\t・ESC を含む）・DEL・C1
-        || matches!(
-            c,
-            '\u{061c}'                  // 字の向き（アラビア文字の印）
-            | '\u{200b}'..='\u{200f}'   // 幅の無い字・字の向き
-            | '\u{2028}' | '\u{2029}'   // 行分け・段落分け
-            | '\u{202a}'..='\u{202e}'   // 字の向きの埋め込み・上書き
-            | '\u{2060}'..='\u{2064}'   // 見えない字
-            | '\u{2066}'..='\u{2069}'   // 字の向きの切り離し
-            | '\u{feff}'                // 幅の無い空白
-            | '\u{fff9}'..='\u{fffb}'   // 行間の注の印
-        )
-}
+use glossary_core::text::unprintable as risky;
 
 /// 1 行の字にする（行分けも含めて、出さない字を `\u{…}` に替える）。
 pub fn line(text: &str) -> String {
@@ -34,8 +23,10 @@ pub fn line(text: &str) -> String {
 }
 
 /// いく行かの字を、行ごとに [`line`] にする（行分けは `\n` だけ）。
+///
+/// 終わりの行分けも 1 行に数える（`"a\n"` は `["a", ""]`）。除くと、終わりの行分けだけが違う 2 つの字が、
+/// 同じ字に見える。
 pub fn lines(text: &str) -> Vec<String> {
-    let text = text.strip_suffix('\n').unwrap_or(text);
     if text.is_empty() {
         return Vec::new();
     }
@@ -43,12 +34,15 @@ pub fn lines(text: &str) -> Vec<String> {
 }
 
 /// JSON の字の中の、出さない字を JSON の `\uXXXX` に替える（JSON としての中身は変わらない）。
-/// C0 は serde_json がもう替えているので、残り（DEL・C1・字の向きなど。どれも BMP）を替える。
+/// C0 は serde_json がもう替えているので、残り（DEL・C1・字の向き・tag の字など）を替える。
 pub fn json(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         if c != '\n' && risky(c) {
-            let _ = write!(out, "\\u{:04x}", u32::from(c));
+            // JSON の escape は 16 bit ごと（BMP の外の字は、サロゲートの対で書く）。
+            for unit in c.encode_utf16(&mut [0; 2]) {
+                let _ = write!(out, "\\u{unit:04x}");
+            }
         } else {
             out.push(c);
         }
@@ -81,13 +75,14 @@ mod tests {
     #[test]
     fn いく行かの字は_行分けだけを残す() {
         assert_eq!(lines(""), Vec::<String>::new());
-        assert_eq!(lines("a\nb\n"), ["a", "b"]);
+        assert_eq!(lines("a\nb"), ["a", "b"]);
+        assert_eq!(lines("a\nb\n"), ["a", "b", ""]);
         assert_eq!(lines("a\r\nb\n\nc"), ["a\\u{d}", "b", "", "c"]);
     }
 
     #[test]
     fn json_の字は_中身を変えずに替える() {
-        let raw = serde_json::json!({"description": "a\u{1b}[8m\u{9b}b\u{202e}c\u{7f}"});
+        let raw = serde_json::json!({"description": "a\u{1b}[8m\u{9b}b\u{202e}c\u{7f}\u{e0041}\u{e007f}"});
         let text = json(&serde_json::to_string_pretty(&raw).unwrap());
         assert!(text.is_ascii(), "{text}");
         assert!(

@@ -213,6 +213,23 @@ async fn import_refuses_bad_files_and_second_imports() {
         try_import(Value::from(terms)).await,
         Err(ImportError::Entries(lines)) if lines == ["example.beta-term: 同じ名の項が 2 つ在る"]
     ));
+    // 読む人の見る字を違える字（制御字・見えない字）は、取り込みでも受けない。
+    let mut terms = entries();
+    terms[0]["description"] = json!("説明。\u{e0041}\u{e0042}");
+    terms[1]["displayName"] = json!("表示\n名");
+    terms[2]["synonyms"] = json!(["別\u{202e}名"]);
+    match try_import(Value::from(terms))
+        .await
+        .expect_err("書けない字")
+    {
+        ImportError::Entries(lines) => {
+            assert_eq!(lines.len(), 3, "{lines:?}");
+            assert!(lines[0].contains("description") && lines[0].contains("U+E0041"));
+            assert!(lines[1].contains("displayName") && lines[1].contains("U+000A"));
+            assert!(lines[2].contains("synonyms") && lines[2].contains("U+202E"));
+        }
+        other => panic!("{other}"),
+    }
     // 知らない欄・欠けた欄・並びでない物は読まない。
     let mut terms = entries();
     terms[0]["owner"] = json!("example-user");

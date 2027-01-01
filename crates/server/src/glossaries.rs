@@ -181,6 +181,8 @@ pub async fn create_glossary(
             Failure::invalid(format!("glossary {name} が用語集の名の形でありません")).into(),
         );
     }
+    Failure::line("displayName", &input.display_name)?;
+    Failure::lines("description", &input.description)?;
     if !gate.can_create(&caller, name).await? {
         return Err(Failure::forbidden(format!(
             "用語集 {name} を作る権限がありません（組の管理者で、authzdesk にこの用語集の区分の登録が要ります）"

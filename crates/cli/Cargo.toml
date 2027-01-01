@@ -14,6 +14,8 @@ path = "src/main.rs"
 
 [dependencies]
 glossary_server_client = { path = "../glossary-server-client" }
+# terminal に出さない字の決まり（server が受ける時に断る字と同じ）。
+glossary_core = { path = "../core" }
 # 呼ぶ側の crate は既定の HTTP の client を持たない（ci/gen.sh が https の features を外した）ので、TLS の無い client を渡す。
 aws-smithy-http-client = { version = "1.5.3", default-features = false, features = ["default-client"] }
 aws-smithy-types = "1.9.4"
@@ -35,6 +37,8 @@ glossary-server = { path = "../server" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
 http-body-util = "0.1"
 rsa = { version = "0.10", features = ["pkcs1v15"] }
+# 試験の材料（server が受けない字）を、server の DB に直に置くため。
+sqlx = { version = "0.9.1", default-features = false, features = ["sqlite", "runtime-tokio"] }
 tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net"] }
 tower = { version = "0.5", features = ["util"] }
 

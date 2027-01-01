@@ -900,3 +900,85 @@ async fn 決めは_本文が無くても受ける() {
         .await;
     assert_eq!(proposal["decision"]["resultVersion"], "0.4");
 }
+
+#[tokio::test]
+async fn 読む人の見る字を違える字は_受けない() {
+    let w = world().await;
+    let before = w.rows().await;
+    // 行の頭へ戻る・ANSI の並び・C1・字の向き・見えない字。1 行の欄には、行分けと tab も書けない。
+    let cases: [(&str, Value, &str); 9] = [
+        ("description", json!("説明。\r上書き"), "U+000D"),
+        ("description", json!("\u{1b}[8m隠した字"), "U+001B"),
+        ("description", json!("逆\u{202e}向き"), "U+202E"),
+        ("displayName", json!("見本\nの用語"), "U+000A"),
+        ("displayName", json!("見本\u{9b}2J"), "U+009B"),
+        ("synonyms", json!(["見本", "別\t名"]), "U+0009"),
+        ("reason", json!("訳\u{200b}"), "U+200B"),
+        ("reason", json!("訳\n状態: 承認"), "U+000A"),
+        ("note", json!("session\u{7f}"), "U+007F"),
+    ];
+    for (field, value, code) in cases {
+        let mut body = update("直した説明。");
+        body["note"] = json!("session example-1");
+        body[field] = value;
+        let (status, kind, answer) = w.put(EDITOR, "proposal-0001", body).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{field}: {answer}");
+        assert_eq!(kind.as_deref(), Some("ValidationException"), "{field}");
+        let message = answer["message"].as_str().unwrap();
+        assert!(
+            message.contains(field) && message.contains(code),
+            "{message}"
+        );
+    }
+    assert_eq!(w.rows().await, before);
+
+    // 説明には、行分けと tab を書ける。
+    let (status, _, answer) = w
+        .put(EDITOR, "proposal-0001", update("1 行目。\n\t2 行目。"))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+
+    // 決めの添え書きも同じ（断った時は、決めを付けない）。
+    for action in ["approve", "reject", "withdraw"] {
+        let (status, _, answer) = w
+            .call(
+                Method::POST,
+                &format!("/api/proposals/proposal-0001/{action}"),
+                Some(if action == "withdraw" {
+                    EDITOR
+                } else {
+                    MANAGER
+                }),
+                Some(json!({"comment": "よい\r\u{1b}[2K却下"})),
+            )
+            .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{action}: {answer}");
+        assert!(answer["message"].as_str().unwrap().contains("comment"));
+    }
+    let (_, _, got) = w.get("/api/proposals/proposal-0001").await;
+    assert_eq!(got["proposal"]["status"], "pending");
+
+    // 用語集を作る時の表示名と説明も同じ。
+    let (status, _, answer) = w
+        .call(
+            Method::PUT,
+            "/api/glossaries/new-glossary",
+            Some(MANAGER),
+            Some(json!({"displayName": "新しい\u{202e}用語集", "description": ""})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+    let (status, _, answer) = w
+        .call(
+            Method::PUT,
+            "/api/glossaries/new-glossary",
+            Some(MANAGER),
+            Some(json!({"displayName": "新しい用語集", "description": "説明\r"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+    assert_eq!(
+        w.get("/api/glossaries/new-glossary").await.0,
+        StatusCode::NOT_FOUND
+    );
+}

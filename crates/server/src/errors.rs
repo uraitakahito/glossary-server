@@ -64,6 +64,26 @@ impl Failure {
         Failure::Internal
     }
 
+    /// 1 行の欄（表示名・別名・訳・名乗り・添え書き）に、書けない字が在れば 400。
+    pub fn line(field: &str, text: &str) -> Result<(), Self> {
+        Self::printable(field, glossary_core::text::bad_in_line(text))
+    }
+
+    /// いく行かの欄（説明）に、書けない字（行分けと tab のほか）が在れば 400。
+    pub fn lines(field: &str, text: &str) -> Result<(), Self> {
+        Self::printable(field, glossary_core::text::bad_in_lines(text))
+    }
+
+    fn printable(field: &str, bad: Option<char>) -> Result<(), Self> {
+        match bad {
+            None => Ok(()),
+            Some(c) => Err(Self::invalid(format!(
+                "{field} に、書けない字（U+{:04X}）が在ります（制御字・字の向きを替える字・見えない字は書けません。行分けと tab を書けるのは説明だけです）",
+                u32::from(c)
+            ))),
+        }
+    }
+
     pub fn invalid(message: impl Into<String>) -> Self {
         Failure::Invalid(message.into())
     }

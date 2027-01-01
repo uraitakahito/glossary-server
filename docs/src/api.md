@@ -77,5 +77,6 @@ curl -s 'http://127.0.0.1:8815/api/glossaries/example/terms?maxResults=2&nextTok
 | 道 | 中身 |
 |---|---|
 | `GET /api/backup` | DB の揃った控えを、1 つの SQLite の file で返す（[動かす](run.md) の「控えを取る」）。browser の中のページからの要求は断る |
+| `POST /mcp` | MCP の口（[MCP の口](mcp.md)）。AI のメンバーが用語を読み、提案を出す |
 
 用語をまとめて入れる口は API に無い。今の用語集の中身は、server の binary の副命令で取り込む（[動かす](run.md) の「用語集を取り込む」）。空の用語集は `CreateGlossary` で作れる。

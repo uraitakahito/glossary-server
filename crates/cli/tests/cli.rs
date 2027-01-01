@@ -20,6 +20,7 @@ use glossary_server::config::AccessSettings;
 use glossary_server::gate::Gate;
 use glossary_server::import::import;
 use serde_json::{Value, json};
+use sqlx::Connection as _;
 
 /// 作り物の人（sub と名）。
 type Person = (&'static str, &'static str);
@@ -51,7 +52,7 @@ struct World {
     url: String,
     idp: FakeIdp,
     _authz: FakeAuthzdesk,
-    _app: App,
+    app: App,
     home: TempDir,
     said: Arc<Mutex<Vec<String>>>,
 }
@@ -99,7 +100,7 @@ async fn world() -> World {
         url,
         idp,
         _authz: authz,
-        _app: app,
+        app,
         home: TempDir::new(),
         said: Arc::default(),
     }
@@ -480,26 +481,30 @@ async fn 提案の字の制御字は_見える形に替えて出す() {
     let w = world().await;
     // 提案した者が、承認者の見る字をすり替えようとする: 行の頭へ戻って上書きする・字を隠す・画面を消す・字の向きを替える。
     let description = "無害な説明。\r悪い説明。\u{1b}[8m隠した字\u{1b}[0m\n2 行目\u{202e}逆向き";
-    let response = reqwest::Client::new()
-        .put(format!("{}/api/proposals/proposal-0001", w.url))
-        .bearer_auth(w.idp.token_for(EDITOR.0, EDITOR.1))
-        .json(&json!({
-            "glossary": "example",
-            "kind": "term_update",
-            "term": "sample-term",
-            "baseVersion": "0.3",
-            "displayName": "見本\u{1b}[2J\nの用語",
-            "description": description,
-            "synonyms": ["見本\r別名"],
-            "reason": "訳\u{1b}[1A\r状態: 承認",
-            "note": "名乗り\u{9b}31m",
-        }))
-        .send()
+    // server は、こういう字を受ける時に断る。CLI は、それに頼らず、出す時にも替える（前から在る字・ほかの道から
+    // 入った字のため）。だから、材料は DB に直に置く。
+    let file = w.app.dir.0.join("glossary-server.db");
+    let mut planted = sqlx::SqliteConnection::connect(&format!("sqlite://{}", file.display()))
         .await
-        .expect("提案を送る");
-    // server が制御字を断るようになれば、この試験の材料を見直す（CLI の守りは、そのまま残す）。
-    let status = response.status();
-    assert_eq!(status, 200, "{}", response.text().await.unwrap());
+        .expect("DB を開く");
+    sqlx::query(
+        "insert into proposals (id, glossary, kind, term, base_version, display_name, description, \
+         synonyms, reason, proposer_subject, proposer_username, proposer_issuer, proposer_note, \
+         created_at) values ('proposal-0001', 'example', 'term_update', 'sample-term', 3, ?1, ?2, \
+         ?3, ?4, ?5, ?6, ?7, ?8, '2027-01-01T00:00:00.000Z')",
+    )
+    .bind("見本\u{1b}[2J\nの用語")
+    .bind(description)
+    .bind(json!(["見本\r別名"]).to_string())
+    .bind("訳\u{1b}[1A\r状態: 承認")
+    .bind(EDITOR.0)
+    .bind(EDITOR.1)
+    .bind(w.idp.issuer())
+    .bind("名乗り\u{9b}31m")
+    .execute(&mut planted)
+    .await
+    .expect("DB に置く");
+    planted.close().await.expect("DB を閉じる");
 
     let risky = |text: &str| {
         text.chars()
