@@ -1,0 +1,43 @@
+# glossary-server の CLI（`glossary`）。人が terminal から、承認待ちの提案を見て、承認・却下する。
+# server の API を、定義から作った呼ぶ側の crate（crates/glossary-server-client/）で叩く。
+[package]
+name = "glossary-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "glossary"
+path = "src/main.rs"
+
+[dependencies]
+glossary_server_client = { path = "../glossary-server-client" }
+# 呼ぶ側の crate は既定の HTTP の client を持たない（ci/gen.sh が https の features を外した）ので、TLS の無い client を渡す。
+aws-smithy-http-client = { version = "1.5.3", default-features = false, features = ["default-client"] }
+aws-smithy-types = "1.9.4"
+# サインイン（PKCE）の verifier と challenge（base64url・SHA-256）と、その乱数。
+base64 = "0.23.1"
+clap = { version = "4.6", features = ["derive"] }
+getrandom = "0.4"
+# IdP（discovery・token の道）に行く HTTP の client。TLS は入れない（手元の IdP は http だけ。server と同じ）。
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+sha2 = "0.11.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# fs は、token の file を 600 で書くため。net は、サインインの戻りを待つ口。process は、browser を開く命令を起こすため。
+tokio = { version = "1.54", features = ["rt", "macros", "fs", "io-util", "net", "process", "time"] }
+
+[dev-dependencies]
+# 試験は、本物の server（crates/server の Router）と、server の試験の道具（偽の IdP・偽の authzdesk）を相手にする。
+glossary-server = { path = "../server" }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+http-body-util = "0.1"
+rsa = { version = "0.10", features = ["pkcs1v15"] }
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net"] }
+tower = { version = "0.5", features = ["util"] }
+
+[lints.clippy]
+await_holding_lock = "deny"
+disallowed_methods = "deny"

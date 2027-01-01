@@ -323,10 +323,12 @@ impl Verifier {
         if !shape {
             return Err(rejected("token の sub の形が違う"));
         }
+        // 利用者の名の無い token は受けない。自分の提案を承認できない決まりは、IdP を作り直して sub が替わっても
+        // 名が残ることに依る（名の代わりに sub を使うと、作り直しの後に守りが黙って弱まる）。
         let username = claims["username"]
             .as_str()
             .filter(|n| !n.is_empty() && n.len() <= 255)
-            .unwrap_or(sub)
+            .ok_or_else(|| rejected("token に username が無い"))?
             .to_owned();
         Ok(Caller {
             sub: sub.to_owned(),

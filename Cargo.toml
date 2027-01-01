@@ -1,14 +1,22 @@
 # 用語集（glossary）の正本を持つサーバー（glossary-server）。
-# 名・FQN・版の読みなどの純粋な計算は crates/core。server は crates/server（binary glossary-server）。
-# Smithy の定義 model/ から作った server の骨は crates/glossary-server-sdk/、権限を訊く先 authzdesk の定義
+# 名・FQN・版の読みなどの純粋な計算は crates/core。server は crates/server（binary glossary-server）、
+# 人が terminal から使う CLI は crates/cli（binary glossary）。
+# Smithy の定義 model/ から作った server の骨は crates/glossary-server-sdk/、API を呼ぶ側は crates/glossary-server-client/、権限を訊く先 authzdesk の定義
 # （model/authzdesk/）から作った訊く側の crate は crates/authzdesk-client/（どちらも ci/gen.sh で作る）。
 [workspace]
-members = ["crates/core", "crates/server", "crates/glossary-server-sdk", "crates/authzdesk-client"]
+members = [
+    "crates/core",
+    "crates/server",
+    "crates/cli",
+    "crates/glossary-server-sdk",
+    "crates/glossary-server-client",
+    "crates/authzdesk-client",
+]
 resolver = "3"
 # 生成した crate は手で直さないので、既定の cargo の命令（clippy・test）からは外す。
 # 骨の中の、定義の例から作った試験（protocol の試験）は、CI が `cargo test --locked -p glossary_server_sdk` で流す。
 # fmt は生成器が整えた物を、CI の `cargo fmt --all --check` が見る。
-default-members = ["crates/core", "crates/server"]
+default-members = ["crates/core", "crates/server", "crates/cli"]
 
 [workspace.package]
 # 版はここだけに書く（release の workflow が、この file の初めの `version = "…"` の行を tag と突き合わせる。release の段で足す）。

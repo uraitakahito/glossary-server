@@ -18,7 +18,7 @@ authzdesk が自分の画面のサインインでする確かめと同じ決ま�
 - `client_id` が、受ける app client の一覧に在る。
 - `sub` が `client_id` と違う（機械の token は受けない）。
 
-合わなければ 401（`Unauthorized`。`message` に訳）。主体の名は `user:idp/<sub>`（authzdesk と同じ字）で、記録には token の `username`（無ければ `sub`）と発行元も残す。
+合わなければ 401（`Unauthorized`。`message` に訳）。主体の名は `user:idp/<sub>`（authzdesk と同じ字）で、記録には token の `username` と発行元も残す。`username` の無い token は受けない（自分の提案を承認できない決まりが、IdP を作り直しても残る利用者の名に依るため）。
 
 - 公開鍵は server が覚え、知らない `kid` の token が来た時だけ取り直す（60 秒に 1 度まで）。覚えた鍵が在る間は、IdP が止まっていても、出ている token を確かめられる。
 - 起こした直後（まだ公開鍵を読んでいない）に IdP に届かなければ、確かめられないので 503（`Unavailable`）。IdP が戻れば、server を起こし直さずに通る。
@@ -76,7 +76,7 @@ authzdesk が自分の画面のサインインでする確かめと同じ決ま�
 | `GLOSSARY_SERVER_OIDC_BACKCHANNEL` | 書かない | `http://idp.box:4566/<プールの id>` |
 | `GLOSSARY_SERVER_AUTHZDESK_URL` | `http://127.0.0.1:8805` | `http://authzdesk.box:8080` |
 
-- 使い手 `glossary`・組・区分・管理者・使い手の鍵の登録と、IdP の app client・群・利用者を作る手順は、authzdesk の本の「[使い手を足す](https://uraitakahito.github.io/authzdesk/clients.html)」。app client は、authzdesk が群を引くプールと同じプールに作る。
+- 使い手 `glossary`・組・区分・管理者・使い手の鍵の登録と、IdP の app client・群・利用者を作る手順は、authzdesk の本の「[使い手を足す](https://uraitakahito.github.io/authzdesk/clients.html)」。app client は、authzdesk が群を引くプールと同じプールに作る。CLI の app client の欄（public・認可 code・戻り先）は [CLI](cli.md) の「IdP の app client」。
 - 手元の代役の身元の確かめは、本物の Cognito ほど強くない（IdP に届く process は、だれでも利用者を作り、その token を取れる）。手元では、門は「token を出した者が本人か」までは守らない。
 
 ## 止まった時・作り直した時

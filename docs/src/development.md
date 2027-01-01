@@ -27,7 +27,7 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 
 この repo は公開なので、試験・例・docs のデータ（用語集と用語の名・表示名・説明・人の名）には、作り物と分かる物だけを使う（用語集 `example`・用語 `example.sample-term`・人 `user:idp/00000000-0000-4000-8000-000000000001`）。本物の用語集の中身を書かない。
 
-試験は、本物の IdP と authzdesk に繋がない。偽の IdP（試験の中で RSA の鍵を作って token に署名する。鍵は repo に置かない）と偽の authzdesk を、同じ process の中に立てる（`crates/server/tests/common/`）。
+試験は、本物の IdP と authzdesk に繋がない。偽の IdP（試験の中で RSA の鍵を作って token に署名する。鍵は repo に置かない）と偽の authzdesk を、同じ process の中に立てる（`crates/server/tests/common/`）。CLI の試験（`crates/cli/tests/`）も同じ道具を使い、本物の server を空いた口で起こして、サインインから承認までを通す（偽の IdP が、認可の道と token の道にも答える。共有の口 8827 では待たない）。
 
 ## crate
 
@@ -35,7 +35,9 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 |---|---|
 | `crates/core`（`glossary_core`） | 用語集と用語の名・FQN（`example.sample-term`）の読み、版（`0.3`）の数え方、提案の決まり（種類ごとの欄・もとにした版の照らし・自分の提案は承認できない）。DB も網も持たない |
 | `crates/server`（`glossary-server`。binary `glossary-server`） | server。生成した骨に処理を入れ、守りの層（`Host`・`Origin`・本文の上限・時間切れ）を前に掛ける。DB は SQLite（`crates/server/migrations/`）で、file は 600。副命令 `import` で用語集を取り込む |
+| `crates/cli`（`glossary-cli`。binary `glossary`） | 人が terminal から使う [CLI](cli.md)。サインイン（認可 code + PKCE）・承認待ちを見る・承認・却下。server の API を、生成した呼ぶ側の crate で呼ぶ |
 | `crates/glossary-server-sdk`（`glossary_server_sdk`） | Smithy の定義 `model/` から smithy-rs が作った server の骨。手で直さない |
+| `crates/glossary-server-client`（`glossary_server_client`） | 同じ定義から smithy-rs が作った、API を呼ぶ側の crate（CLI が使う）。手で直さない |
 | `crates/authzdesk-client`（`authzdesk_client`） | 権限を訊く先 authzdesk の定義（`model/authzdesk/`）から smithy-rs が作った、訊く側の crate。手で直さない |
 
 ## 保存

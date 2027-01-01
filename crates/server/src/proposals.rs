@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use glossary_core::name::TermName;
 use glossary_core::proposal::{
-    Fields, Kind, Person, TermState, next_revision, next_term, same_person,
+    Fields, Kind, Person, TermState, next_revision, next_term, same_person, same_subject,
 };
 use glossary_core::version::Version;
 use glossary_server_sdk::error::{
@@ -139,8 +139,17 @@ impl Row {
 
     /// 決めた者が、その主体か。
     fn decided_by(&self, who: Person<'_>) -> bool {
-        self.decider_subject.as_deref() == Some(who.subject)
-            && self.decider_issuer.as_deref() == Some(who.issuer)
+        match (&self.decider_subject, &self.decider_issuer) {
+            (Some(subject), Some(issuer)) => same_subject(
+                Person {
+                    subject,
+                    issuer,
+                    username: "",
+                },
+                who,
+            ),
+            _ => false,
+        }
     }
 
     fn proposal(self, operation: &str) -> Result<Proposal, Failure> {
@@ -705,7 +714,9 @@ async fn decide(
         username: &caller.username,
         issuer: &caller.issuer,
     };
+    // 断る側（自分の提案の承認）は名でも照らし、許す側（取り下げ）は主体だけで照らす。
     let mine = same_person(found.proposer(), me);
+    let own = same_subject(found.proposer(), me);
     let glossary = &found.glossary;
     match verdict {
         Verdict::Withdraw if !ability.can_propose => {
@@ -713,9 +724,9 @@ async fn decide(
                 "用語集 {glossary} に提案を出す権限がありません"
             )));
         }
-        Verdict::Withdraw if !mine => {
+        Verdict::Withdraw if !own => {
             return Err(Failure::forbidden(
-                "提案を取り下げられるのは、出した者だけです",
+                "提案を取り下げられるのは、出した者（同じ発行元の同じ主体）だけです",
             ));
         }
         Verdict::Approve | Verdict::Reject if !ability.can_approve => {

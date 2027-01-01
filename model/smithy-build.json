@@ -34,6 +34,14 @@
       "moduleAuthors": ["glossary-server"],
       "license": "MIT"
     },
+    "rust-client-codegen::glossary-server-client": {
+      "service": "dev.glossaryserver#GlossaryServer",
+      "module": "glossary_server_client",
+      "moduleVersion": "0.0.0",
+      "moduleDescription": "glossary-server の定義（model/）から smithy-rs が作った、API を呼ぶ側の crate（CLI が使う）。ci/gen.sh で作り直す。手で直さない。",
+      "moduleAuthors": ["glossary-server"],
+      "license": "MIT"
+    },
     "openapi": {
       "service": "dev.glossaryserver#GlossaryServer",
       "protocol": "aws.protocols#restJson1",
