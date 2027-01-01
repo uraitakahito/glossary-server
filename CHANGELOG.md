@@ -1,6 +1,8 @@
 # 変えたこと
 
-## 未公開
+## 0.2.0
+
+書く口を開いて動かすための手直し。DB の形は 0.1.0 と同じ（移行は無い）。0.1.0 の volume を、そのまま開ける。
 
 - **CLI のサインインの控えの既定の名を替えた**: `~/.config/glossary-server/token.json` → `~/.config/glossary-server/glossary-cli-token.json`（`$XDG_CONFIG_HOME` が在ればその下）。ほかの物の名と重ならない名にして、file を名指す守り（roster の guard など）を掛けやすくするため。前の名の控えは読まないので、`glossary login` を打ち直す（前の file は消してよい）。`GLOSSARY_TOKEN_FILE` で名指していれば、変わらない。
 - CLI は、`http://[::1]` の server に token を付けない（server の入口の守りは `Host` が `127.0.0.1`・`localhost` の要求だけを通すので、前から届かなかった）。

@@ -41,10 +41,10 @@ glossary-server が受けるのは、`Host` が `127.0.0.1`・`localhost` の要
 
 ```sh
 container system dns list                    # Apple Container だけ。domain box が出るか（出なければ、上の節）
-container image pull ghcr.io/uraitakahito/glossary-server:v0.1.0
-container image inspect ghcr.io/uraitakahito/glossary-server:v0.1.0 | grep -o 'sha256:[0-9a-f]*'   # release の digest がこの中にあるか
+container image pull ghcr.io/uraitakahito/glossary-server:v0.2.0
+container image inspect ghcr.io/uraitakahito/glossary-server:v0.2.0 | grep -o 'sha256:[0-9a-f]*'   # release の digest がこの中にあるか
 container volume create glossary-server-data-v1
-container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-server-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v0.1.0
+container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-server-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v0.2.0
 ```
 
 - digest の見方: `container image inspect` の行が出す値のどれかが、release の digest と同じならよい。Apple Container の `container image list` に出る digest は、Apple Container が付ける別の値なので、比べるのに使わない。
@@ -72,7 +72,7 @@ container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-s
   -e GLOSSARY_SERVER_OIDC_CLIENT_IDS=<CLI の app client の id>,<書く口の helper の app client の id> \
   -e GLOSSARY_SERVER_AUTHZDESK_URL=http://authzdesk.box:8080 \
   -e GLOSSARY_SERVER_AUTHZDESK_KEY_FILE=/keys/glossary-authzdesk-key \
-  -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v0.1.0
+  -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v0.2.0
 ```
 
 - 鍵は、命令の引数にも環境変数にも書かない。file に書き、その folder を読むだけ（`:ro`）で付ける。鍵を file に書く時も、鍵の字を命令の引数にしない（editor で書くか、鍵を出す命令の出力をそのまま file に向ける）。
