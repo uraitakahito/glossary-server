@@ -399,7 +399,7 @@ mod tests {
     fn pkce_の_challenge_は_rfc_7636_の例と合う() {
         // RFC 7636 の付録 B の例。
         assert_eq!(
-            challenge("dBjftJeZ4CVP-mBKWVJBWk1uFWyi6Iwi9VTp_sBxGrI"), // gitleaks:allow
+            challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), // gitleaks:allow
             "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"             // gitleaks:allow
         );
     }

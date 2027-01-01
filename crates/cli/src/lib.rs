@@ -198,16 +198,21 @@ pub fn client(url: &str, token: Option<&str>) -> Client {
     Client::from_conf(config.build())
 }
 
+/// 環境変数を読む手。
+pub type Getter = Box<dyn Fn(&str) -> Option<String> + Send + Sync>;
+/// browser で URL を開く手。
+pub type Opener = Box<dyn Fn(&str) -> Result<(), String> + Send + Sync>;
+
 /// 命令の周り（環境変数・「今」・途中の知らせ・browser）。試験は作り物を渡す。
 pub struct Env {
     /// 環境変数を読む。
-    pub get: Box<dyn Fn(&str) -> Option<String> + Send + Sync>,
+    pub get: Getter,
     /// 今（1970 年からの秒）。
     pub now: u64,
     /// 途中の知らせを出す（本物は stderr）。
     pub say: Box<dyn Fn(&str) + Send + Sync>,
     /// browser で URL を開く。
-    pub browser: Box<dyn Fn(&str) -> Result<(), String> + Send + Sync>,
+    pub browser: Opener,
 }
 
 impl Env {
