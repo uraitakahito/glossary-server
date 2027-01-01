@@ -1142,7 +1142,7 @@ dependencies = [
 
 [[package]]
 name = "glossary-cli"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aws-smithy-http-client",
  "aws-smithy-types",
@@ -1166,7 +1166,7 @@ dependencies = [
 
 [[package]]
 name = "glossary-server"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "authzdesk_client",
  "aws-smithy-http-client",
@@ -1195,7 +1195,7 @@ dependencies = [
 
 [[package]]
 name = "glossary_core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "unicode-general-category",
 ]

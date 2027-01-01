@@ -3,7 +3,8 @@
 ## 道具
 
 - Rust は `rust-toolchain.toml` の版（rustup が入れる）。
-- 本は mdBook（`mdbook build docs`）。
+- 本は mdBook（`ci/docs-build.sh` で作る。中で `mdbook build docs` を流し、ERROR・WARN の行が出たら落とす）。「API」のページは Redoc で描く（下の「API のページ」）。
+- mdBook の版は `.github/workflows/docs.yml` の `MDBOOK_VERSION` と `MDBOOK_SHA256`。上げる時は、作った本の `api-reference/index.html` が Redoc のページのまま残るかを見る（mdBook は `api-reference/index.md` から作るページを、同じ名の `index.html` で上書きさせて置く。0.5.4 では残る。残らなければ `ci/docs-api-check.sh` が落とす）。
 
 ## 確かめ
 
@@ -19,6 +20,8 @@
 | 出した移行を替えていないか | `ci/check-migrations.sh` | push の前と CI |
 | image に入ってよい物だけが入り、動くか | `ci/check-image.sh`・`ci/smoke-image.sh`（[release を出す](release.md) の「image に入る物」） | CI（job `image`）と release |
 | 本（ERROR・WARN の行が出たら落とす） | `ci/docs-build.sh` | push の前と CI |
+| API のページの Redoc | `ci/docs-redoc.sh --check`（`docs/src/api-reference/redoc/` が、固めた版の Redoc と同じか） | push の前と CI |
+| API のページに操作がみな出るか | `ci/docs-api-check.sh docs/book`（作った本を 127.0.0.1 で出し、headless の Chrome で開いて、OpenAPI の操作がみな描かれたか）・`ci/test-docs-api-check.sh`（DOM を読む所の試験。Chrome は要らない） | CI（Chrome が要るので、push の前には試験だけ） |
 | 弱点と license | `cargo deny --workspace check advisories licenses` | CI（PR ごとと週に 1 度） |
 
 push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書く。
@@ -65,6 +68,20 @@ API は `model/model/glossary-server.smithy` に Smithy で書く。定義を変
 - 生成器（`model/smithy-build.json` の Maven の依存）を変えたら、`ci/gen.sh --lock` で `model/smithy-lock.json` を作り直して一緒に commit する。
 - authzdesk の定義（`model/authzdesk/authzdesk.smithy`）は、authzdesk の release の tag の file を取った物で、手で直さない。版は `ci/upstream.env`、file の digest は `ci/gen.sh` の `PINS` に固める。**authzdesk の版を上げる時**は、(1) `ci/upstream.env` の版を替える (2) その tag の `model/model/authzdesk.smithy` の sha256 を `PINS` に書く (3) `ci/gen.sh` を流す（tag から取り直し、digest を照らし、`crates/authzdesk-client/` を作り直す）(4) 試験を流す、を 1 つの commit にする。`ci/gen.sh --check` は authzdesk の repo に取りに行かず、入れてある file を digest で見る。
 - 要る物: curl・unzip・jq・shasum・rustfmt（Smithy の CLI は JRE を同梱しているので、Java は要らない）。
+
+## API のページ
+
+本の「[API](api-reference/index.md)」のページ（`docs/src/api-reference/`）は、`ci/gen.sh` が定義から作った OpenAPI（`glossary-server.openapi.json`）を、[Redoc](https://github.com/Redocly/redoc) で描く。説明の文はみな定義（`model/model/glossary-server.smithy` の `///` の注と `@tags`、分類の説明は `model/smithy-build.json` の `openapi` の `jsonAdd`）に書き、ページに手書きの文は持たない。定義を替えれば、`ci/gen.sh` でページも替わる。
+
+| file | 中身 |
+|---|---|
+| `index.html` | Redoc のページ。Content-Security-Policy で、読む人の browser から外へ取りに行くのを止める |
+| `init.js`・`style.css` | Redoc を起こす設定と、上の帯 |
+| `index.md` | 目次と検索に載せるための置き字。mdBook が作る同じ名のページは、`index.html` が上書きする |
+| `redoc/` | Redoc の standalone と許しの文（`ci/docs-redoc.sh` が置く。手で直さない） |
+
+- Redoc を上げる時は、`ci/docs-redoc.sh` の `REDOC_VERSION`・`REDOC_INTEGRITY`（npm の registry の `dist.integrity`）と 3 つの sha256 を一緒に替え、`ci/docs-redoc.sh` を流して commit する。公開から 2 日たっていない版は使わない。3.x は、読む人の browser から Redocly へ使われ方を送るので使わない。
+- 手元で `ci/docs-api-check.sh` を流す時は、Chrome を起こす命令を `DOCS_API_CHROME` で渡す（既定は `google-chrome`・`chromium`・`chromium-browser` の初めに見つかった物）。
 
 ## 作る段
 

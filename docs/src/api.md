@@ -1,6 +1,6 @@
 # API の決まり
 
-道は `/api/…` と `/healthz`。定義は Smithy（`model/model/glossary-server.smithy`）で、OpenAPI は [`api-reference/glossary-server.openapi.json`](api-reference/glossary-server.openapi.json)。読む操作は token 無しで読め、書く操作（提案・承認・用語集を作る）には人の token が要る。
+道は `/api/…` と `/healthz`。定義は Smithy（`model/model/glossary-server.smithy`）で、OpenAPI は [`api-reference/glossary-server.openapi.json`](api-reference/glossary-server.openapi.json)。操作ごとの入力・出力・誤りは、OpenAPI を Redoc で描いた [API](api-reference/index.md) のページで読める。読む操作は token 無しで読め、書く操作（提案・承認・用語集を作る）には人の token が要る。
 
 ## 読む操作
 

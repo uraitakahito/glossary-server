@@ -46,8 +46,20 @@
         "run": ["ci/test-pull-base-image.sh"],
       },
       {
+        "name": "check-docs-version",
+        "run": ["ci/check-docs-version.sh"],
+      },
+      {
         "name": "test-check-docs-version",
         "run": ["ci/test-check-docs-version.sh"],
+      },
+      {
+        "name": "docs-redoc",
+        "run": ["ci/docs-redoc.sh", "--check"],
+      },
+      {
+        "name": "test-docs-api-check",
+        "run": ["ci/test-docs-api-check.sh"],
       },
       {
         // mdbook は include の先が無くても exit 0 なので、ERROR・WARN の行が出たら落とす script で作る（docs.yml と同じ）。
