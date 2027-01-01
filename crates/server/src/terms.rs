@@ -1,5 +1,5 @@
-//! 用語を読む操作。今の用語は、いちばん新しい版（`term_revisions`）で、その版が消した印を持てば、今は無い。
-//! 読む口に出るのは承認された版だけなので、状態はいつも `Approved`。
+//! 用語を読む操作。今の用語は、いちばん新しいバージョン（`term_revisions`）で、そのバージョンが消した印を持てば、今は無い。
+//! 読む口に出るのは承認されたバージョンだけなので、状態はいつも `Approved`。
 use std::sync::Arc;
 
 use glossary_core::name::{Fqn, TermName};
@@ -24,7 +24,7 @@ use crate::page;
 /// 読む口に出る用語の状態。
 const APPROVED: &str = "Approved";
 
-/// 用語の版の列。
+/// 用語のバージョンの列。
 macro_rules! columns {
     () => {
         "t.glossary, t.name, t.version, t.display_name, t.description, t.synonyms, \
@@ -32,7 +32,7 @@ macro_rules! columns {
     };
 }
 
-/// 今の用語（いちばん新しい版で、消していない物）の絞り。
+/// 今の用語（いちばん新しいバージョンで、消していない物）の絞り。
 macro_rules! current {
     () => {
         "t.version = (select max(x.version) from term_revisions x \
@@ -59,7 +59,7 @@ impl Row {
         format!("{}.{}", self.glossary, self.name)
     }
 
-    /// 版の字（小数 1 桁）。
+    /// バージョンの字（小数 1 桁）。
     fn version(&self, operation: &str) -> Result<String, Failure> {
         page::version(operation, self.version).map(|version| version.to_string())
     }
@@ -159,7 +159,7 @@ pub async fn list_term_revisions(
     input: ListTermRevisionsInput,
 ) -> Result<ListTermRevisionsOutput, ListTermRevisionsError> {
     const OP: &str = "ListTermRevisions";
-    // 印は、前のページの最後の版の字（新しい順なので、次はそれより古い版）。
+    // 印は、前のページの最後のバージョンの字（新しい順なので、次はそれより古いバージョン）。
     let before = page::token(input.next_token.as_deref(), Version::parse)?;
     let size = page::size(input.max_results);
     let mut rows = sqlx::query_as::<_, Row>(concat!(
@@ -176,7 +176,7 @@ pub async fn list_term_revisions(
     .fetch_all(db.read())
     .await
     .map_err(|e| Failure::db(OP, e))?;
-    // 版を 1 つも持たない用語は無い（消した用語は、消した版を持つ）。印の後ろが空なだけの時は、空のページを返す。
+    // バージョンを 1 つも持たない用語は無い（消した用語は、消したバージョンを持つ）。印の後ろが空なだけの時は、空のページを返す。
     if rows.is_empty() && before.is_none() {
         return Err(no_term(&input.glossary, &input.term).into());
     }
@@ -203,7 +203,7 @@ pub async fn get_term_revision(
 ) -> Result<GetTermRevisionOutput, GetTermRevisionError> {
     const OP: &str = "GetTermRevision";
     let version = Version::parse(&input.version)
-        .ok_or_else(|| Failure::invalid(format!("版 {} を読めません", input.version)))?;
+        .ok_or_else(|| Failure::invalid(format!("バージョン {} を読めません", input.version)))?;
     let row = sqlx::query_as::<_, Row>(concat!(
         "select ",
         columns!(),
@@ -218,7 +218,7 @@ pub async fn get_term_revision(
     .map_err(|e| Failure::db(OP, e))?
     .ok_or_else(|| {
         Failure::not_found(format!(
-            "用語 {}.{} の版 {version} は在りません",
+            "用語 {}.{} のバージョン {version} は在りません",
             input.glossary, input.term
         ))
     })?;

@@ -1,4 +1,4 @@
-//! 取り込み: 用語集 1 つを、今の用語と版の番号つきで DB に入れる（binary の副命令 `import` が使う。API には置かない）。
+//! 取り込み: 用語集 1 つを、今の用語とバージョンの番号つきで DB に入れる（binary の副命令 `import` が使う。API には置かない）。
 //!
 //! 取り込む file は、用語の並びの JSON（glossary の repo の `terms/<用語集>.json` の形）:
 //! `[{"fullyQualifiedName","name","displayName","status","version","synonyms","description"}, …]`。
@@ -72,7 +72,7 @@ impl std::fmt::Display for ImportError {
             }
             ImportError::NotApproved(lines) => write!(
                 f,
-                "承認されていない項が在るので、取り込まない（承認された版だけを取り込む）:\n  {}",
+                "承認されていない項が在るので、取り込まない（承認されたバージョンだけを取り込む）:\n  {}",
                 lines.join("\n  ")
             ),
             ImportError::Exists(glossary) => {

@@ -417,10 +417,10 @@ fn decision_lines(out: &mut String, proposal: &Proposal) {
             time(&decision.created_at)
         );
         if let Some(version) = &decision.result_version {
-            let _ = writeln!(out, "できた版: {}", plain::line(version));
+            let _ = writeln!(out, "できたバージョン: {}", plain::line(version));
         }
         if let Some(revision) = decision.result_revision {
-            let _ = writeln!(out, "できた用語集の版: {revision}");
+            let _ = writeln!(out, "できた用語集のバージョン: {revision}");
         }
         if let Some(comment) = &decision.comment {
             let _ = writeln!(out, "添え書き: {}", plain::line(comment));
@@ -472,13 +472,13 @@ async fn show(client: &Client, proposal: &Proposal) -> Result<String, Failure> {
             (Some(base), Some(current)) if base != current => {
                 let _ = writeln!(
                     out,
-                    "⚠ もとにした版 {} は、今の版 {} と違う（このままでは承認できない。却下するか、出した者が出し直す）",
+                    "⚠ もとにしたバージョン {} は、今のバージョン {} と違う（このままでは承認できない。却下するか、出した者が出し直す）",
                     plain::line(base),
                     plain::line(current)
                 );
             }
             (Some(base), _) => {
-                let _ = writeln!(out, "もとにした版: {}", plain::line(base));
+                let _ = writeln!(out, "もとにしたバージョン: {}", plain::line(base));
             }
             _ => {}
         }
@@ -535,7 +535,7 @@ async fn show(client: &Client, proposal: &Proposal) -> Result<String, Failure> {
             {
                 let _ = writeln!(
                     out,
-                    "⚠ もとにした用語集の版 {base} は、今の版 {} と違う（このままでは承認できない）",
+                    "⚠ もとにした用語集のバージョン {base} は、今のバージョン {} と違う（このままでは承認できない）",
                     current.revision
                 );
             }

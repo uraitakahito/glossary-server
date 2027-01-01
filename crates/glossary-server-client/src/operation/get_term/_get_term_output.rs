@@ -3,11 +3,11 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetTermOutput {
-    /// 用語（今の承認された版）。
+    /// 用語（今の承認されたバージョン）。
     pub term: crate::types::Term,
 }
 impl GetTermOutput {
-    /// 用語（今の承認された版）。
+    /// 用語（今の承認されたバージョン）。
     pub fn term(&self) -> &crate::types::Term {
         &self.term
     }
@@ -28,18 +28,18 @@ pub struct GetTermOutputBuilder {
     pub(crate) term: ::std::option::Option<crate::types::Term>,
 }
 impl GetTermOutputBuilder {
-    /// 用語（今の承認された版）。
+    /// 用語（今の承認されたバージョン）。
     /// This field is required.
     pub fn term(mut self, input: crate::types::Term) -> Self {
         self.term = ::std::option::Option::Some(input);
         self
     }
-    /// 用語（今の承認された版）。
+    /// 用語（今の承認されたバージョン）。
     pub fn set_term(mut self, input: ::std::option::Option<crate::types::Term>) -> Self {
         self.term = input;
         self
     }
-    /// 用語（今の承認された版）。
+    /// 用語（今の承認されたバージョン）。
     pub fn get_term(&self) -> &::std::option::Option<crate::types::Term> {
         &self.term
     }

@@ -55,7 +55,7 @@ pub enum ProposalKind {
     GlossaryUpdate,
     /// 用語を作る。
     TermCreate,
-    /// 用語を消す（読む口から消える。版の履歴には残る）。
+    /// 用語を消す（読む口から消える。バージョンの履歴には残る）。
     TermDelete,
     /// 消した用語を戻す（消す前の文で）。
     TermRestore,

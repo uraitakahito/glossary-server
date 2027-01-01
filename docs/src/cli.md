@@ -6,7 +6,7 @@
 
 ## 入れる
 
-repo を取って build する（Rust の toolchain が要る。版は `rust-toolchain.toml`）。
+repo を取って build する（Rust の toolchain が要る。バージョンは `rust-toolchain.toml`）。
 
 ```sh
 cargo install --locked --path crates/cli   # ~/.cargo/bin/glossary
@@ -31,7 +31,7 @@ cargo install --locked --path crates/cli   # ~/.cargo/bin/glossary
 | `glossary logout` | 控えを消す | |
 | `glossary whoami [--json]` | サインインした利用者と、用語集ごとにできる事（提案・承認） | 要る |
 | `glossary proposals [--glossary <名>] [--term <名>] [--status pending\|approved\|rejected\|withdrawn\|all] [--json]` | 提案を並べる（既定は承認待ち。新しい順） | 要らない |
-| `glossary show <id> [--json]` | 提案 1 つを、今の正本の文と並べて出す。もとにした版が今の版と違えば知らせる | 要らない |
+| `glossary show <id> [--json]` | 提案 1 つを、今の正本の文と並べて出す。もとにしたバージョンが今のバージョンと違えば知らせる | 要らない |
 | `glossary approve <id> [--comment <字>]` | 承認する（読む口の文が替わる） | 要る |
 | `glossary reject <id> [--comment <字>]` | 却下する（読む口の文は替わらない） | 要る |
 
@@ -46,7 +46,7 @@ glossary approve <id> --comment "よい"  # か、glossary reject <id> --comment
 
 提案の字（表示名・説明・別名・訳・名乗り・添え書き）と利用者の名は、server から来たまま terminal に出さない: 制御字（ANSI の並び・行の頭へ戻る `\r` など）・字の向きを替える字・見えない字を、見える形（`\u{1b}`）に替えて出す（提案した者が、承認者の見る字と、承認で正本に入る字を違えられないように）。`--json` では、同じ字を JSON の `\uXXXX` にする（JSON としての中身は変わらない）。
 
-断られた時は、server の訳を出す（権限が無い・自分の出した提案・もとにした版が替わった、など。[提案と承認](proposals.md)）。401 なら `glossary login` でサインインし直す。503（権限を判定できない・混んでいる）なら、少し待って同じ命令を打ち直す（同じ決めの送り直しは、2 重に書かれない）。
+断られた時は、server の訳を出す（権限が無い・自分の出した提案・もとにしたバージョンが替わった、など。[提案と承認](proposals.md)）。401 なら `glossary login` でサインインし直す。503（権限を判定できない・混んでいる）なら、少し待って同じ命令を打ち直す（同じ決めの送り直しは、2 重に書かれない）。
 
 ## サインイン
 

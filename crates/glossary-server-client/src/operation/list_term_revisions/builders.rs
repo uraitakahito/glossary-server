@@ -22,7 +22,7 @@ impl crate::operation::list_term_revisions::builders::ListTermRevisionsInputBuil
 }
 /// Fluent builder constructing a request to `ListTermRevisions`.
 ///
-/// 用語の版の履歴（新しい順。消した版も出る）。
+/// 用語のバージョンの履歴（新しい順。消したバージョンも出る）。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ListTermRevisionsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

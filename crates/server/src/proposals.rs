@@ -1,10 +1,10 @@
-//! 提案と決め（承認・却下・取り下げ）。正本（用語の版・用語集の版）を替えるのは、承認だけ。
+//! 提案と決め（承認・却下・取り下げ）。正本（用語のバージョン・用語集のバージョン）を替えるのは、承認だけ。
 //!
 //! - 書く操作は、token を確かめ、その用語集の権限を操作のたびに門（[`crate::gate`]）に訊いてから書く。
 //!   判定できなければ何も書かない。権限を訊く間は、書く接続を握らない。
-//! - 提案を今の正本に当てられるか（もとにした版の照らし）は、出す時と承認の時の 2 度、同じ決まり
+//! - 提案を今の正本に当てられるか（もとにしたバージョンの照らし）は、出す時と承認の時の 2 度、同じ決まり
 //!   （[`glossary_core::proposal`]）で見る。承認は、照らしと書き込みを 1 つの transaction でする。
-//! - 表は足すだけ: 提案は `proposals` に 1 行、決めは `decisions` に 1 行（提案 1 つに 1 つまで）、承認でできた版は
+//! - 表は足すだけ: 提案は `proposals` に 1 行、決めは `decisions` に 1 行（提案 1 つに 1 つまで）、承認でできたバージョンは
 //!   `term_revisions`・`glossary_revisions` に 1 行。
 //! - id は呼ぶ側が決める。同じ要求の送り直しは、初めの結果を返す（2 重に書かない）。
 use std::sync::Arc;
@@ -80,7 +80,7 @@ struct Row {
 struct Draft {
     kind: Kind,
     term: Option<String>,
-    /// もとにした版（用語は 10 倍の整数の版、用語集は版の番号）。
+    /// もとにしたバージョン（用語は 10 倍の整数のバージョン、用語集はバージョンの番号）。
     base: Option<i64>,
     display_name: Option<String>,
     description: Option<String>,
@@ -154,7 +154,7 @@ impl Row {
 
     fn proposal(self, operation: &str) -> Result<Proposal, Failure> {
         let kind = self.kind(operation)?;
-        // 版の欄は、用語の提案なら用語の版、用語集の提案なら版の番号。
+        // バージョンの欄は、用語の提案なら用語のバージョン、用語集の提案ならバージョンの番号。
         let split = |value: Option<i64>| -> Result<(Option<String>, Option<i32>), Failure> {
             Ok(match value {
                 None => (None, None),
@@ -363,7 +363,7 @@ impl Draft {
             (Some(text), _) => Some(i64::from(
                 Version::parse(text)
                     .ok_or_else(|| {
-                        Failure::invalid(format!("baseVersion {text} を版として読めません"))
+                        Failure::invalid(format!("baseVersion {text} をバージョンとして読めません"))
                     })?
                     .tenths(),
             )),
@@ -419,7 +419,7 @@ struct GlossaryRow {
     description: String,
 }
 
-/// 今の文と同じ提案は受けない（中身の替わらない版を作らない）。
+/// 今の文と同じ提案は受けない（中身の替わらないバージョンを作らない）。
 const UNCHANGED: &str = "今の文と同じです（直す所がありません）";
 
 /// 提案を、今の正本に当てる（書かない）。当てられなければ 409。出す時と承認の時に、同じ決まりで見る。
@@ -449,10 +449,10 @@ async fn apply(
         let base = revision(
             draft
                 .base
-                .ok_or_else(|| broken(operation, id, "もとにした版"))?,
-            "もとにした版",
+                .ok_or_else(|| broken(operation, id, "もとにしたバージョン"))?,
+            "もとにしたバージョン",
         )?;
-        let next = next_revision(base, revision(current.revision, "用語集の版")?)
+        let next = next_revision(base, revision(current.revision, "用語集のバージョン")?)
             .map_err(|stale| Failure::conflict(format!("用語集 {glossary}: {stale}")))?;
         let display_name = need(&draft.display_name, "表示名")?;
         let description = need(&draft.description, "説明")?;
@@ -492,7 +492,7 @@ async fn apply(
     let (version, deleted) = next_term(draft.kind, base, state)
         .map_err(|stale| Failure::conflict(format!("{glossary}.{name}: {stale}")))?;
     let (display_name, description, synonyms) = match (draft.kind, current) {
-        // 消す・戻す提案は、文を替えない（消した版も、消す前の文を持つ。戻すと、その文で戻る）。
+        // 消す・戻す提案は、文を替えない（消したバージョンも、消す前の文を持つ。戻すと、その文で戻る）。
         (Kind::TermDelete | Kind::TermRestore, Some(current)) => {
             (current.display_name, current.description, current.synonyms)
         }
@@ -519,7 +519,7 @@ async fn apply(
     })
 }
 
-/// 承認でできた版を、正本に足す。できた版（用語は 10 倍の整数の版、用語集は版の番号）を返す。
+/// 承認でできたバージョンを、正本に足す。できたバージョン（用語は 10 倍の整数のバージョン、用語集はバージョンの番号）を返す。
 async fn record(
     conn: &mut SqliteConnection,
     operation: &str,
@@ -708,7 +708,7 @@ fn decided(outcome: &str) -> &'static str {
     }
 }
 
-/// 提案に決めを付ける（承認なら、正本に版を足す）。
+/// 提案に決めを付ける（承認なら、正本にバージョンを足す）。
 async fn decide(
     db: &Db,
     gate: &Gate,

@@ -1,6 +1,6 @@
 //! 提案の決まり。
 //!
-//! - 正本を替えるのは、承認された提案だけ。提案は「もとにした版」を持ち、承認の時に今の版と違えば当てられない。
+//! - 正本を替えるのは、承認された提案だけ。提案は「もとにしたバージョン」を持ち、承認の時に今のバージョンと違えば当てられない。
 //! - 種類ごとに、書く欄が決まっている（[`Kind::check_fields`]）。
 //! - 提案した者は、自分の提案を承認できない（[`same_person`]）。取り下げられるのは、出した主体だけ（[`same_subject`]）。
 
@@ -129,11 +129,11 @@ impl fmt::Display for Kind {
     }
 }
 
-/// 用語の今（いちばん新しい版）。
+/// 用語の今（いちばん新しいバージョン）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TermState {
     pub version: Version,
-    /// 消した版か。
+    /// 消したバージョンか。
     pub deleted: bool,
 }
 
@@ -142,7 +142,7 @@ pub struct TermState {
 pub enum Stale {
     /// 作る用語が、もう在る。
     Exists,
-    /// 作る用語は、消した版を持つ（戻す提案で戻す）。
+    /// 作る用語は、消したバージョンを持つ（戻す提案で戻す）。
     Deleted,
     /// 直す・消す・戻す用語が無い。
     Missing,
@@ -150,11 +150,11 @@ pub enum Stale {
     Gone,
     /// 戻す用語が、消えていない。
     NotDeleted,
-    /// もとにした版が、今の版でない（今の版を持つ）。
+    /// もとにしたバージョンが、今のバージョンでない（今のバージョンを持つ）。
     TermMoved(Version),
-    /// もとにした用語集の版が、今の版でない（今の版の番号を持つ）。
+    /// もとにした用語集のバージョンが、今のバージョンでない（今のバージョンの番号を持つ）。
     GlossaryMoved(u32),
-    /// 版がこれ以上上がらない。
+    /// バージョンがこれ以上上がらない。
     Exhausted,
 }
 
@@ -163,25 +163,25 @@ impl fmt::Display for Stale {
         match self {
             Stale::Exists => f.write_str("用語はもう在ります"),
             Stale::Deleted => {
-                f.write_str("用語は消した版を持ちます（term_restore の提案で戻します）")
+                f.write_str("用語は消したバージョンを持ちます（term_restore の提案で戻します）")
             }
             Stale::Missing => f.write_str("用語が在りません"),
             Stale::Gone => f.write_str("用語は今は消えています"),
             Stale::NotDeleted => f.write_str("用語は消えていません"),
             Stale::TermMoved(current) => write!(
                 f,
-                "もとにした版が今の版（{current}）と違います。今の版をもとに出し直します"
+                "もとにしたバージョンが今のバージョン（{current}）と違います。今のバージョンをもとに出し直します"
             ),
             Stale::GlossaryMoved(current) => write!(
                 f,
-                "もとにした用語集の版が今の版（{current}）と違います。今の版をもとに出し直します"
+                "もとにした用語集のバージョンが今のバージョン（{current}）と違います。今のバージョンをもとに出し直します"
             ),
-            Stale::Exhausted => f.write_str("版をこれ以上上げられません"),
+            Stale::Exhausted => f.write_str("バージョンをこれ以上上げられません"),
         }
     }
 }
 
-/// 用語の提案を、今の用語に当てる。承認でできる版と、その版が消した版かを返す。
+/// 用語の提案を、今の用語に当てる。承認でできるバージョンと、そのバージョンが消したバージョンかを返す。
 ///
 /// 出す時にも、承認の時にも同じ決まりで見る（出した後に正本が替われば、承認の時に当てられない）。
 /// `kind` が用語集の提案なら、用語には当てられない（呼ぶ側の誤り）。
@@ -211,7 +211,7 @@ pub fn next_term(
     }
 }
 
-/// 用語集を直す提案を、今の用語集に当てる。承認でできる版の番号を返す。
+/// 用語集を直す提案を、今の用語集に当てる。承認でできるバージョンの番号を返す。
 pub fn next_revision(base: u32, current: u32) -> Result<u32, Stale> {
     if base != current {
         return Err(Stale::GlossaryMoved(current));
@@ -396,7 +396,7 @@ mod tests {
     }
 
     #[test]
-    fn 作る提案は_用語が無い時だけ当たり_版は_0_1() {
+    fn 作る提案は_用語が無い時だけ当たり_バージョンは_0_1() {
         assert_eq!(
             next_term(Kind::TermCreate, None, None),
             Ok((Version::FIRST, false))
@@ -412,7 +412,8 @@ mod tests {
     }
 
     #[test]
-    fn 直す_消す提案は_もとにした版が今の版の時だけ当たり_版は_0_1_上がる() {
+    fn 直す_消す提案は_もとにしたバージョンが今のバージョンの時だけ当たり_バージョンは_0_1_上がる()
+    {
         assert_eq!(
             next_term(Kind::TermUpdate, Some(v("0.3")), live("0.3")),
             Ok((v("0.4"), false))
@@ -459,7 +460,7 @@ mod tests {
     }
 
     #[test]
-    fn 版が上限なら_当てられない() {
+    fn バージョンが上限なら_当てられない() {
         let top = Version::from_tenths(u32::MAX).unwrap();
         assert_eq!(
             next_term(
@@ -488,7 +489,7 @@ mod tests {
     }
 
     #[test]
-    fn 用語集を直す提案は_もとにした版が今の版の時だけ当たる() {
+    fn 用語集を直す提案は_もとにしたバージョンが今のバージョンの時だけ当たる() {
         assert_eq!(next_revision(1, 1), Ok(2));
         assert_eq!(next_revision(1, 2), Err(Stale::GlossaryMoved(2)));
         assert_eq!(next_revision(3, 2), Err(Stale::GlossaryMoved(2)));
@@ -555,7 +556,7 @@ mod tests {
     }
 
     #[test]
-    fn 訳の字は_今の版を出す() {
+    fn 訳の字は_今のバージョンを出す() {
         assert!(Stale::TermMoved(v("0.4")).to_string().contains("0.4"));
         assert!(Stale::GlossaryMoved(7).to_string().contains('7'));
         assert!(FieldError::Missing("term").to_string().starts_with("term "));

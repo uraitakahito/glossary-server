@@ -243,7 +243,7 @@ async fn 直す提案は_承認まで読む口の文を替えない() {
         json!({"subject": subject(MANAGER), "username": "manager", "issuer": idp::ISSUER})
     );
 
-    // 承認で、版が 0.1 上がり、文が替わる。
+    // 承認で、バージョンが 0.1 上がり、文が替わる。
     let (_, _, term) = w.term("sample-term").await;
     assert_eq!(term["term"]["version"], "0.4");
     assert_eq!(term["term"]["description"], "直した説明。");
@@ -251,7 +251,7 @@ async fn 直す提案は_承認まで読む口の文を替えない() {
     let (_, _, revisions) = w
         .get("/api/glossaries/example/terms/sample-term/revisions")
         .await;
-    let revisions = revisions["revisions"].as_array().expect("版の並び");
+    let revisions = revisions["revisions"].as_array().expect("バージョンの並び");
     assert_eq!(revisions.len(), 2);
     assert_eq!(revisions[0]["version"], "0.4");
     assert_eq!(revisions[0]["source"], "proposal");
@@ -359,7 +359,7 @@ async fn 用語集の表示名と説明も_提案と承認で替わる() {
     let (_, _, revisions) = w.get("/api/glossaries/example/revisions").await;
     assert_eq!(revisions["revisions"][0]["source"], "proposal");
 
-    // もとにした版が古い提案は、出せない。
+    // もとにしたバージョンが古い提案は、出せない。
     let (status, _, answer) = w.put(EDITOR, "proposal-glossary-2", body).await;
     assert_eq!(status, StatusCode::CONFLICT, "{answer}");
 }
@@ -466,7 +466,7 @@ async fn token_が無ければ_書く操作は_401() {
 }
 
 #[tokio::test]
-async fn もとにした版が替わった提案は_承認できない() {
+async fn もとにしたバージョンが替わった提案は_承認できない() {
     let w = world().await;
     for (id, text) in [
         ("proposal-0001", "1 つ目の直し。"),
@@ -492,7 +492,7 @@ async fn もとにした版が替わった提案は_承認できない() {
         "pending"
     );
 
-    // 古い版をもとにした提案は、出す時にも断る。
+    // 古いバージョンをもとにした提案は、出す時にも断る。
     let (status, _, body) = w
         .put(EDITOR, "proposal-0003", update("3 つ目の直し。"))
         .await;
@@ -527,7 +527,7 @@ async fn 同じ要求の送り直しで_2_重に書かれない() {
     assert_eq!(status, StatusCode::CONFLICT, "{body}");
     assert_eq!(w.rows().await, rows);
 
-    // 承認の送り直しも、版を 1 つしか足さない。
+    // 承認の送り直しも、バージョンを 1 つしか足さない。
     let (status, _, first) = w.decide(MANAGER, "proposal-0001", "approve").await;
     assert_eq!(status, StatusCode::OK, "{first}");
     let rows = w.rows().await;
@@ -608,12 +608,12 @@ async fn 種類に合わない欄と_無い物は断る() {
         body
     };
     let cases = [
-        ("もとにした版が無い", without("baseVersion")),
+        ("もとにしたバージョンが無い", without("baseVersion")),
         ("別名が無い", without("synonyms")),
         ("用語の名が無い", without("term")),
         ("訳が無い", without("reason")),
-        ("用語集の版を書いた", with("baseRevision", json!(1))),
-        ("読めない版", with("baseVersion", json!("0.03"))),
+        ("用語集のバージョンを書いた", with("baseRevision", json!(1))),
+        ("読めないバージョン", with("baseVersion", json!("0.03"))),
         ("知らない種類", with("kind", json!("term_rename"))),
         (
             "長すぎる表示名",

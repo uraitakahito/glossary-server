@@ -14,7 +14,7 @@ pub fn size(max_results: Option<i32>) -> i64 {
 }
 
 /// `nextToken` を読む。読めなければ引数の誤り（400）。
-/// 印は、前のページの最後の行の並びの鍵（名・FQN・版の番号）の字で、同じ絞りの次のページにだけ使える。
+/// 印は、前のページの最後の行の並びの鍵（名・FQN・バージョンの番号）の字で、同じ絞りの次のページにだけ使える。
 pub fn token<T>(
     next_token: Option<&str>,
     parse: impl Fn(&str) -> Option<T>,
@@ -40,15 +40,15 @@ pub fn time(operation: &str, stamp: &str) -> Result<DateTime, Failure> {
     DateTime::from_str(stamp, Format::DateTime).map_err(|e| Failure::internal(operation, &e))
 }
 
-/// DB の版（10 倍の整数）を、版にする。
+/// DB のバージョン（10 倍の整数）を、バージョンにする。
 pub fn version(operation: &str, tenths: i64) -> Result<Version, Failure> {
     u32::try_from(tenths)
         .ok()
         .and_then(Version::from_tenths)
-        .ok_or_else(|| Failure::internal(operation, &format!("版 {tenths} を読めない")))
+        .ok_or_else(|| Failure::internal(operation, &format!("バージョン {tenths} を読めない")))
 }
 
-/// DB の版の番号を、答えの数にする。
+/// DB のバージョンの番号を、答えの数にする。
 pub fn number(operation: &str, revision: i64) -> Result<i32, Failure> {
     i32::try_from(revision).map_err(|e| Failure::internal(operation, &e))
 }

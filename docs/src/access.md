@@ -61,7 +61,7 @@ authzdesk が自分の画面のサインインでする確かめと同じ決ま�
 
 - 既定の無い 4 つは、全て書くか、全て書かない。全て書かなければ、server は読む口だけで起き、token の要る操作を 503 で断る。一部だけ書くと、起きずに止まる（どれが無いかを出す）。
 - **app client の一覧には、ほかの製品の app client を書かない。**手元の IdP のプールは、ほかの製品と共に使う。ほかの製品の client を書くと、その製品に渡した人の token が、glossary-server の書く口でもそのまま通る（client の照らしが、token の宛先の照らしを兼ねる）。
-- 承認の関係に、定義に無い名を書くと、起きずに止まる。authzdesk に関係が足されたら、先に authzdesk の定義の版を上げ（[開発](development.md) の「定義と生成」）、その版の server で設定を替える。
+- 承認の関係に、定義に無い名を書くと、起きずに止まる。authzdesk に関係が足されたら、先に authzdesk の定義のバージョンを上げ（[開発](development.md) の「定義と生成」）、そのバージョンの server で設定を替える。
 - 鍵は環境変数に書かない。file に 1 行で書き、container に読むだけで mount して、その path を渡す。鍵の file を読めない・空・空白の混じった字なら、起きずに止まる。
 - server は TLS で繋がない（IdP と authzdesk へは、同じ host の中の `http://` だけ）。issuer が `https://` の IdP に替える時は、TLS を解く口を backchannel に書く（server が TLS で繋ぐ作りは、まだ無い）。
 - issuer と app client は設定で渡すので、IdP を本物（Amazon Cognito）に替える時も、server の作りは替えない。

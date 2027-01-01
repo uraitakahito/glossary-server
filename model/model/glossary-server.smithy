@@ -13,7 +13,7 @@ use smithy.framework#ValidationException
 /// 用語集の正本を持つサーバー。
 ///
 /// - URL は `http://127.0.0.1:8815/`。
-/// - 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。
+/// - 読む口に出るのは、承認された文だけ。用語のバージョンは小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。
 /// - 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。
 /// - 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <IdP の access token>` を付ける（無い・受けられない時は 401）。
 ///   token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。
@@ -74,7 +74,7 @@ string TermName
 @pattern("^[a-z0-9][a-z0-9-]{0,62}\\.[a-z0-9][a-z0-9-]{0,62}$")
 string TermFqn
 
-/// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+/// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
 @pattern("^(0|[1-9][0-9]{0,7})\\.[0-9]$")
 string TermVersion
 
@@ -96,15 +96,15 @@ list Synonyms {
     member: Synonym
 }
 
-/// 用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。
+/// 用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。
 @pattern("^Approved$")
 string TermStatus
 
-/// 版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
+/// バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
 @pattern("^(import|create|proposal)$")
 string RevisionSource
 
-/// 用語集の版の番号（1 から）。
+/// 用語集のバージョンの番号（1 から）。
 @range(min: 1)
 integer GlossaryRevisionNumber
 
@@ -131,11 +131,11 @@ structure Glossary {
     @required
     description: Description
 
-    /// 今の版の番号。
+    /// 今のバージョンの番号。
     @required
     revision: GlossaryRevisionNumber
 
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     @required
     updatedAt: DateTime
 }
@@ -144,7 +144,7 @@ list Glossaries {
     member: Glossary
 }
 
-/// 用語集の版（表示名と説明の履歴）。
+/// 用語集のバージョン（表示名と説明の履歴）。
 structure GlossaryRevision {
     @required
     glossary: GlossaryName
@@ -169,7 +169,7 @@ list GlossaryRevisions {
     member: GlossaryRevision
 }
 
-/// 用語の欄（今の用語と、版の履歴に共通）。
+/// 用語の欄（今の用語と、バージョンの履歴に共通）。
 @mixin
 structure TermFields {
     @required
@@ -197,9 +197,9 @@ structure TermFields {
     version: TermVersion
 }
 
-/// 用語（今の承認された版）。
+/// 用語（今の承認されたバージョン）。
 structure Term with [TermFields] {
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     @required
     updatedAt: DateTime
 }
@@ -208,9 +208,9 @@ list Terms {
     member: Term
 }
 
-/// 用語の版 1 つ。
+/// 用語のバージョン 1 つ。
 structure TermRevision with [TermFields] {
-    /// 消した版か（消した用語は、今の用語の一覧に出ない。戻すと、次の版で `false` になる）。
+    /// 消したバージョンか（消した用語は、今の用語の一覧に出ない。戻すと、次のバージョンで `false` になる）。
     @required
     deleted: Boolean
 
@@ -244,7 +244,7 @@ structure PayloadTooLarge {
     message: String
 }
 
-/// 名指した用語集・用語・版が無い。
+/// 名指した用語集・用語・バージョンが無い。
 @error("client")
 @httpError(404)
 structure NotFound {
@@ -278,7 +278,7 @@ structure Unavailable {
     message: String
 }
 
-/// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+/// 今の状態と合わない（もとにしたバージョンが替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
 @error("client")
 @httpError(409)
 structure Conflict {
@@ -395,7 +395,7 @@ operation GetGlossary {
     ]
 }
 
-/// 用語集の版の履歴（新しい順）。
+/// 用語集のバージョンの履歴（新しい順）。
 @readonly
 @http(method: "GET", uri: "/api/glossaries/{glossary}/revisions")
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "revisions")
@@ -504,13 +504,13 @@ operation ListTerms {
     ]
 }
 
-/// 用語 1 つ（今の承認された版）。消した用語は 404。
+/// 用語 1 つ（今の承認されたバージョン）。消した用語は 404。
 @readonly
 @http(method: "GET", uri: "/api/glossaries/{glossary}/terms/{term}")
 @httpResponseTests([
     {
         id: "GlossaryServerGetTermResponse"
-        documentation: "用語の欄と版の字を返す"
+        documentation: "用語の欄とバージョンの字を返す"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -555,7 +555,7 @@ operation GetTerm {
     ]
 }
 
-/// 用語の版の履歴（新しい順。消した版も出る）。
+/// 用語のバージョンの履歴（新しい順。消したバージョンも出る）。
 @readonly
 @http(method: "GET", uri: "/api/glossaries/{glossary}/terms/{term}/revisions")
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "revisions")
@@ -591,7 +591,7 @@ operation ListTermRevisions {
     ]
 }
 
-/// 用語の版 1 つ。
+/// 用語のバージョン 1 つ。
 @readonly
 @http(method: "GET", uri: "/api/glossaries/{glossary}/terms/{term}/revisions/{version}")
 @tags(["用語"])
@@ -668,7 +668,7 @@ enum ProposalKind {
     TERM_CREATE = "term_create"
     /// 用語の表示名・説明・別名を直す。
     TERM_UPDATE = "term_update"
-    /// 用語を消す（読む口から消える。版の履歴には残る）。
+    /// 用語を消す（読む口から消える。バージョンの履歴には残る）。
     TERM_DELETE = "term_delete"
     /// 消した用語を戻す（消す前の文で）。
     TERM_RESTORE = "term_restore"
@@ -720,10 +720,10 @@ structure ProposalFields {
     /// 用語の名。`glossary_update` では書かない。ほかでは要る。
     term: TermName
 
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     baseVersion: TermVersion
 
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     baseRevision: GlossaryRevisionNumber
 
     /// 提案する表示名。`term_create`・`term_update`・`glossary_update` で要る。
@@ -752,10 +752,10 @@ structure Decision {
 
     comment: Comment
 
-    /// 承認でできた用語の版。
+    /// 承認でできた用語のバージョン。
     resultVersion: TermVersion
 
-    /// 承認でできた用語集の版の番号。
+    /// 承認でできた用語集のバージョンの番号。
     resultRevision: GlossaryRevisionNumber
 
     @required
@@ -847,7 +847,7 @@ operation GetProposal {
 ///
 /// - id は呼ぶ側が決める。同じ id・同じ中身・同じ主体の送り直しは、初めの提案を返す。同じ id の別の提案は 409。
 /// - 種類ごとに要る欄が違う（欄の説明）。合わなければ 400。
-/// - 今の状態と合わなければ 409: もとにした版が今の版でない・作る用語がもう在る（消した用語は `term_restore` で戻す）・
+/// - 今の状態と合わなければ 409: もとにしたバージョンが今のバージョンでない・作る用語がもう在る（消した用語は `term_restore` で戻す）・
 ///   直す／消す用語が無い・戻す用語が消えていない。
 @idempotent
 @auth([httpBearerAuth])
@@ -908,10 +908,10 @@ operation WithdrawProposal {
     ]
 }
 
-/// 提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語の版は 0.1 上がり、作った用語は 0.1）。
+/// 提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語のバージョンは 0.1 上がり、作った用語は 0.1）。
 ///
 /// - **提案を出した者は承認できない**（403）。同じ発行元の同じ `sub` でも、同じ利用者の名でも断る。
-/// - もとにした版が今の版でなければ 409（出し直す）。
+/// - もとにしたバージョンが今のバージョンでなければ 409（出し直す）。
 /// - 同じ者がもう承認してあれば、その提案を返す。ほかの決めが在れば 409。
 @idempotent
 @auth([httpBearerAuth])

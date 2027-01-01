@@ -22,7 +22,7 @@ impl crate::operation::get_term_revision::builders::GetTermRevisionInputBuilder 
 }
 /// Fluent builder constructing a request to `GetTermRevision`.
 ///
-/// 用語の版 1 つ。
+/// 用語のバージョン 1 つ。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct GetTermRevisionFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -146,17 +146,17 @@ impl GetTermRevisionFluentBuilder {
     pub fn get_term(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_term()
     }
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.version(input.into());
         self
     }
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_version(input);
         self
     }
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_version()
     }

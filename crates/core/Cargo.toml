@@ -1,4 +1,4 @@
-# 名・FQN・版の読みなどの純粋な計算（DB も網も持たない）。server が使う。
+# 名・FQN・バージョンの読みなどの純粋な計算（DB も網も持たない）。server が使う。
 [package]
 name = "glossary_core"
 version.workspace = true

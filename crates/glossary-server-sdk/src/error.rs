@@ -181,7 +181,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListGloss
 pub enum GetGlossaryError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -290,7 +290,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetGlossa
 pub enum ListGlossaryRevisionsError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -407,7 +407,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListGloss
 pub enum ListTermsError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -516,7 +516,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListTerms
 pub enum GetTermError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -625,7 +625,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetTermEr
 pub enum ListTermRevisionsError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -736,7 +736,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListTermR
 pub enum GetTermRevisionError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -1039,7 +1039,7 @@ pub enum CreateGlossaryError {
     ValidationException(crate::error::ValidationException),
     /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
     Unauthorized(crate::error::Unauthorized),
-    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    /// 今の状態と合わない（もとにしたバージョンが替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
     Conflict(crate::error::Conflict),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -1255,7 +1255,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListPropo
 pub enum GetProposalError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -1366,9 +1366,9 @@ pub enum PutProposalError {
     ValidationException(crate::error::ValidationException),
     /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
     Unauthorized(crate::error::Unauthorized),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
-    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    /// 今の状態と合わない（もとにしたバージョンが替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
     Conflict(crate::error::Conflict),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -1503,9 +1503,9 @@ pub enum WithdrawProposalError {
     ValidationException(crate::error::ValidationException),
     /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
     Unauthorized(crate::error::Unauthorized),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
-    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    /// 今の状態と合わない（もとにしたバージョンが替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
     Conflict(crate::error::Conflict),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -1642,9 +1642,9 @@ pub enum ApproveProposalError {
     ValidationException(crate::error::ValidationException),
     /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
     Unauthorized(crate::error::Unauthorized),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
-    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    /// 今の状態と合わない（もとにしたバージョンが替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
     Conflict(crate::error::Conflict),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -1781,9 +1781,9 @@ pub enum RejectProposalError {
     ValidationException(crate::error::ValidationException),
     /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
     Unauthorized(crate::error::Unauthorized),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::error::NotFound),
-    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    /// 今の状態と合わない（もとにしたバージョンが替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
     Conflict(crate::error::Conflict),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::error::Forbidden),
@@ -2102,7 +2102,7 @@ impl ValidationException {
     }
 }
 
-/// 名指した用語集・用語・版が無い。
+/// 名指した用語集・用語・バージョンが無い。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
@@ -2174,7 +2174,7 @@ impl Unauthorized {
     }
 }
 
-/// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+/// 今の状態と合わない（もとにしたバージョンが替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]

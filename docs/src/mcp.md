@@ -26,7 +26,7 @@ AI のメンバー（MCP の client）が、用語を読み、提案を出すた
 |---|---|
 | `glossary`・`term` | 用語集の名と、用語の名（FQN の後ろの部分） |
 | `kind` | `term_create`（作る）・`term_update`（直す）・`term_delete`（消す）・`term_restore`（消した物を戻す）。用語集の表示名と説明を直す提案は、API から出す |
-| `baseVersion` | もとにした版（`get_term` で読んだ今の `version`）。直す・消す・戻すに要る。作る提案には書かない |
+| `baseVersion` | もとにしたバージョン（`get_term` で読んだ今の `version`）。直す・消す・戻すに要る。作る提案には書かない |
 | `displayName`・`description`・`synonyms` | 作る・直すに書く（直す提案では、`synonyms` も必ず書く。変えない欄は、今の値をそのまま書く） |
 | `reason` | 提案の訳 |
 | `note` | 名乗り（どの session が出したか。server は確かめず、記録に残すだけ） |

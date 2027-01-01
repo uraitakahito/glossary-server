@@ -1,5 +1,5 @@
 # 用語集（glossary）の正本を持つサーバー（glossary-server）。
-# 名・FQN・版の読みなどの純粋な計算は crates/core。server は crates/server（binary glossary-server）、
+# 名・FQN・バージョンの読みなどの純粋な計算は crates/core。server は crates/server（binary glossary-server）、
 # 人が terminal から使う CLI は crates/cli（binary glossary）。
 # Smithy の定義 model/ から作った server の骨は crates/glossary-server-sdk/、API を呼ぶ側は crates/glossary-server-client/、権限を訊く先 authzdesk の定義
 # （model/authzdesk/）から作った訊く側の crate は crates/authzdesk-client/（どちらも ci/gen.sh で作る）。
@@ -19,7 +19,7 @@ resolver = "3"
 default-members = ["crates/core", "crates/server", "crates/cli"]
 
 [workspace.package]
-# 版はここだけに書く（release の workflow が、この file の初めの `version = "…"` の行を tag と突き合わせる）。
+# バージョンはここだけに書く（release の workflow が、この file の初めの `version = "…"` の行を tag と突き合わせる）。
 version = "0.2.0"
 edition = "2024"
 rust-version = "1.100"

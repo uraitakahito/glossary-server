@@ -10,9 +10,9 @@ pub struct Proposal {
     pub kind: crate::types::ProposalKind,
     /// 用語の名。`glossary_update` では書かない。ほかでは要る。
     pub term: ::std::option::Option<::std::string::String>,
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub base_version: ::std::option::Option<::std::string::String>,
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub base_revision: ::std::option::Option<i32>,
     /// 提案する表示名。`term_create`・`term_update`・`glossary_update` で要る。
     pub display_name: ::std::option::Option<::std::string::String>,
@@ -49,11 +49,11 @@ impl Proposal {
     pub fn term(&self) -> ::std::option::Option<&str> {
         self.term.as_deref()
     }
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub fn base_version(&self) -> ::std::option::Option<&str> {
         self.base_version.as_deref()
     }
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub fn base_revision(&self) -> ::std::option::Option<i32> {
         self.base_revision
     }
@@ -176,31 +176,31 @@ impl ProposalBuilder {
     pub fn get_term(&self) -> &::std::option::Option<::std::string::String> {
         &self.term
     }
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub fn base_version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.base_version = ::std::option::Option::Some(input.into());
         self
     }
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub fn set_base_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.base_version = input;
         self
     }
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub fn get_base_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.base_version
     }
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub fn base_revision(mut self, input: i32) -> Self {
         self.base_revision = ::std::option::Option::Some(input);
         self
     }
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub fn set_base_revision(mut self, input: ::std::option::Option<i32>) -> Self {
         self.base_revision = input;
         self
     }
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub fn get_base_revision(&self) -> &::std::option::Option<i32> {
         &self.base_revision
     }

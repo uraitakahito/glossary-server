@@ -3,7 +3,7 @@
   "info": {
     "title": "glossary-server",
     "version": "2027-01-01",
-    "description": "用語集の正本を持つサーバー。\n\n- URL は `http://127.0.0.1:8815/`。\n- 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。\n- 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。\n- 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <IdP の access token>` を付ける（無い・受けられない時は 401）。\n  token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。\n- 正本（読む口の文）を替えるのは、承認された提案だけ（用語集を作る事のほかは、全て提案を通す）。書く操作は、id と名を呼ぶ側が\n  決めるので、同じ要求の送り直しは同じ結果になる（2 重に書かれない）。\n- 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。\n- 本文を読めない時は、どの操作も 400（型は `SerializationException`）。\n- 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。\n- 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{\"message\": …}`。"
+    "description": "用語集の正本を持つサーバー。\n\n- URL は `http://127.0.0.1:8815/`。\n- 読む口に出るのは、承認された文だけ。用語のバージョンは小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。\n- 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。\n- 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <IdP の access token>` を付ける（無い・受けられない時は 401）。\n  token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。\n- 正本（読む口の文）を替えるのは、承認された提案だけ（用語集を作る事のほかは、全て提案を通す）。書く操作は、id と名を呼ぶ側が\n  決めるので、同じ要求の送り直しは同じ結果になる（2 重に書かれない）。\n- 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。\n- 本文を読めない時は、どの操作も 400（型は `SerializationException`）。\n- 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。\n- 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{\"message\": …}`。"
   },
   "paths": {
     "/api/caller": {
@@ -390,7 +390,7 @@
     },
     "/api/glossaries/{glossary}/revisions": {
       "get": {
-        "description": "用語集の版の履歴（新しい順）。",
+        "description": "用語集のバージョンの履歴（新しい順）。",
         "operationId": "ListGlossaryRevisions",
         "parameters": [
           {
@@ -622,7 +622,7 @@
     },
     "/api/glossaries/{glossary}/terms/{term}": {
       "get": {
-        "description": "用語 1 つ（今の承認された版）。消した用語は 404。",
+        "description": "用語 1 つ（今の承認されたバージョン）。消した用語は 404。",
         "operationId": "GetTerm",
         "parameters": [
           {
@@ -727,7 +727,7 @@
     },
     "/api/glossaries/{glossary}/terms/{term}/revisions": {
       "get": {
-        "description": "用語の版の履歴（新しい順。消した版も出る）。",
+        "description": "用語のバージョンの履歴（新しい順。消したバージョンも出る）。",
         "operationId": "ListTermRevisions",
         "parameters": [
           {
@@ -854,7 +854,7 @@
     },
     "/api/glossaries/{glossary}/terms/{term}/revisions/{version}": {
       "get": {
-        "description": "用語の版 1 つ。",
+        "description": "用語のバージョン 1 つ。",
         "operationId": "GetTermRevision",
         "parameters": [
           {
@@ -882,11 +882,11 @@
           {
             "name": "version",
             "in": "path",
-            "description": "用語の版（小数 1 桁。`0.3`・`2.0`）。",
+            "description": "用語のバージョン（小数 1 桁。`0.3`・`2.0`）。",
             "schema": {
               "type": "string",
               "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
-              "description": "用語の版（小数 1 桁。`0.3`・`2.0`）。"
+              "description": "用語のバージョン（小数 1 桁。`0.3`・`2.0`）。"
             },
             "required": true
           }
@@ -1185,7 +1185,7 @@
         ]
       },
       "put": {
-        "description": "提案を出す。その用語集の `can_edit` が要る。提案だけでは、読む口の文は替わらない。\n\n- id は呼ぶ側が決める。同じ id・同じ中身・同じ主体の送り直しは、初めの提案を返す。同じ id の別の提案は 409。\n- 種類ごとに要る欄が違う（欄の説明）。合わなければ 400。\n- 今の状態と合わなければ 409: もとにした版が今の版でない・作る用語がもう在る（消した用語は `term_restore` で戻す）・\n  直す／消す用語が無い・戻す用語が消えていない。",
+        "description": "提案を出す。その用語集の `can_edit` が要る。提案だけでは、読む口の文は替わらない。\n\n- id は呼ぶ側が決める。同じ id・同じ中身・同じ主体の送り直しは、初めの提案を返す。同じ id の別の提案は 409。\n- 種類ごとに要る欄が違う（欄の説明）。合わなければ 400。\n- 今の状態と合わなければ 409: もとにしたバージョンが今のバージョンでない・作る用語がもう在る（消した用語は `term_restore` で戻す）・\n  直す／消す用語が無い・戻す用語が消えていない。",
         "operationId": "PutProposal",
         "requestBody": {
           "content": {
@@ -1314,7 +1314,7 @@
     },
     "/api/proposals/{id}/approve": {
       "post": {
-        "description": "提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語の版は 0.1 上がり、作った用語は 0.1）。\n\n- **提案を出した者は承認できない**（403）。同じ発行元の同じ `sub` でも、同じ利用者の名でも断る。\n- もとにした版が今の版でなければ 409（出し直す）。\n- 同じ者がもう承認してあれば、その提案を返す。ほかの決めが在れば 409。",
+        "description": "提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語のバージョンは 0.1 上がり、作った用語は 0.1）。\n\n- **提案を出した者は承認できない**（403）。同じ発行元の同じ `sub` でも、同じ利用者の名でも断る。\n- もとにしたバージョンが今のバージョンでなければ 409（出し直す）。\n- 同じ者がもう承認してあれば、その提案を返す。ほかの決めが在れば 409。",
         "operationId": "ApproveProposal",
         "requestBody": {
           "content": {
@@ -1952,7 +1952,7 @@
       },
       "ConflictResponseContent": {
         "type": "object",
-        "description": "今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。",
+        "description": "今の状態と合わない（もとにしたバージョンが替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。",
         "properties": {
           "message": {
             "type": "string"
@@ -2012,12 +2012,12 @@
           "resultVersion": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
-            "description": "承認でできた用語の版。"
+            "description": "承認でできた用語のバージョン。"
           },
           "resultRevision": {
             "type": "number",
             "minimum": 1,
-            "description": "承認でできた用語集の版の番号。"
+            "description": "承認でできた用語集のバージョンの番号。"
           },
           "createdAt": {
             "type": "string",
@@ -2165,11 +2165,11 @@
           "revision": {
             "type": "number",
             "minimum": 1,
-            "description": "今の版の番号。"
+            "description": "今のバージョンの番号。"
           },
           "updatedAt": {
             "type": "string",
-            "description": "今の版になった時刻。",
+            "description": "今のバージョンになった時刻。",
             "format": "date-time"
           }
         },
@@ -2183,7 +2183,7 @@
       },
       "GlossaryRevision": {
         "type": "object",
-        "description": "用語集の版（表示名と説明の履歴）。",
+        "description": "用語集のバージョン（表示名と説明の履歴）。",
         "properties": {
           "glossary": {
             "type": "string",
@@ -2193,7 +2193,7 @@
           "revision": {
             "type": "number",
             "minimum": 1,
-            "description": "用語集の版の番号（1 から）。"
+            "description": "用語集のバージョンの番号（1 から）。"
           },
           "displayName": {
             "type": "string",
@@ -2209,7 +2209,7 @@
           "source": {
             "type": "string",
             "pattern": "^(import|create|proposal)$",
-            "description": "版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。"
+            "description": "バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。"
           },
           "createdAt": {
             "type": "string",
@@ -2340,7 +2340,7 @@
       },
       "NotFoundResponseContent": {
         "type": "object",
-        "description": "名指した用語集・用語・版が無い。",
+        "description": "名指した用語集・用語・バージョンが無い。",
         "properties": {
           "message": {
             "type": "string"
@@ -2382,12 +2382,12 @@
           "baseVersion": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
-            "description": "もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。"
+            "description": "もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。"
           },
           "baseRevision": {
             "type": "number",
             "minimum": 1,
-            "description": "もとにした用語集の版の番号（今の版）。`glossary_update` で要る。"
+            "description": "もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。"
           },
           "displayName": {
             "type": "string",
@@ -2494,12 +2494,12 @@
           "baseVersion": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
-            "description": "もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。"
+            "description": "もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。"
           },
           "baseRevision": {
             "type": "number",
             "minimum": 1,
-            "description": "もとにした用語集の版の番号（今の版）。`glossary_update` で要る。"
+            "description": "もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。"
           },
           "displayName": {
             "type": "string",
@@ -2602,7 +2602,7 @@
       },
       "Term": {
         "type": "object",
-        "description": "用語（今の承認された版）。",
+        "description": "用語（今の承認されたバージョン）。",
         "properties": {
           "fullyQualifiedName": {
             "type": "string",
@@ -2644,16 +2644,16 @@
           "status": {
             "type": "string",
             "pattern": "^Approved$",
-            "description": "用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。"
+            "description": "用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。"
           },
           "version": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
-            "description": "用語の版（小数 1 桁。`0.3`・`2.0`）。"
+            "description": "用語のバージョン（小数 1 桁。`0.3`・`2.0`）。"
           },
           "updatedAt": {
             "type": "string",
-            "description": "今の版になった時刻。",
+            "description": "今のバージョンになった時刻。",
             "format": "date-time"
           }
         },
@@ -2671,7 +2671,7 @@
       },
       "TermRevision": {
         "type": "object",
-        "description": "用語の版 1 つ。",
+        "description": "用語のバージョン 1 つ。",
         "properties": {
           "fullyQualifiedName": {
             "type": "string",
@@ -2713,21 +2713,21 @@
           "status": {
             "type": "string",
             "pattern": "^Approved$",
-            "description": "用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。"
+            "description": "用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。"
           },
           "version": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]$",
-            "description": "用語の版（小数 1 桁。`0.3`・`2.0`）。"
+            "description": "用語のバージョン（小数 1 桁。`0.3`・`2.0`）。"
           },
           "deleted": {
             "type": "boolean",
-            "description": "消した版か（消した用語は、今の用語の一覧に出ない。戻すと、次の版で `false` になる）。"
+            "description": "消したバージョンか（消した用語は、今の用語の一覧に出ない。戻すと、次のバージョンで `false` になる）。"
           },
           "source": {
             "type": "string",
             "pattern": "^(import|create|proposal)$",
-            "description": "版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。"
+            "description": "バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。"
           },
           "createdAt": {
             "type": "string",
@@ -2854,7 +2854,7 @@
     },
     {
       "name": "用語",
-      "description": "承認された用語と、その版の履歴を読む・探す。"
+      "description": "承認された用語と、そのバージョンの履歴を読む・探す。"
     },
     {
       "name": "提案",

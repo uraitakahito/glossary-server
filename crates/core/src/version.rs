@@ -1,21 +1,21 @@
-//! 用語の版。
+//! 用語のバージョン。
 //!
-//! - 版は小数 1 桁の数（`0.3`・`2.0`）。承認 1 つごとに 0.1 上がり、下がらない。
+//! - バージョンは小数 1 桁の数（`0.3`・`2.0`）。承認 1 つごとに 0.1 上がり、下がらない。
 //! - 中では 10 倍の整数（`0.3` は 3）で持つ。小数で足すと `0.30000000000000004` のような字になりうるため。
 //! - 字にする所はここ 1 か所で、いつも小数 1 桁で出す（`2` でなく `2.0`）。
 //! - 読む時は、小数 1 桁（`0.3`）か整数（`2`。`2.0` と同じ）を受ける。整数の形は、ほかの道具から取り込む時のため。
 
 use std::fmt;
 
-/// 用語の版（10 倍の整数で持つ）。
+/// 用語のバージョン（10 倍の整数で持つ）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Version(u32);
 
 impl Version {
-    /// 初めて承認された用語の版（`0.1`）。
+    /// 初めて承認された用語のバージョン（`0.1`）。
     pub const FIRST: Self = Self(1);
 
-    /// 10 倍の整数から作る（保存した値を読む時）。0（`0.0`）は版にしない。
+    /// 10 倍の整数から作る（保存した値を読む時）。0（`0.0`）はバージョンにしない。
     pub fn from_tenths(tenths: u32) -> Option<Self> {
         (tenths > 0).then_some(Self(tenths))
     }
@@ -40,7 +40,7 @@ impl Version {
             None => (s, 0),
         };
         let bytes = whole.as_bytes();
-        // 整数の部は 8 桁まで（API の定義の版の形と同じ）。
+        // 整数の部は 8 桁まで（API の定義のバージョンの形と同じ）。
         if bytes.is_empty()
             || bytes.len() > 8
             || !bytes.iter().all(u8::is_ascii_digit)
@@ -52,7 +52,7 @@ impl Version {
         Self::from_tenths(whole.checked_mul(10)?.checked_add(tenth)?)
     }
 
-    /// 次の版（0.1 上）。持てる上限を越える時は `None`。
+    /// 次のバージョン（0.1 上）。持てる上限を越える時は `None`。
     pub fn next(self) -> Option<Self> {
         self.0.checked_add(1).map(Self)
     }
@@ -84,7 +84,7 @@ mod tests {
     }
 
     #[test]
-    fn 読んだ字は同じ版に戻る() {
+    fn 読んだ字は同じバージョンに戻る() {
         for text in [
             "0.1",
             "0.3",
@@ -132,7 +132,7 @@ mod tests {
     }
 
     #[test]
-    fn 次の版は_0_1_上で_繰り上がる() {
+    fn 次のバージョンは_0_1_上で_繰り上がる() {
         let v = Version::parse("0.9").unwrap();
         assert_eq!(v.next().unwrap().to_string(), "1.0");
         assert!(Version::parse("1.0").unwrap() > v);

@@ -7,7 +7,7 @@ pub struct GetTermRevisionInput {
     pub glossary: ::std::option::Option<::std::string::String>,
     /// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
     pub term: ::std::option::Option<::std::string::String>,
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub version: ::std::option::Option<::std::string::String>,
 }
 impl GetTermRevisionInput {
@@ -19,7 +19,7 @@ impl GetTermRevisionInput {
     pub fn term(&self) -> ::std::option::Option<&str> {
         self.term.as_deref()
     }
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
@@ -72,18 +72,18 @@ impl GetTermRevisionInputBuilder {
     pub fn get_term(&self) -> &::std::option::Option<::std::string::String> {
         &self.term
     }
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     /// This field is required.
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.version = ::std::option::Option::Some(input.into());
         self
     }
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.version = input;
         self
     }
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }
