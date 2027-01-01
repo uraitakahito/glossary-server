@@ -28,6 +28,8 @@
 //! - URL は `http://127.0.0.1:8815/`。
 //! - 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。
 //! - 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。
+//! - 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <IdP の access token>` を付ける（無い・受けられない時は 401）。
+//! token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。
 //! - 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。
 //! - 本文を読めない時は、どの操作も 400（型は `SerializationException`）。
 //! - 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。
@@ -184,6 +186,7 @@
 //! pub async fn main() {
 //!    let config = GlossaryServerConfig::builder().build();
 //!    let app = GlossaryServer::builder(config)
+//!        .get_caller(get_caller)
 //!        .get_glossary(get_glossary)
 //!        .get_health(get_health)
 //!        .get_term(get_term)
@@ -209,6 +212,10 @@
 //! }
 //!
 //! use glossary_server_sdk::{input, output, error};
+//!
+//! async fn get_caller(input: input::GetCallerInput) -> Result<output::GetCallerOutput, error::GetCallerError> {
+//!     todo!()
+//! }
 //!
 //! async fn get_glossary(input: input::GetGlossaryInput) -> Result<output::GetGlossaryOutput, error::GetGlossaryError> {
 //!     todo!()

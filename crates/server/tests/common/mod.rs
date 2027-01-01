@@ -12,9 +12,13 @@ use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use glossary_server::app;
 use glossary_server::db::Db;
+use glossary_server::gate::Gate;
 use http_body_util::BodyExt;
 use serde_json::Value;
 use tower::ServiceExt;
+
+pub mod authzdesk;
+pub mod idp;
 
 /// 一時の folder。落とすと消す。
 pub struct TempDir(pub PathBuf);
@@ -46,7 +50,12 @@ pub struct App {
 }
 
 impl App {
+    /// 書く口の設定の無い server。
     pub async fn new() -> App {
+        App::with_gate(Gate::closed()).await
+    }
+
+    pub async fn with_gate(gate: Gate) -> App {
         let dir = TempDir::new();
         let db = Arc::new(
             Db::open(&dir.0.join("glossary-server.db"))
@@ -54,7 +63,7 @@ impl App {
                 .expect("DB を開く"),
         );
         App {
-            router: app(db.clone()),
+            router: app(db.clone(), Arc::new(gate)),
             db,
             dir,
         }
@@ -75,31 +84,36 @@ impl App {
         if let Some(origin) = origin {
             request = request.header("origin", origin);
         }
-        let response = self
-            .router
-            .clone()
-            .oneshot(request.body(body).expect("要求を作る"))
-            .await
-            .expect("答える");
-        let status = response.status();
-        let kind = response
-            .headers()
-            .get("x-amzn-errortype")
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_owned);
-        let bytes = response
-            .into_body()
-            .collect()
-            .await
-            .expect("本文を読む")
-            .to_bytes();
-        let value = if bytes.is_empty() {
-            Value::Null
-        } else {
-            serde_json::from_slice(&bytes).expect("本文が JSON")
-        };
-        (status, kind, value)
+        let response = self.answer(request.body(body).expect("要求を作る")).await;
+        read(response).await
     }
+
+    /// 要求をそのまま通す。
+    pub async fn answer(&self, request: Request<Body>) -> axum::response::Response {
+        self.router.clone().oneshot(request).await.expect("答える")
+    }
+}
+
+/// 答えを、状態・誤りの型の名・本文の JSON に読む。
+pub async fn read(response: axum::response::Response) -> (StatusCode, Option<String>, Value) {
+    let status = response.status();
+    let kind = response
+        .headers()
+        .get("x-amzn-errortype")
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned);
+    let bytes = response
+        .into_body()
+        .collect()
+        .await
+        .expect("本文を読む")
+        .to_bytes();
+    let value = if bytes.is_empty() {
+        Value::Null
+    } else {
+        serde_json::from_slice(&bytes).expect("本文が JSON")
+    };
+    (status, kind, value)
 }
 
 impl App {

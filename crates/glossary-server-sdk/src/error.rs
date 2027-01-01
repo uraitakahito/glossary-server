@@ -9,7 +9,7 @@ pub enum GetHealthError {
     PayloadTooLarge(crate::error::PayloadTooLarge),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::error::InternalError),
-    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
     Unavailable(crate::error::Unavailable),
 }
 impl ::std::fmt::Display for GetHealthError {
@@ -92,7 +92,7 @@ pub enum ListGlossariesError {
     PayloadTooLarge(crate::error::PayloadTooLarge),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::error::InternalError),
-    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
     Unavailable(crate::error::Unavailable),
 }
 impl ::std::fmt::Display for ListGlossariesError {
@@ -189,7 +189,7 @@ pub enum GetGlossaryError {
     PayloadTooLarge(crate::error::PayloadTooLarge),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::error::InternalError),
-    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
     Unavailable(crate::error::Unavailable),
 }
 impl ::std::fmt::Display for GetGlossaryError {
@@ -298,7 +298,7 @@ pub enum ListGlossaryRevisionsError {
     PayloadTooLarge(crate::error::PayloadTooLarge),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::error::InternalError),
-    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
     Unavailable(crate::error::Unavailable),
 }
 impl ::std::fmt::Display for ListGlossaryRevisionsError {
@@ -415,7 +415,7 @@ pub enum ListTermsError {
     PayloadTooLarge(crate::error::PayloadTooLarge),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::error::InternalError),
-    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
     Unavailable(crate::error::Unavailable),
 }
 impl ::std::fmt::Display for ListTermsError {
@@ -524,7 +524,7 @@ pub enum GetTermError {
     PayloadTooLarge(crate::error::PayloadTooLarge),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::error::InternalError),
-    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
     Unavailable(crate::error::Unavailable),
 }
 impl ::std::fmt::Display for GetTermError {
@@ -633,7 +633,7 @@ pub enum ListTermRevisionsError {
     PayloadTooLarge(crate::error::PayloadTooLarge),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::error::InternalError),
-    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
     Unavailable(crate::error::Unavailable),
 }
 impl ::std::fmt::Display for ListTermRevisionsError {
@@ -744,7 +744,7 @@ pub enum GetTermRevisionError {
     PayloadTooLarge(crate::error::PayloadTooLarge),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::error::InternalError),
-    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
     Unavailable(crate::error::Unavailable),
 }
 impl ::std::fmt::Display for GetTermRevisionError {
@@ -853,7 +853,7 @@ pub enum SearchTermsError {
     PayloadTooLarge(crate::error::PayloadTooLarge),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::error::InternalError),
-    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
     Unavailable(crate::error::Unavailable),
 }
 impl ::std::fmt::Display for SearchTermsError {
@@ -932,6 +932,101 @@ impl ::std::convert::From<crate::error::InternalError> for crate::error::SearchT
 }
 impl ::std::convert::From<crate::error::Unavailable> for crate::error::SearchTermsError {
     fn from(variant: crate::error::Unavailable) -> crate::error::SearchTermsError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `GetCaller` operation.
+/// Each variant represents an error that can occur for the `GetCaller` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetCallerError {
+    /// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
+    Unauthorized(crate::error::Unauthorized),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for GetCallerError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetCallerError::Unauthorized(_inner) => _inner.fmt(f),
+            GetCallerError::Forbidden(_inner) => _inner.fmt(f),
+            GetCallerError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            GetCallerError::InternalError(_inner) => _inner.fmt(f),
+            GetCallerError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetCallerError {
+    /// Returns `true` if the error kind is `GetCallerError::Unauthorized`.
+    pub fn is_unauthorized(&self) -> bool {
+        matches!(&self, GetCallerError::Unauthorized(_))
+    }
+    /// Returns `true` if the error kind is `GetCallerError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetCallerError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetCallerError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetCallerError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `GetCallerError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetCallerError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetCallerError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetCallerError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetCallerError::Unauthorized(_inner) => _inner.name(),
+            GetCallerError::Forbidden(_inner) => _inner.name(),
+            GetCallerError::PayloadTooLarge(_inner) => _inner.name(),
+            GetCallerError::InternalError(_inner) => _inner.name(),
+            GetCallerError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetCallerError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetCallerError::Unauthorized(_inner) => Some(_inner),
+            GetCallerError::Forbidden(_inner) => Some(_inner),
+            GetCallerError::PayloadTooLarge(_inner) => Some(_inner),
+            GetCallerError::InternalError(_inner) => Some(_inner),
+            GetCallerError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::Unauthorized> for crate::error::GetCallerError {
+    fn from(variant: crate::error::Unauthorized) -> crate::error::GetCallerError {
+        Self::Unauthorized(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetCallerError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetCallerError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetCallerError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetCallerError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetCallerError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetCallerError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetCallerError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetCallerError {
         Self::Unavailable(variant)
     }
 }
@@ -1044,7 +1139,7 @@ impl InternalError {
     }
 }
 
-/// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+/// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
@@ -1161,6 +1256,42 @@ impl NotFound {
     /// Creates a new builder-style object to manufacture [`NotFound`](crate::error::NotFound).
     pub fn builder() -> crate::error::not_found::Builder {
         crate::error::not_found::Builder::default()
+    }
+}
+
+/// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct Unauthorized {
+    #[allow(missing_docs)] // documentation missing in model
+    pub message: ::std::string::String,
+}
+impl Unauthorized {
+    /// Returns the error message.
+    pub fn message(&self) -> &str {
+        &self.message
+    }
+    #[doc(hidden)]
+    /// Returns the error name.
+    pub fn name(&self) -> &'static str {
+        "Unauthorized"
+    }
+}
+impl ::std::fmt::Display for Unauthorized {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        ::std::write!(f, "Unauthorized")?;
+        {
+            ::std::write!(f, ": {}", &self.message)?;
+        }
+        Ok(())
+    }
+}
+impl ::std::error::Error for Unauthorized {}
+impl Unauthorized {
+    /// Creates a new builder-style object to manufacture [`Unauthorized`](crate::error::Unauthorized).
+    pub fn builder() -> crate::error::unauthorized::Builder {
+        crate::error::unauthorized::Builder::default()
     }
 }
 /// See [`Forbidden`](crate::error::Forbidden).
@@ -1496,6 +1627,61 @@ pub mod not_found {
             self,
         ) -> Result<crate::error::NotFound, ConstraintViolation> {
             Ok(crate::error::NotFound {
+                message: self.message.ok_or(ConstraintViolation::MissingMessage)?,
+            })
+        }
+    }
+}
+/// See [`Unauthorized`](crate::error::Unauthorized).
+pub mod unauthorized {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `message` was not provided but it is required when building `Unauthorized`.
+        MissingMessage,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingMessage => write!(
+                    f,
+                    "`message` was not provided but it is required when building `Unauthorized`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::error::Unauthorized {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`Unauthorized`](crate::error::Unauthorized).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) message: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn message(mut self, input: ::std::string::String) -> Self {
+            self.message = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`Unauthorized`](crate::error::Unauthorized).
+        ///
+        /// The builder fails to construct a [`Unauthorized`](crate::error::Unauthorized) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::error::Unauthorized, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::error::Unauthorized, ConstraintViolation> {
+            Ok(crate::error::Unauthorized {
                 message: self.message.ok_or(ConstraintViolation::MissingMessage)?,
             })
         }

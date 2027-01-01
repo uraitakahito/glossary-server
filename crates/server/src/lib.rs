@@ -2,13 +2,19 @@
 //!
 //! 定義（model/）から作った骨（crates/glossary-server-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
 //! 画面は持たない（glossary-view が API を読んで描く）。
-//! 今在るのは読む操作と、取り込み（[`import`]）・控え（[`hand`]）。書く操作（提案・承認）は、後の段で足す。
+//! 今在るのは読む操作と、取り込み（[`import`]）・控え（[`hand`]）・token の主体を返す操作（[`gate`] を通る）。
+//! 書く操作（提案・承認）は、後の段で足す。
+mod authz;
+mod caller;
+pub mod config;
 pub mod db;
 mod errors;
+pub mod gate;
 mod generated;
 mod glossaries;
 mod guard;
 mod hand;
+mod identity;
 pub mod import;
 mod page;
 mod terms;
@@ -25,6 +31,7 @@ use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
 
 use crate::db::Db;
+use crate::gate::Gate;
 use crate::generated::Generated;
 
 /// 1 つの問い合わせにかけてよい長さ。過ぎれば 503 `Unavailable` で返す。
@@ -34,12 +41,12 @@ pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 pub const BODY_LIMIT: usize = 4 * 1024 * 1024;
 
 /// 動かす Router（時間切れは既定）。
-pub fn app(db: Arc<Db>) -> Router {
-    app_with(db, REQUEST_TIMEOUT)
+pub fn app(db: Arc<Db>, gate: Arc<Gate>) -> Router {
+    app_with(db, gate, REQUEST_TIMEOUT)
 }
 
-/// 動かす Router。DB は、どの handler も同じ物を使う。
-pub fn app_with(db: Arc<Db>, timeout: Duration) -> Router {
+/// 動かす Router。DB と門は、どの handler も同じ物を使う。
+pub fn app_with(db: Arc<Db>, gate: Arc<Gate>, timeout: Duration) -> Router {
     // handler に DB を渡す（どの操作も同じ形: 入力だけを受け、DB は閉じ込めた写しを使う）。
     macro_rules! with_db {
         ($handler:path) => {{
@@ -57,10 +64,16 @@ pub fn app_with(db: Arc<Db>, timeout: Duration) -> Router {
         .list_term_revisions(with_db!(terms::list_term_revisions))
         .get_term_revision(with_db!(terms::get_term_revision))
         .search_terms(with_db!(terms::search_terms))
+        .get_caller({
+            let db = db.clone();
+            move |input, bearer| caller::get_caller(db.clone(), gate.clone(), input, bearer)
+        })
         .build()
         .expect("どの操作にも handler がある");
     hand::routes(db.clone())
         .fallback_service(Generated::new(generated))
+        // token を取り出すだけ（確かめるのは、token の要る操作の handler）。
+        .layer(middleware::from_fn(gate::bearer))
         .layer(middleware::from_fn(guard::limit))
         .layer(middleware::from_fn_with_state(timeout, guard::timeout))
         .layer(middleware::from_fn(guard::guard))

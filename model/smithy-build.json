@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "sources": ["model"],
+  "sources": ["model", "authzdesk"],
   "maven": {
     "repositories": [
       { "id": "google-mirror", "url": "https://maven-central.storage-download.googleapis.com/maven2" },
@@ -12,6 +12,7 @@
       "software.amazon.smithy:smithy-validation-model:1.74.1",
       "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0",
       "software.amazon.smithy.rust:codegen-server:0.1.40",
+      "software.amazon.smithy.rust:codegen-client:0.1.40",
       "software.amazon.smithy:smithy-openapi:1.74.1"
     ]
   },
@@ -25,6 +26,14 @@
       "license": "MIT",
       "codegen": {"http-1x": true, "publicConstrainedTypes": false}
     },
+    "rust-client-codegen::authzdesk-client": {
+      "service": "ai.authzdesk#Authzdesk",
+      "module": "authzdesk_client",
+      "moduleVersion": "0.0.0",
+      "moduleDescription": "authzdesk の定義（model/authzdesk/。authzdesk の release の tag から取った物）から smithy-rs が作った、訊く側の crate。ci/gen.sh で作り直す。手で直さない。",
+      "moduleAuthors": ["glossary-server"],
+      "license": "MIT"
+    },
     "openapi": {
       "service": "dev.glossaryserver#GlossaryServer",
       "protocol": "aws.protocols#restJson1",
@@ -34,7 +43,8 @@
         "/tags": [
           { "name": "動いているか", "description": "サーバーが動いているか。" },
           { "name": "用語集", "description": "用語集と、その表示名・説明の履歴を読む。" },
-          { "name": "用語", "description": "承認された用語と、その版の履歴を読む・探す。" }
+          { "name": "用語", "description": "承認された用語と、その版の履歴を読む・探す。" },
+          { "name": "自分", "description": "token の主体と、できる事。" }
         ]
       }
     }

@@ -2,9 +2,9 @@
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use glossary_server_sdk::error::{
-    GetGlossaryError, GetTermError, GetTermRevisionError, InternalError, ListGlossariesError,
-    ListGlossaryRevisionsError, ListTermRevisionsError, ListTermsError, NotFound, SearchTermsError,
-    Unavailable, ValidationException,
+    GetCallerError, GetGlossaryError, GetTermError, GetTermRevisionError, InternalError,
+    ListGlossariesError, ListGlossaryRevisionsError, ListTermRevisionsError, ListTermsError,
+    NotFound, SearchTermsError, Unauthorized, Unavailable, ValidationException,
 };
 
 /// 生成した層の外（守りの層・手の道）で返す誤りの答え。生成した層の誤りと同じ restJson1 の形にする:
@@ -37,6 +37,10 @@ pub enum Failure {
     Invalid(String),
     /// 名指した物が無い（404）。
     NotFound(String),
+    /// token が無い・受けられない（401）。
+    Unauthorized(String),
+    /// token の確かめか権限の判定ができない（503。許すとも許さないとも言っていない）。
+    Undecided(String),
 }
 
 impl Failure {
@@ -60,6 +64,14 @@ impl Failure {
 
     pub fn not_found(message: impl Into<String>) -> Self {
         Failure::NotFound(message.into())
+    }
+
+    pub fn unauthorized(message: impl Into<String>) -> Self {
+        Failure::Unauthorized(message.into())
+    }
+
+    pub fn undecided(message: impl Into<String>) -> Self {
+        Failure::Undecided(message.into())
     }
 
     fn busy() -> Unavailable {
@@ -96,6 +108,8 @@ impl Failure {
             }
             Failure::Invalid(m) => reply(StatusCode::BAD_REQUEST, "ValidationException", &m),
             Failure::NotFound(m) => reply(StatusCode::NOT_FOUND, "NotFound", &m),
+            Failure::Unauthorized(m) => reply(StatusCode::UNAUTHORIZED, "Unauthorized", &m),
+            Failure::Undecided(m) => reply(StatusCode::SERVICE_UNAVAILABLE, "Unavailable", &m),
         }
     }
 }
@@ -110,6 +124,9 @@ macro_rules! from_failure_all {
                     Failure::Internal => $error::InternalError(Failure::internal_error()),
                     Failure::Invalid(m) => $error::ValidationException(Failure::validation(m)),
                     Failure::NotFound(message) => $error::NotFound(NotFound { message }),
+                    other @ (Failure::Unauthorized(_) | Failure::Undecided(_)) => {
+                        $error::InternalError(other.unexpected())
+                    }
                 }
             }
         }
@@ -125,7 +142,9 @@ macro_rules! from_failure_invalid {
                     Failure::Busy => $error::Unavailable(Failure::busy()),
                     Failure::Internal => $error::InternalError(Failure::internal_error()),
                     Failure::Invalid(m) => $error::ValidationException(Failure::validation(m)),
-                    other @ Failure::NotFound(_) => $error::InternalError(other.unexpected()),
+                    other @ (Failure::NotFound(_)
+                    | Failure::Unauthorized(_)
+                    | Failure::Undecided(_)) => $error::InternalError(other.unexpected()),
                 }
             }
         }
@@ -142,3 +161,20 @@ from_failure_all!(
 );
 
 from_failure_invalid!(ListGlossariesError, SearchTermsError);
+
+/// token の主体を返す操作（引数も、名指す物も無い）。
+impl From<Failure> for GetCallerError {
+    fn from(failure: Failure) -> Self {
+        match failure {
+            Failure::Busy => GetCallerError::Unavailable(Failure::busy()),
+            Failure::Internal => GetCallerError::InternalError(Failure::internal_error()),
+            Failure::Unauthorized(message) => {
+                GetCallerError::Unauthorized(Unauthorized { message })
+            }
+            Failure::Undecided(message) => GetCallerError::Unavailable(Unavailable { message }),
+            other @ (Failure::Invalid(_) | Failure::NotFound(_)) => {
+                GetCallerError::InternalError(other.unexpected())
+            }
+        }
+    }
+}

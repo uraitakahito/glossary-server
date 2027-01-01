@@ -720,6 +720,118 @@ impl ::std::convert::From<SearchQuery> for ::std::string::String {
     }
 }
 
+/// IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。</sub>
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`Subject::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct Subject(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl Subject {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl Subject {
+    fn check_length(
+        string: &str,
+    ) -> ::std::result::Result<(), crate::model::subject_internal::ConstraintViolation> {
+        let length = string.chars().count();
+
+        if (10..=264).contains(&length) {
+            Ok(())
+        } else {
+            Err(crate::model::subject_internal::ConstraintViolation::Length(
+                length,
+            ))
+        }
+    }
+
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::subject_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::subject_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^user:idp/[A-Za-z0-9._@+-]+$"#).expect(r#"The regular expression ^user:idp/[A-Za-z0-9._@+-]+$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for Subject {
+    type Error = crate::model::subject_internal::ConstraintViolation;
+
+    /// Constructs a `Subject` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_length(&value)?;
+
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for Subject {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::Subject>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for Subject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<Subject> for ::std::string::String {
+    fn from(value: Subject) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_subject {
+    #[test]
+    fn regex_compiles() {
+        crate::model::Subject::compile_regex();
+    }
+}
+
 /// Describes one specific validation failure for an input member.
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -1362,6 +1474,40 @@ mod test_revision_source {
     #[test]
     fn regex_compiles() {
         crate::model::RevisionSource::compile_regex();
+    }
+}
+
+/// token の主体が、用語集 1 つにできる事。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct CallerGlossary {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub glossary: ::std::string::String,
+    /// 提案を出せる（authzdesk の `can_edit`）。
+    pub can_propose: bool,
+    /// 提案を承認・却下できる（authzdesk の、設定で決めた関係。初めは `can_manage`）。自分の出した提案は、これが真でも承認できない。
+    pub can_approve: bool,
+}
+impl CallerGlossary {
+    /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+    pub fn glossary(&self) -> &str {
+        use std::ops::Deref;
+        self.glossary.deref()
+    }
+    /// 提案を出せる（authzdesk の `can_edit`）。
+    pub fn can_propose(&self) -> bool {
+        self.can_propose
+    }
+    /// 提案を承認・却下できる（authzdesk の、設定で決めた関係。初めは `can_manage`）。自分の出した提案は、これが真でも承認できない。
+    pub fn can_approve(&self) -> bool {
+        self.can_approve
+    }
+}
+impl CallerGlossary {
+    /// Creates a new builder-style object to manufacture [`CallerGlossary`](crate::model::CallerGlossary).
+    pub fn builder() -> crate::model::caller_glossary::Builder {
+        crate::model::caller_glossary::Builder::default()
     }
 }
 
@@ -2068,6 +2214,36 @@ pub(crate) mod search_query_internal {
         }
     }
 }
+pub(crate) mod subject_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@length` requirements.
+        Length(usize),
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'dev.glossaryserver#Subject' failed to satisfy constraint: Member must have length between 10 and 264, inclusive", length)
+                }
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `dev.glossaryserver#Subject` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^user:idp/[A-Za-z0-9._@+-]+$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+}
 /// See [`ValidationExceptionField`](crate::model::ValidationExceptionField).
 pub mod validation_exception_field {
 
@@ -2391,6 +2567,82 @@ pub(crate) mod revision_source_internal {
     }
 
     impl ::std::error::Error for ConstraintViolation {}
+}
+/// See [`CallerGlossary`](crate::model::CallerGlossary).
+pub mod caller_glossary {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `CallerGlossary`.
+        MissingGlossary,
+        /// `can_propose` was not provided but it is required when building `CallerGlossary`.
+        MissingCanPropose,
+        /// `can_approve` was not provided but it is required when building `CallerGlossary`.
+        MissingCanApprove,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `CallerGlossary`"),
+                ConstraintViolation::MissingCanPropose => write!(f, "`can_propose` was not provided but it is required when building `CallerGlossary`"),
+                ConstraintViolation::MissingCanApprove => write!(f, "`can_approve` was not provided but it is required when building `CallerGlossary`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::CallerGlossary {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`CallerGlossary`](crate::model::CallerGlossary).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<::std::string::String>,
+        pub(crate) can_propose: ::std::option::Option<bool>,
+        pub(crate) can_approve: ::std::option::Option<bool>,
+    }
+    impl Builder {
+        /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+        pub fn glossary(mut self, input: ::std::string::String) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// 提案を出せる（authzdesk の `can_edit`）。
+        pub fn can_propose(mut self, input: bool) -> Self {
+            self.can_propose = Some(input);
+            self
+        }
+        /// 提案を承認・却下できる（authzdesk の、設定で決めた関係。初めは `can_manage`）。自分の出した提案は、これが真でも承認できない。
+        pub fn can_approve(mut self, input: bool) -> Self {
+            self.can_approve = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`CallerGlossary`](crate::model::CallerGlossary).
+        ///
+        /// The builder fails to construct a [`CallerGlossary`](crate::model::CallerGlossary) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::CallerGlossary, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::CallerGlossary, ConstraintViolation> {
+            Ok(crate::model::CallerGlossary {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+                can_propose: self
+                    .can_propose
+                    .ok_or(ConstraintViolation::MissingCanPropose)?,
+                can_approve: self
+                    .can_approve
+                    .ok_or(ConstraintViolation::MissingCanApprove)?,
+            })
+        }
+    }
 }
 pub(crate) mod synonym_internal {
 
