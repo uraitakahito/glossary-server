@@ -1,0 +1,14 @@
+# glossary-server の本（mdBook）。作るのは `mdbook build docs`（CI の docs.yml も同じ）。
+[book]
+title = "glossary-server"
+description = "用語集の正本を持つサーバー"
+language = "ja"
+src = "src"
+
+[build]
+build-dir = "book"
+
+[output.html]
+git-repository-url = "https://github.com/uraitakahito/glossary-server"
+edit-url-template = "https://github.com/uraitakahito/glossary-server/edit/main/docs/{path}"
+site-url = "/glossary-server/"

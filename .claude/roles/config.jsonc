@@ -1,0 +1,116 @@
+// この repo（とその上の folder）で、roster でメンバーを起こしたときの設定。書いていない欄は既定のまま。
+{
+  // roster push が、push の前に流す確かめ（書き方は roster の docs-site の設定のページの「push の前の確かめ」）。
+  // CI（ci.yml の test と docs.yml）と同じ物。弱点と license の検査（cargo deny）は CI に任せる。
+  "push": {
+    "checks": [
+      {
+        "name": "fmt",
+        "run": ["cargo", "fmt", "--all", "--check"],
+      },
+      {
+        "name": "clippy",
+        "run": ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
+      },
+      {
+        "name": "test",
+        "run": ["cargo", "test", "--locked"],
+      },
+      {
+        "name": "docs-build",
+        "run": ["mdbook", "build", "docs"],
+      },
+    ],
+  },
+  "infra": {
+    // 用語集の正本を持つサーバー（glossary-server の container と、DB を置く volume）。container はまだ無い（image を出す版の後に、
+    // 共通の DevOps が起こす。起こし直しの start・healthz・version は、起こす段で足す）。守りは、起こす前から置いておく。
+    // 止めると、用語を読む口（docs への書き出し・MCP）が読めなくなる。起こす・止める・版を上げるのは「TPM に相談」
+    // （guard: tpm。DevOps Engineer メンバーだけが打てる）。volume を消すと、用語と承認の記録が戻らない。
+    // container の名は glossary-server.box（同じ network の container が DNS の domain box で名で引く）。volume は glossary-server-data-v1。
+    // roster の guard の当て方（roster の docs-site の設定のページの「環境の手続き」）のうち、要るところだけ:
+    // - 項目は命令の語で当て、末尾に * の語は前方一致（glossary-server-data* は volume の glossary-server-data-v1 と、-v の値 glossary-server-data-v1:/data に当たる）。
+    // - 名を宣言した container（--name の項目）と volume（-v の項目）を的にする container の命令は、ここに書いていない動詞
+    //   （exec・cp・commit・export など）でも止まる。読むだけの logs・inspect・stats・ls（volume は inspect・ls）は通る。
+    // Docker と Podman の項目（Apple Container の代わりに、頭の語を docker・podman に替えて動かす時のため）:
+    // - 上の 2 つ目の当て方と、旗の書き方をそろえる読み方は、container の語がある命令（docker container … も）にだけ効く。
+    //   docker stop … のような短い形には効かないので、止める動詞をここに並べる。
+    // - 語は順に在れば当たる（間に何が挟まってもよい）。docker create glossary-server-data-* は docker volume create glossary-server-data-v1 と、
+    //   docker create -v glossary-server-data-v1:/data に、docker run glossary-server-data-* は --volume glossary-server-data-v1:/data にも当たる。
+    // - 終わりの語が宣言した名（glossary-server.box・glossary-server-data*）の項目は、名を書かない形（docker stop $(docker ps -q)・podman rm -a）も止める。
+    //   run・create・exec・commit・export は、そうするとほかの container への命令まで止まる（引数の path や image の字を、名を書かない的と読む）
+    //   ので、終わりの語を glossary-server.bo*・glossary-server-data-* と書いて外す。
+    // - 当てられない形: docker・podman の短い形の --name=glossary-server.box・--volume=glossary-server-data-v1:/data・-vglossary-server-data-v1:/data のように、
+    //   旗と値を 1 語にした物（項目の語は「旗 値」の 2 語にそろえられ、命令の側はそろえられない）と、--mount の値で type=volume と source（src）の間に
+    //   ほかの字を挟んだ物と、名を変数で渡す run・create。
+    "glossary-server": {
+      "guard": "tpm",
+      "match": [
+        "--name glossary-server.box",
+        "container start glossary-server.box",
+        "container stop glossary-server.box",
+        "container kill glossary-server.box",
+        "container delete glossary-server.box",
+        "container rm glossary-server.box",
+        "container volume delete glossary-server-data*",
+        "container volume rm glossary-server-data*",
+        "-v glossary-server-data*",
+        "container v delete glossary-server-data*",
+        "container v rm glossary-server-data*",
+        "docker --name glossary-server.box",
+        "docker start glossary-server.box",
+        "docker stop glossary-server.box",
+        "docker restart glossary-server.box",
+        "docker kill glossary-server.box",
+        "docker rm glossary-server.box",
+        "docker pause glossary-server.box",
+        "docker unpause glossary-server.box",
+        "docker rename glossary-server.box",
+        "docker update glossary-server.box",
+        "docker attach glossary-server.box",
+        "docker exec glossary-server.bo*",
+        "docker commit glossary-server.bo*",
+        "docker export glossary-server.bo*",
+        "docker cp glossary-server.box:*",
+        "docker run glossary-server-data-*",
+        "docker create glossary-server-data-*",
+        "docker source=glossary-server-data-*",
+        "docker src=glossary-server-data-*",
+        "docker type=volume,source=glossary-server-data-*",
+        "docker type=volume,src=glossary-server-data-*",
+        "docker volume rm glossary-server-data*",
+        "docker volume remove glossary-server-data*",
+        "docker volume prune",
+        "docker system prune",
+        "podman --name glossary-server.box",
+        "podman start glossary-server.box",
+        "podman stop glossary-server.box",
+        "podman restart glossary-server.box",
+        "podman kill glossary-server.box",
+        "podman rm glossary-server.box",
+        "podman pause glossary-server.box",
+        "podman unpause glossary-server.box",
+        "podman rename glossary-server.box",
+        "podman update glossary-server.box",
+        "podman attach glossary-server.box",
+        "podman exec glossary-server.bo*",
+        "podman commit glossary-server.bo*",
+        "podman export glossary-server.bo*",
+        "podman cp glossary-server.box:*",
+        "podman run glossary-server-data-*",
+        "podman create glossary-server-data-*",
+        "podman source=glossary-server-data-*",
+        "podman src=glossary-server-data-*",
+        "podman type=volume,source=glossary-server-data-*",
+        "podman type=volume,src=glossary-server-data-*",
+        "podman volume rm glossary-server-data*",
+        "podman volume remove glossary-server-data*",
+        "podman volume import glossary-server-data-*",
+        "podman volume export glossary-server-data-*",
+        "podman volume prune",
+        "podman system prune",
+        "podman system reset",
+      ],
+    },
+  },
+}
