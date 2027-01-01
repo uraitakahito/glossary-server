@@ -30,11 +30,11 @@ jobs:
       # 塞ぐ呼び出し（clippy.toml の disallowed-methods）と、鍵を握ったままの await も、ここで落ちる。
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
-      # 出した移行の SQL（最新の release の tag の crates/server/migrations/）を替えていないか（足すのはよい）。
-      # 正本の表は足すだけ: Rust の source に、行を書き替える・消す SQL が無いか。
+      # 正本の表は足すだけ: Rust の source と移行の SQL に、行を書き替える・消す SQL と、守りの trigger を外す・表を消す SQL が無いか。
       - run: ci/check-sql.sh
-      # 見張りが、そういう SQL を本当に当てるか（当てなければ落とす）。
-      - run: "! ci/check-sql.sh ci/testdata/bad-sql.rs"
+      # 見張りが、見る形を全て当てるか。
+      - run: ci/test-check-sql.sh
+      # 出した移行の SQL（最新の release の tag の crates/server/migrations/）を替えていないか（足すのはよい）。
       - run: ci/check-migrations.sh
       # その確かめが、替えた・消した移行を本当に当てるか。
       - run: ci/test-check-migrations.sh

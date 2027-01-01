@@ -3,9 +3,85 @@
   "info": {
     "title": "glossary-server",
     "version": "2027-01-01",
-    "description": "用語集の正本を持つサーバー。\n\n- URL は `http://127.0.0.1:8815/`。\n- 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。\n- 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。\n- 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。\n- 本文を読めない時は、どの操作も 400（型は `SerializationException`）。\n- 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。\n- 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{\"message\": …}`。"
+    "description": "用語集の正本を持つサーバー。\n\n- URL は `http://127.0.0.1:8815/`。\n- 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。\n- 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。\n- 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <IdP の access token>` を付ける（無い・受けられない時は 401）。\n  token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。\n- 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。\n- 本文を読めない時は、どの操作も 400（型は `SerializationException`）。\n- 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。\n- 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{\"message\": …}`。"
   },
   "paths": {
+    "/api/caller": {
+      "get": {
+        "description": "token の主体と、用語集ごとにできる事（名の順）。CLI と画面が、出す操作を決めるのに使う。\nできる事は、問われるたびに authzdesk に訊く（控えない）。訊けなければ 503。",
+        "operationId": "GetCaller",
+        "responses": {
+          "200": {
+            "description": "GetCaller 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCallerResponseContent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized 401 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "smithy.api.httpBearerAuth": []
+          }
+        ],
+        "tags": [
+          "自分"
+        ]
+      }
+    },
     "/api/glossaries": {
       "get": {
         "description": "用語集の一覧（名の順）。",
@@ -956,6 +1032,30 @@
   },
   "components": {
     "schemas": {
+      "CallerGlossary": {
+        "type": "object",
+        "description": "token の主体が、用語集 1 つにできる事。",
+        "properties": {
+          "glossary": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。"
+          },
+          "canPropose": {
+            "type": "boolean",
+            "description": "提案を出せる（authzdesk の `can_edit`）。"
+          },
+          "canApprove": {
+            "type": "boolean",
+            "description": "提案を承認・却下できる（authzdesk の、設定で決めた関係。初めは `can_manage`）。自分の出した提案は、これが真でも承認できない。"
+          }
+        },
+        "required": [
+          "canApprove",
+          "canPropose",
+          "glossary"
+        ]
+      },
       "ForbiddenResponseContent": {
         "type": "object",
         "description": "受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。",
@@ -966,6 +1066,38 @@
         },
         "required": [
           "message"
+        ]
+      },
+      "GetCallerResponseContent": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 264,
+            "minLength": 10,
+            "pattern": "^user:idp/[A-Za-z0-9._@+-]+$",
+            "description": "IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。"
+          },
+          "username": {
+            "type": "string",
+            "description": "IdP の利用者の名（token の `username`。無ければ `sub`）。"
+          },
+          "issuer": {
+            "type": "string",
+            "description": "token の発行元（`iss`）。"
+          },
+          "glossaries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallerGlossary"
+            }
+          }
+        },
+        "required": [
+          "glossaries",
+          "issuer",
+          "subject",
+          "username"
         ]
       },
       "GetGlossaryResponseContent": {
@@ -1393,9 +1525,21 @@
           "version"
         ]
       },
+      "UnauthorizedResponseContent": {
+        "type": "object",
+        "description": "token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
       "UnavailableResponseContent": {
         "type": "object",
-        "description": "混んでいる・時間がかかりすぎた。少し待って送り直す。",
+        "description": "混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。\n少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。",
         "properties": {
           "message": {
             "type": "string"
@@ -1443,6 +1587,13 @@
           "message"
         ]
       }
+    },
+    "securitySchemes": {
+      "smithy.api.httpBearerAuth": {
+        "type": "http",
+        "description": "HTTP Bearer authentication",
+        "scheme": "Bearer"
+      }
     }
   },
   "tags": [
@@ -1457,6 +1608,10 @@
     {
       "name": "用語",
       "description": "承認された用語と、その版の履歴を読む・探す。"
+    },
+    {
+      "name": "自分",
+      "description": "token の主体と、できる事。"
     }
   ]
 }

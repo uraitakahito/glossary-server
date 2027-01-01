@@ -2,7 +2,7 @@ $version: "2"
 
 // glossary-server の API の定義。server の骨（crates/glossary-server-sdk/）を、ここから ci/gen.sh で作る。
 // 呼ぶ側（CLI・画面）の client も、この定義から作る（画面は release の tag の定義から）。
-// 今在るのは読む操作だけ。書く操作（提案・承認）は、後の段で足す。
+// 今在るのは読む操作と、token の主体を返す GetCaller。書く操作（提案・承認）は、後の段で足す。
 namespace dev.glossaryserver
 
 use aws.protocols#restJson1
@@ -15,11 +15,15 @@ use smithy.framework#ValidationException
 /// - URL は `http://127.0.0.1:8815/`。
 /// - 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。
 /// - 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。
+/// - 読む操作に token は要らない。token の要る操作には `Authorization: Bearer <IdP の access token>` を付ける（無い・受けられない時は 401）。
+///   token の確かめと権限の判定（authzdesk）ができない時は、許さずに 503 で断る。
 /// - 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。
 /// - 本文を読めない時は、どの操作も 400（型は `SerializationException`）。
 /// - 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。
 /// - 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{"message": …}`。
 @restJson1
+@httpBearerAuth
+@auth([])
 @title("glossary-server")
 service GlossaryServer {
     version: "2027-01-01"
@@ -33,6 +37,7 @@ service GlossaryServer {
         ListTermRevisions
         GetTermRevision
         SearchTerms
+        GetCaller
     ]
     errors: [
         Forbidden
@@ -245,7 +250,16 @@ structure InternalError {
     message: String
 }
 
-/// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+/// token が無い・受けられない（形・署名・発行元・期限・app client のどれかが合わない）。
+@error("client")
+@httpError(401)
+structure Unauthorized {
+    @required
+    message: String
+}
+
+/// 混んでいる・時間がかかりすぎた・token の確かめか権限の判定ができない（IdP・authzdesk に届かない。設定が無い）。
+/// 少し待って送り直す。判定できない時は「許さない」とは違い、許すとも許さないとも言っていない。
 @error("server")
 @httpError(503)
 @retryable
@@ -589,5 +603,60 @@ operation SearchTerms {
 
     errors: [
         ValidationException
+    ]
+}
+
+// ---- 自分 ----
+
+/// IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。
+@length(min: 10, max: 264)
+@pattern("^user:idp/[A-Za-z0-9._@+-]+$")
+string Subject
+
+/// token の主体が、用語集 1 つにできる事。
+structure CallerGlossary {
+    @required
+    glossary: GlossaryName
+
+    /// 提案を出せる（authzdesk の `can_edit`）。
+    @required
+    canPropose: Boolean
+
+    /// 提案を承認・却下できる（authzdesk の、設定で決めた関係。初めは `can_manage`）。自分の出した提案は、これが真でも承認できない。
+    @required
+    canApprove: Boolean
+}
+
+list CallerGlossaries {
+    member: CallerGlossary
+}
+
+/// token の主体と、用語集ごとにできる事（名の順）。CLI と画面が、出す操作を決めるのに使う。
+/// できる事は、問われるたびに authzdesk に訊く（控えない）。訊けなければ 503。
+@readonly
+@auth([httpBearerAuth])
+@http(method: "GET", uri: "/api/caller")
+@tags(["自分"])
+operation GetCaller {
+    input := {}
+
+    output := {
+        @required
+        subject: Subject
+
+        /// IdP の利用者の名（token の `username`。無ければ `sub`）。
+        @required
+        username: String
+
+        /// token の発行元（`iss`）。
+        @required
+        issuer: String
+
+        @required
+        glossaries: CallerGlossaries
+    }
+
+    errors: [
+        Unauthorized
     ]
 }

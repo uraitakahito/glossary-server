@@ -1,5 +1,7 @@
 //! glossary-server の server を起こす binary（image の中の /glossary-server）。
 //! - DB の path は `GLOSSARY_SERVER_DB`（既定 `/data/glossary-server.db`）、待ち受ける所は `GLOSSARY_SERVER_LISTEN`（既定 `0.0.0.0:8080`）。
+//! - 書く口（token の確かめと権限の判定）の設定は [`glossary_server::config`]。無ければ、読む口だけで起きる。
+//!   IdP と authzdesk が止まっていても起きる（起きる時には、どちらにも行かない）。
 //! - 止める合図（SIGTERM・SIGINT）で新しい問い合わせを断り、走っている物を終えてから閉じる。
 //! - 副命令 `import` は、用語集 1 つを file から同じ DB に取り込んで終わる（待ち受けない。server が動いたままでも打てる）。
 use std::path::Path;
@@ -7,7 +9,9 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use glossary_server::app;
+use glossary_server::config::AccessSettings;
 use glossary_server::db::Db;
+use glossary_server::gate::{self, Gate};
 use glossary_server::import::import;
 use tokio::io::AsyncReadExt;
 use tokio::signal::unix::{SignalKind, signal};
@@ -56,7 +60,7 @@ async fn main() -> ExitCode {
 
 const USAGE: &str = "使い方:
   glossary-server
-      server を起こす（GLOSSARY_SERVER_DB・GLOSSARY_SERVER_LISTEN で決める）
+      server を起こす（GLOSSARY_SERVER_DB・GLOSSARY_SERVER_LISTEN と、書く口の GLOSSARY_SERVER_OIDC_*・GLOSSARY_SERVER_AUTHZDESK_* で決める）
   glossary-server import --glossary <名> [--display-name <表示名>] [--description <説明>] <file|->
       用語集 1 つを、用語の並びの JSON（- は標準入力）から GLOSSARY_SERVER_DB の DB に取り込む";
 
@@ -134,6 +138,37 @@ async fn run_import(
     Ok(done?)
 }
 
+/// 書く口の門を、環境の設定から作る。設定が無ければ、閉じた門。
+async fn open_gate() -> Result<Gate, Box<dyn std::error::Error>> {
+    let Some(settings) = AccessSettings::from_env()? else {
+        tracing::info!(
+            "write access: closed (no GLOSSARY_SERVER_OIDC_* / GLOSSARY_SERVER_AUTHZDESK_* settings)"
+        );
+        return Ok(Gate::closed());
+    };
+    let file = &settings.authzdesk_key_file;
+    let key = tokio::fs::read_to_string(file)
+        .await
+        .map_err(|e| format!("GLOSSARY_SERVER_AUTHZDESK_KEY_FILE（{file}）を読めない: {e}"))?;
+    let key = key.trim();
+    // 鍵は header に載る字だけ（空・改行や空白の混じった file を、起きる時に断る）。
+    if key.is_empty() || !key.bytes().all(|b| b.is_ascii_graphic()) {
+        return Err(
+            format!("GLOSSARY_SERVER_AUTHZDESK_KEY_FILE（{file}）は、鍵を 1 行で書く").into(),
+        );
+    }
+    tracing::info!(
+        "write access: issuer={} backchannel={} clients={} authzdesk={} tenant={} approve={}",
+        settings.issuer,
+        settings.backchannel,
+        settings.client_ids.join(","),
+        settings.authzdesk_url,
+        settings.tenant,
+        settings.approve_relation
+    );
+    Ok(Gate::open(&settings, key, gate::TIMEOUT)?)
+}
+
 /// 起きて、止める合図まで受け続ける。
 async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let path = db_path();
@@ -142,6 +177,7 @@ async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     // container の中では PID 1 になる。PID 1 は、受け口を作らないと止める合図を無視するので、DB を開く前に作る。
     let mut term = signal(SignalKind::terminate())?;
     let mut int = signal(SignalKind::interrupt())?;
+    let gate = Arc::new(open_gate().await?);
     let db = Arc::new(Db::open(Path::new(&path)).await?);
     let listener = tokio::net::TcpListener::bind(&listen).await?;
     // 待ち受けた所を出す（port を 0 にして空いた port を取らせた時も、取れた port が読める）。
@@ -151,7 +187,7 @@ async fn serve() -> Result<(), Box<dyn std::error::Error>> {
         listener.local_addr()?,
         path
     );
-    axum::serve(listener, app(db.clone()))
+    axum::serve(listener, app(db.clone(), gate))
         .with_graceful_shutdown(async move {
             let name = tokio::select! {
                 _ = term.recv() => "SIGTERM",

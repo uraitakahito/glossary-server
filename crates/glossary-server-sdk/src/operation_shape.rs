@@ -341,3 +341,41 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Sea
         ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
     }
 }
+
+/// token の主体と、用語集ごとにできる事（名の順）。CLI と画面が、出す操作を決めるのに使う。 できる事は、問われるたびに authzdesk に訊く（控えない）。訊けなければ 503。
+pub struct GetCaller;
+
+impl ::aws_smithy_http_server::operation::OperationShape for GetCaller {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.glossaryserver#GetCaller",
+            "dev.glossaryserver",
+            "GetCaller",
+        );
+
+    type Input = crate::input::GetCallerInput;
+    type Output = crate::output::GetCallerOutput;
+    type Error = crate::error::GetCallerError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for GetCaller {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}

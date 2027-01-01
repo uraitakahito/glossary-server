@@ -1,6 +1,6 @@
 # API の決まり
 
-道は `/api/…` と `/healthz`。定義は Smithy（`model/model/glossary-server.smithy`）で、OpenAPI は [`api-reference/glossary-server.openapi.json`](api-reference/glossary-server.openapi.json)。今在るのは読む操作だけ（書く操作 = 提案と承認は、後のバージョンで足す）。
+道は `/api/…` と `/healthz`。定義は Smithy（`model/model/glossary-server.smithy`）で、OpenAPI は [`api-reference/glossary-server.openapi.json`](api-reference/glossary-server.openapi.json)。今在るのは読む操作と、token の主体を返す `GetCaller`（書く操作 = 提案と承認は、後のバージョンで足す）。
 
 ## 読む操作
 
@@ -31,6 +31,14 @@ curl -s http://127.0.0.1:8815/api/glossaries/example/terms/sample-term
 - **消した用語**は、`GetTerm`・`ListTerms`・`SearchTerms` に出ない（`GetTerm` は 404）。版の履歴には、消した版（`deleted: true`）も含めて残る。
 - **探す**（`SearchTerms`）は、英字の大文字・小文字を問わない。字の並びをそのまま探す（`%`・`_` などの記号に特別な意味は無い）。
 
+## token の要る操作
+
+`Authorization: Bearer <IdP の access token>` を付ける。確かめ方・権限の訊き方・設定は [身元と権限（書く口）](access.md)。
+
+| 操作 | 道 | 返す物 |
+|---|---|---|
+| `GetCaller` | `GET /api/caller` | token の主体（`subject` = `user:idp/<sub>`・`username`・`issuer`）と、用語集ごとにできる事（`glossaries` = 名の順に `glossary`・`canPropose`・`canApprove`） |
+
 ## ページ送り
 
 一覧は `maxResults`（1〜100。既定 50）で 1 ページの数を決め、次のページが在る時だけ答えに `nextToken` が付く。次のページは、同じ絞りに `nextToken` を足して読む。読めない `nextToken` は 400。
@@ -47,11 +55,12 @@ curl -s 'http://127.0.0.1:8815/api/glossaries/example/terms?maxResults=2&nextTok
 | status | 型 | いつ |
 |---|---|---|
 | 400 | `ValidationException` | 引数が決まりに合わない（名の形・`maxResults` の範囲・読めない `nextToken`・読めない版の字） |
+| 401 | `Unauthorized` | token の要る操作に、token が無い・受けられない（`WWW-Authenticate: Bearer` が付く） |
 | 403 | `Forbidden` | `Host` が `127.0.0.1`・`localhost` でない。browser の中のページからの書く要求（`Origin` の付いた、`GET`・`HEAD` のほかの要求） |
 | 404 | `NotFound` | 名指した用語集・用語・版が無い |
 | 413 | `PayloadTooLarge` | 本文が 4 MiB を超える |
 | 500 | `InternalError` | server の中の失敗（訳は server の記録にだけ書く） |
-| 503 | `Unavailable` | 混んでいる・時間切れ（5 秒）。少し待って送り直す |
+| 503 | `Unavailable` | 混んでいる・時間切れ（5 秒）。token の確かめか権限の判定ができない（IdP・authzdesk に届かない。書く口の設定が無い）。少し待って送り直す |
 
 ## 定義の外の道
 

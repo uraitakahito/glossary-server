@@ -236,6 +236,49 @@ impl SearchTermsOutput {
         crate::output::search_terms_output::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetCallerOutput {
+    /// IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。</sub>
+    pub subject: ::std::string::String,
+    /// IdP の利用者の名（token の `username`。無ければ `sub`）。
+    pub username: ::std::string::String,
+    /// token の発行元（`iss`）。
+    pub issuer: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub glossaries: ::std::vec::Vec<crate::model::CallerGlossary>,
+}
+impl GetCallerOutput {
+    /// IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。</sub>
+    pub fn subject(&self) -> &str {
+        use std::ops::Deref;
+        self.subject.deref()
+    }
+    /// IdP の利用者の名（token の `username`。無ければ `sub`）。
+    pub fn username(&self) -> &str {
+        use std::ops::Deref;
+        self.username.deref()
+    }
+    /// token の発行元（`iss`）。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn glossaries(&self) -> &[crate::model::CallerGlossary] {
+        use std::ops::Deref;
+        self.glossaries.deref()
+    }
+}
+impl GetCallerOutput {
+    /// Creates a new builder-style object to manufacture [`GetCallerOutput`](crate::output::GetCallerOutput).
+    pub fn builder() -> crate::output::get_caller_output::Builder {
+        crate::output::get_caller_output::Builder::default()
+    }
+}
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
 pub mod get_health_output {
 
@@ -782,6 +825,90 @@ pub mod search_terms_output {
             Ok(crate::output::SearchTermsOutput {
                 terms: self.terms.ok_or(ConstraintViolation::MissingTerms)?,
                 next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`GetCallerOutput`](crate::output::GetCallerOutput).
+pub mod get_caller_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `subject` was not provided but it is required when building `GetCallerOutput`.
+        MissingSubject,
+        /// `username` was not provided but it is required when building `GetCallerOutput`.
+        MissingUsername,
+        /// `issuer` was not provided but it is required when building `GetCallerOutput`.
+        MissingIssuer,
+        /// `glossaries` was not provided but it is required when building `GetCallerOutput`.
+        MissingGlossaries,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSubject => write!(f, "`subject` was not provided but it is required when building `GetCallerOutput`"),
+                ConstraintViolation::MissingUsername => write!(f, "`username` was not provided but it is required when building `GetCallerOutput`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `GetCallerOutput`"),
+                ConstraintViolation::MissingGlossaries => write!(f, "`glossaries` was not provided but it is required when building `GetCallerOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetCallerOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetCallerOutput`](crate::output::GetCallerOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) subject: ::std::option::Option<::std::string::String>,
+        pub(crate) username: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) glossaries: ::std::option::Option<::std::vec::Vec<crate::model::CallerGlossary>>,
+    }
+    impl Builder {
+        /// IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。</sub>
+        pub fn subject(mut self, input: ::std::string::String) -> Self {
+            self.subject = Some(input);
+            self
+        }
+        /// IdP の利用者の名（token の `username`。無ければ `sub`）。
+        pub fn username(mut self, input: ::std::string::String) -> Self {
+            self.username = Some(input);
+            self
+        }
+        /// token の発行元（`iss`）。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn glossaries(mut self, input: ::std::vec::Vec<crate::model::CallerGlossary>) -> Self {
+            self.glossaries = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetCallerOutput`](crate::output::GetCallerOutput).
+        ///
+        /// The builder fails to construct a [`GetCallerOutput`](crate::output::GetCallerOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetCallerOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetCallerOutput, ConstraintViolation> {
+            Ok(crate::output::GetCallerOutput {
+                subject: self.subject.ok_or(ConstraintViolation::MissingSubject)?,
+                username: self.username.ok_or(ConstraintViolation::MissingUsername)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                glossaries: self
+                    .glossaries
+                    .ok_or(ConstraintViolation::MissingGlossaries)?,
             })
         }
     }

@@ -300,6 +300,21 @@ impl SearchTermsInput {
         crate::input::search_terms_input::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetCallerInput {}
+impl crate::constrained::Constrained for crate::input::GetCallerInput {
+    type Unconstrained = crate::input::get_caller_input_internal::Builder;
+}
+impl GetCallerInput {
+    /// Creates a new builder-style object to manufacture [`GetCallerInput`](crate::input::GetCallerInput).
+    pub fn builder() -> crate::input::get_caller_input::Builder {
+        crate::input::get_caller_input::Builder::default()
+    }
+}
 /// See [`GetHealthInput`](crate::input::GetHealthInput).
 pub(crate) mod get_health_input_internal {
 
@@ -2176,6 +2191,48 @@ pub mod search_terms_input {
                 max_results: self.max_results,
                 next_token: self.next_token,
             })
+        }
+    }
+}
+/// See [`GetCallerInput`](crate::input::GetCallerInput).
+pub(crate) mod get_caller_input_internal {
+
+    impl ::std::convert::From<Builder> for crate::input::GetCallerInput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetCallerInput`](crate::input::GetCallerInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {}
+    impl Builder {
+        /// Consumes the builder and constructs a [`GetCallerInput`](crate::input::GetCallerInput).
+        pub fn build(self) -> crate::input::GetCallerInput {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(self) -> crate::input::GetCallerInput {
+            crate::input::GetCallerInput {}
+        }
+    }
+}
+/// See [`GetCallerInput`](crate::input::GetCallerInput).
+pub mod get_caller_input {
+
+    impl ::std::convert::From<Builder> for crate::input::GetCallerInput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetCallerInput`](crate::input::GetCallerInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {}
+    impl Builder {
+        /// Consumes the builder and constructs a [`GetCallerInput`](crate::input::GetCallerInput).
+        pub fn build(self) -> crate::input::GetCallerInput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::input::GetCallerInput {
+            crate::input::GetCallerInput {}
         }
     }
 }

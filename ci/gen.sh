@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # 定義（model/）から、server の骨（crates/glossary-server-sdk/）と、ドキュメントの「API」のページが読む OpenAPI
-# （docs/src/api-reference/glossary-server.openapi.json）を作り直す。呼ぶ側（CLI・画面）の client は、後の段で足す。
-# 生成した物は repo に入れ、手で直さない。four-keys の ci/gen.sh から、呼ぶ側の crate を作る所を外した物。
-#   ci/gen.sh           作り直して骨の crate と OpenAPI を置き換える
-#   ci/gen.sh --check   作り直した物と、入れてある物が同じかを見る（CI が流す）。違えば exit 1
+# （docs/src/api-reference/glossary-server.openapi.json）を作り直す。自分の API を呼ぶ側（CLI）の client は、後の段で足す。
+# 権限を訊く先 authzdesk の定義（model/authzdesk/）からは、訊く側の crate（crates/authzdesk-client/）を作る。
+# その定義は、authzdesk の release の tag（版は ci/upstream.env）の model/model/ の file を取った物で、file ごとの digest を
+# 下の PINS で固める（four-keys-view の ci/gen.sh と同じ形）。
+# 生成した物は repo に入れ、手で直さない。
+#   ci/gen.sh           authzdesk の定義を tag から取り直し、crate と OpenAPI を作り直して置き換える
+#   ci/gen.sh --check   取った定義が下の digest と合うか、作り直した物と入れてある物が同じかを見る（CI が流す）。違えば exit 1。
+#                       authzdesk の repo には取りに行かない（入れてある物を digest で見る）
 #   ci/gen.sh --diff    定義を、定義の入った最新の release の tag（v*。版の後ろに - の付く物（rc など）は除く）と比べ、壊す変わり（DANGER 以上）があれば exit 1（CI が流す）。
 #                       わざと壊す時は、同じ PR で Cargo.toml の版の大きい数（0.x の間は 2 つ目の数）を上げる。上げていれば比べずに通す
 #                       （版を上げてから、その版の tag を出すまでは、どの PR も比べない。版は release の直前の PR で上げる）
@@ -44,8 +48,8 @@ POM_MAX_TIME=30
 JAR_MAX_TIME=120
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-# 作る crate: 生成器の plugin の名と、置き場。
-crates="rust-server-codegen:crates/glossary-server-sdk"
+# 作る crate: 生成器の plugin の名（model/smithy-build.json の `<plugin>::<名>` は、その名）と、置き場。
+crates="rust-server-codegen:crates/glossary-server-sdk authzdesk-client:crates/authzdesk-client"
 check=false
 diff_mode=false
 lock_mode=false
@@ -101,6 +105,54 @@ sha1() { if command -v sha1sum >/dev/null; then sha1sum "$1" | cut -d' ' -f1; el
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+# 0. 取った定義（model/authzdesk/）。版は ci/upstream.env（名=値 の行だけを読む。source しない）、file ごとの digest はここに書く。
+# 上げる時は、ci/upstream.env の版とここの digest を一緒に替え、ci/gen.sh を流して、取った定義と crate を作り直し、同じ commit に入れる。
+upstream_version() {
+  local v
+  v=$(sed -n "s/^$1=//p" "$root/ci/upstream.env")
+  echo "$v" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' || ng "ci/upstream.env の $1= の行を読めない（${v}）"
+  echo "$v"
+}
+# 並びは「置く folder:file:digest」。名の「auth」で gitleaks が digest を鍵と見違えるので、行の終わりに断りを書く。
+PINS="authzdesk:authzdesk.smithy:ed8b01af69553757915865f181175ed6c93e8993dd3a4172e2ad80a6a4712b1e" # gitleaks:allow
+AUTHZDESK_TAG=v$(upstream_version AUTHZDESK_VERSION)
+AUTHZDESK_RAW="https://raw.githubusercontent.com/uraitakahito/authzdesk/$AUTHZDESK_TAG/model/model"
+# --check・--diff・--lock は入れてある物を digest で見るだけ。ほかは tag から取り直してから見る。
+if ! $check && ! $diff_mode && ! $lock_mode; then
+  for pin in $PINS; do
+    dir=${pin%%:*}
+    rest=${pin#*:}
+    f=${rest%%:*}
+    want=${rest#*:}
+    mkdir -p "$work/$dir"
+    # shellcheck disable=SC2086
+    curl -fsSL $CURL_RETRY -o "$work/$dir/$f" "$AUTHZDESK_RAW/$f" || ng "authzdesk の $AUTHZDESK_TAG の $f を取れない"
+    got=$(sha256 "$work/$dir/$f")
+    [ "$got" = "$want" ] || ng "$dir の $AUTHZDESK_TAG の $f が、固めた digest と違う（${got}。$want のはず）。model/$dir/ は替えない"
+  done
+  for pin in $PINS; do
+    dir=${pin%%:*}
+    rest=${pin#*:}
+    f=${rest%%:*}
+    mkdir -p "$root/model/$dir"
+    cp "$work/$dir/$f" "$root/model/$dir/$f"
+  done
+fi
+for pin in $PINS; do
+  dir=${pin%%:*}
+  rest=${pin#*:}
+  f=${rest%%:*}
+  want=${rest#*:}
+  [ -f "$root/model/$dir/$f" ] || ng "取った定義が無い: model/$dir/${f}（ci/gen.sh を流す）"
+  got=$(sha256 "$root/model/$dir/$f")
+  [ "$got" = "$want" ] || ng "model/$dir/$f が $dir の $AUTHZDESK_TAG の物と違う（${got}。$want のはず）"
+done
+# 固めた file のほかの物が、定義の folder に無いか（あれば、digest を見ないまま生成に入る）。
+for path in "$root/model/authzdesk"/*; do
+  f=$(basename "$path")
+  echo "$PINS" | grep -qx "authzdesk:$f:[0-9a-f]*" || ng "model/authzdesk/ に、取った定義のほかの file がある: $f"
+done
+
 # zip を取る。CI で GITHUB_TOKEN が在れば、認証を付けて releases API から取る。
 # 認証の無い github.com への要求は出どころの IP で数えられ、runner は IP を分け合うので、混むと 429 で断られる（roster・pagetray
 # の CI で見た。断った host は確かめていない。次に落ちたら、curl_zip が出す host で見分ける。転送先の置き場が
@@ -335,6 +387,27 @@ for pair in $crates; do
   lib="$made/src/lib.rs"
   [ -f "$lib" ] || ng "$plugin の lib.rs が無い"
   { echo '#![allow(clippy::all)]'; cat "$lib"; } >"$lib.new" && mv "$lib.new" "$lib"
+  if [ "$plugin" != rust-server-codegen ]; then
+    # 訊く側の crate は、既定で https の client（rustls と aws-lc）を引く。glossary-server が authzdesk に訊くのは、
+    # 同じ host の中の http:// だけなので、既定の features から外し、その 2 つの features（rustls・default-https-client）も消す
+    # （TLS の crate を build せず、license の見張りにも入れない。features を残すと、workspace の member の features は
+    # 全て Cargo.lock の解決に入るので、build しない古い rustls の名が Cargo.lock に載る）。
+    # HTTP の client は、使う側（crates/server）が設定で渡す。
+    # 自分の crate として publish = false を足す（cargo-about の一覧に、第三者の物として載せない）。
+    manifest="$made/Cargo.toml"
+    for line in 'default = \["rt-tokio", "rustls", "default-https-client"\]' \
+      'rustls = \["aws-smithy-runtime/tls-rustls"\]' \
+      'default-https-client = \["aws-smithy-runtime/default-https-client"\]' \
+      'license = "MIT"'; do
+      grep -qx "$line" "$manifest" || ng "$plugin の Cargo.toml が、思った形でない（ci/gen.sh を見直す）: $line"
+    done
+    sed -e 's/^default = \["rt-tokio", "rustls", "default-https-client"\]$/default = ["rt-tokio"]/' \
+      -e '/^rustls = \["aws-smithy-runtime\/tls-rustls"\]$/d' \
+      -e '/^default-https-client = \["aws-smithy-runtime\/default-https-client"\]$/d' \
+      -e 's/^license = "MIT"$/license = "MIT"\
+publish = false/' \
+      "$manifest" >"$manifest.new" && mv "$manifest.new" "$manifest"
+  fi
   if $check; then
     if ! diff -r "$made" "$out" >"$work/diff.txt"; then
       head -50 "$work/diff.txt" >&2

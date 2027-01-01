@@ -622,7 +622,11 @@ async fn backup_returns_a_database() {
 #[tokio::test]
 async fn backup_refuses_pages_and_head() {
     let app = App::new().await;
-    let router = glossary_server::app_with(app.db.clone(), std::time::Duration::from_millis(500));
+    let router = glossary_server::app_with(
+        app.db.clone(),
+        std::sync::Arc::new(glossary_server::gate::Gate::closed()),
+        std::time::Duration::from_millis(500),
+    );
     let mut held = Vec::new();
     for _ in 0..glossary_server::db::READS {
         held.push(app.db.read().acquire().await.expect("読む接続"));
@@ -776,7 +780,10 @@ async fn import_subcommand_reads_a_file_or_stdin() {
     // 取り込んだ物は、同じ DB を開いた server から読める。
     let db = std::sync::Arc::new(glossary_server::db::Db::open(&db).await.expect("DB を開く"));
     let app = App {
-        router: glossary_server::app(db.clone()),
+        router: glossary_server::app(
+            db.clone(),
+            std::sync::Arc::new(glossary_server::gate::Gate::closed()),
+        ),
         db,
         dir,
     };
