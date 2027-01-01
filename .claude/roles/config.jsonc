@@ -22,6 +22,10 @@
         "run": ["ci/check-sql.sh"],
       },
       {
+        "name": "test-check-sql",
+        "run": ["ci/test-check-sql.sh"],
+      },
+      {
         "name": "check-migrations",
         "run": ["ci/check-migrations.sh"],
       },

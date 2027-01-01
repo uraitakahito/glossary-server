@@ -358,6 +358,16 @@ async fn authzdesk_に届かない時と_鍵が違う時は_503_で断る() {
     let authz = authzdesk::start().await;
     let gate = Gate::open(&settings(&idp, &authz.origin), "wrong-key", TIMEOUT).expect("門を作る");
     let app = App::with_gate(gate).await;
+    // 用語集が無い間は、訊く事が無いので authzdesk に行かない（主体だけを返す）。
+    let w = World { app, idp, authz };
+    let (status, _, body) = w.caller(&idp::good_token(EDITOR.0, EDITOR.1)).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["glossaries"], json!([]));
+    assert!(w.authz.requests().is_empty());
+    let World { app, idp, authz } = w;
+    import(&app.db, "example", "example", "", b"[]")
+        .await
+        .expect("取り込む");
     let w = World { app, idp, authz };
     let (status, _, _) = w.caller(&idp::good_token(EDITOR.0, EDITOR.1)).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);

@@ -15,7 +15,7 @@
 | 骨の試験（定義の例から作った protocol の試験） | `cargo test --locked -p glossary_server_sdk` | CI |
 | 定義と生成した物が合うか | `ci/gen.sh --check` | CI |
 | 定義が出した版から壊れていないか | `ci/gen.sh --diff` | CI |
-| 正本の表を書き替える・消す SQL が source に無いか | `ci/check-sql.sh` | push の前と CI |
+| 正本の表を書き替える・消す SQL と、守りの trigger を外す SQL が、source と移行に無いか | `ci/check-sql.sh`（見る形を全て当てるかは `ci/test-check-sql.sh`） | push の前と CI |
 | 出した移行を替えていないか | `ci/check-migrations.sh` | push の前と CI |
 | image に入ってよい物だけが入り、動くか | `ci/check-image.sh`・`ci/smoke-image.sh`（[release を出す](release.md) の「image に入る物」） | CI（job `image`）と release |
 | 本（ERROR・WARN の行が出たら落とす） | `ci/docs-build.sh` | push の前と CI |
@@ -27,6 +27,8 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 
 この repo は公開なので、試験・例・docs のデータ（用語集と用語の名・表示名・説明・人の名）には、作り物と分かる物だけを使う（用語集 `example`・用語 `example.sample-term`・人 `user:idp/00000000-0000-4000-8000-000000000001`）。本物の用語集の中身を書かない。
 
+試験は、本物の IdP と authzdesk に繋がない。偽の IdP（試験の中で RSA の鍵を作って token に署名する。鍵は repo に置かない）と偽の authzdesk を、同じ process の中に立てる（`crates/server/tests/common/`）。
+
 ## crate
 
 | crate | 中身 |
@@ -34,6 +36,7 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 | `crates/core`（`glossary_core`） | 用語集と用語の名・FQN（`example.sample-term`）の読みと、版（`0.3`）の数え方。DB も網も持たない |
 | `crates/server`（`glossary-server`。binary `glossary-server`） | server。生成した骨に処理を入れ、守りの層（`Host`・`Origin`・本文の上限・時間切れ）を前に掛ける。DB は SQLite（`crates/server/migrations/`）で、file は 600。副命令 `import` で用語集を取り込む |
 | `crates/glossary-server-sdk`（`glossary_server_sdk`） | Smithy の定義 `model/` から smithy-rs が作った server の骨。手で直さない |
+| `crates/authzdesk-client`（`authzdesk_client`） | 権限を訊く先 authzdesk の定義（`model/authzdesk/`）から smithy-rs が作った、訊く側の crate。手で直さない |
 
 ## 保存
 
@@ -48,7 +51,7 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 | `decisions` | 決め（承認・却下・取り下げ。提案 1 つに 1 つまで。後の段で使い始める） | 足すだけ |
 | `meta` | 取り込みを済ませた印など | 書き替えてよい |
 
-- 足すだけの表は、書き替えと消しを DB の trigger が断る。source に書き替えの SQL（`update … set`・`delete from`・`insert or replace`・`replace into`・`do update`）が無い事は、`ci/check-sql.sh` が見る。
+- 足すだけの表は、書き替えと消しを DB の trigger が断る。source と移行の SQL に、書き替えの SQL（`update … set`・`delete from`・`insert or replace`・`replace into`・`do update`）と、守りの trigger を外す SQL（`drop trigger`）が無い事は、`ci/check-sql.sh` が見る（見る形を全て当てるかは `ci/test-check-sql.sh`）。
 - 用語の版は、10 倍の整数で持つ（`0.3` は 3）。字にするのは `glossary_core` の `Version` だけで、いつも小数 1 桁で返す。
 - 初めのバージョンを出すまでは、移行 `0001_init.sql` を直してよい（出した後は足すだけ。`ci/check-migrations.sh` が見る）。
 
@@ -57,6 +60,7 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 API は `model/model/glossary-server.smithy` に Smithy で書く。定義を変えたら `ci/gen.sh` を流し、作り直した骨（`crates/glossary-server-sdk/`）と OpenAPI（`docs/src/api-reference/glossary-server.openapi.json`）を一緒に commit する。CI の `ci/gen.sh --check` が、入れてある物と定義が合うかを見る。
 
 - 生成器（`model/smithy-build.json` の Maven の依存）を変えたら、`ci/gen.sh --lock` で `model/smithy-lock.json` を作り直して一緒に commit する。
+- authzdesk の定義（`model/authzdesk/authzdesk.smithy`）は、authzdesk の release の tag の file を取った物で、手で直さない。版は `ci/upstream.env`、file の digest は `ci/gen.sh` の `PINS` に固める。**authzdesk の版を上げる時**は、(1) `ci/upstream.env` の版を替える (2) その tag の `model/model/authzdesk.smithy` の sha256 を `PINS` に書く (3) `ci/gen.sh` を流す（tag から取り直し、digest を照らし、`crates/authzdesk-client/` を作り直す）(4) 試験を流す、を 1 つの commit にする。`ci/gen.sh --check` は authzdesk の repo に取りに行かず、入れてある file を digest で見る。
 - 要る物: curl・unzip・jq・shasum・rustfmt（Smithy の CLI は JRE を同梱しているので、Java は要らない）。
 
 ## 作る段

@@ -125,11 +125,14 @@ impl Gate {
             .check_batch(&caller.subject(), &questions)
             .await
             .map_err(|_| Failure::undecided("権限を判定できません（authzdesk が答えません）"))?;
+        // 用語集 1 つにつき、問いは 2 つ（提案・承認の順）。
         Ok(allowed
-            .chunks_exact(2)
-            .map(|pair| Ability {
-                can_propose: pair[0],
-                can_approve: pair[1],
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&[can_propose, can_approve]| Ability {
+                can_propose,
+                can_approve,
             })
             .collect())
     }

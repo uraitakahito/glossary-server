@@ -25,7 +25,7 @@ impl Version {
         self.0
     }
 
-    /// `0.3`・`2.0`・`2` を読む。符号・空白・頭の余分な 0（`01.2`）・小数 2 桁以上・`0.0` は受けない。
+    /// `0.3`・`2.0`・`2` を読む。符号・空白・頭の余分な 0（`01.2`）・小数 2 桁以上・`0.0`・整数の部が 9 桁以上は受けない。
     pub fn parse(s: &str) -> Option<Self> {
         let (whole, tenth) = match s.split_once('.') {
             Some((whole, frac)) => {
@@ -40,7 +40,9 @@ impl Version {
             None => (s, 0),
         };
         let bytes = whole.as_bytes();
+        // 整数の部は 8 桁まで（API の定義の版の形と同じ）。
         if bytes.is_empty()
+            || bytes.len() > 8
             || !bytes.iter().all(u8::is_ascii_digit)
             || (bytes.len() > 1 && bytes[0] == b'0')
         {
@@ -91,7 +93,7 @@ mod tests {
             "1.2",
             "2.8",
             "10.0",
-            "429496729.5",
+            "99999999.9",
         ] {
             assert_eq!(Version::parse(text).unwrap().to_string(), text, "{text}");
         }
@@ -120,7 +122,8 @@ mod tests {
             "1.a",
             "a.1",
             "１.０",
-            "429496729.6",
+            "100000000.0",
+            "429496729.5",
             "4294967296",
         ] {
             assert!(Version::parse(ng).is_none(), "{ng:?}");

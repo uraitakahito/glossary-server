@@ -13,8 +13,8 @@ glossary-server は、公開済みの image を Docker などの container ラ�
 | container | `glossary-server.box`（`127.0.0.1:8815` → 中の 8080。メモリは 200 MiB（Apple Container で付けられる下限）、CPU は 1） |
 | URL | host からは `http://127.0.0.1:8815/`（道は [API の決まり](api.md)）。同じ network の container（画面 glossary-view）からは `http://glossary-server.box:8080/` に `Host: 127.0.0.1` を付けて |
 | DB | 名前つきの volume `glossary-server-data-v1`（中の `/data/glossary-server.db`。file は 600）。host の folder は mount しない |
-| 設定 | 環境変数 `GLOSSARY_SERVER_DB`（既定 `/data/glossary-server.db`）・`GLOSSARY_SERVER_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
-| 外へのつながり | 今は無い。書く操作（提案・承認）を足す版から、IdP（公開鍵を取る）と authzdesk（権限を訊く）につなぐ。読む操作は、どこにもつながない |
+| 設定 | 環境変数 `GLOSSARY_SERVER_DB`（既定 `/data/glossary-server.db`）・`GLOSSARY_SERVER_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。書く口（token の確かめと権限の判定）の設定は [身元と権限（書く口）](access.md)。書かなければ、読む口だけで起きる |
+| 外へのつながり | token の要る操作の時だけ、IdP（公開鍵を取る）と authzdesk（権限を訊く）につなぐ。読む操作は、どこにもつながない。起きる時にも、どこにもつながない |
 
 ## container ランタイム
 
