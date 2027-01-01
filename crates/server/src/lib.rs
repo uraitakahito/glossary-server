@@ -4,6 +4,7 @@
 //! 画面は持たない（glossary-view が API を読んで描く）。
 //! 読む操作と、取り込み（[`import`]）・控え（[`hand`]）のほかに、token の要る操作（[`gate`] を通る）を持つ:
 //! token の主体を返す操作・用語集を作る操作・提案と決め（[`proposals`]）。
+//! AI のメンバーが用語を読み、提案を出す MCP の口（[`mcp`]。`/mcp`）も、同じ守りの層の後ろに載せる。
 mod authz;
 mod caller;
 pub mod config;
@@ -16,6 +17,7 @@ mod guard;
 mod hand;
 mod identity;
 pub mod import;
+mod mcp;
 mod page;
 mod proposals;
 mod terms;
@@ -83,10 +85,13 @@ pub fn app_with(db: Arc<Db>, gate: Arc<Gate>, timeout: Duration) -> Router {
         .reject_proposal(with_gate!(proposals::reject_proposal))
         .build()
         .expect("どの操作にも handler がある");
-    hand::routes(db.clone())
+    let api = hand::routes(db.clone())
         .fallback_service(Generated::new(generated))
         // token を取り出すだけ（確かめるのは、token の要る操作の handler）。
-        .layer(middleware::from_fn(gate::bearer))
+        .layer(middleware::from_fn(gate::bearer));
+    // MCP の口の道具は、同じ process の中で上の API を呼ぶ。
+    api.clone()
+        .route_service("/mcp", mcp::service(api))
         .layer(middleware::from_fn(guard::limit))
         .layer(middleware::from_fn_with_state(timeout, guard::timeout))
         .layer(middleware::from_fn(guard::guard))
