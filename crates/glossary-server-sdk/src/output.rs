@@ -33,6 +33,209 @@ impl GetHealthOutput {
         crate::output::get_health_output::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListGlossariesOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub glossaries: ::std::vec::Vec<crate::model::Glossary>,
+    /// 次のページが在る時だけ。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListGlossariesOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn glossaries(&self) -> &[crate::model::Glossary] {
+        use std::ops::Deref;
+        self.glossaries.deref()
+    }
+    /// 次のページが在る時だけ。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl ListGlossariesOutput {
+    /// Creates a new builder-style object to manufacture [`ListGlossariesOutput`](crate::output::ListGlossariesOutput).
+    pub fn builder() -> crate::output::list_glossaries_output::Builder {
+        crate::output::list_glossaries_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetGlossaryOutput {
+    /// 用語集。
+    pub glossary: crate::model::Glossary,
+}
+impl GetGlossaryOutput {
+    /// 用語集。
+    pub fn glossary(&self) -> &crate::model::Glossary {
+        &self.glossary
+    }
+}
+impl GetGlossaryOutput {
+    /// Creates a new builder-style object to manufacture [`GetGlossaryOutput`](crate::output::GetGlossaryOutput).
+    pub fn builder() -> crate::output::get_glossary_output::Builder {
+        crate::output::get_glossary_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListGlossaryRevisionsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub revisions: ::std::vec::Vec<crate::model::GlossaryRevision>,
+    /// 次のページが在る時だけ。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListGlossaryRevisionsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn revisions(&self) -> &[crate::model::GlossaryRevision] {
+        use std::ops::Deref;
+        self.revisions.deref()
+    }
+    /// 次のページが在る時だけ。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl ListGlossaryRevisionsOutput {
+    /// Creates a new builder-style object to manufacture [`ListGlossaryRevisionsOutput`](crate::output::ListGlossaryRevisionsOutput).
+    pub fn builder() -> crate::output::list_glossary_revisions_output::Builder {
+        crate::output::list_glossary_revisions_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListTermsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub terms: ::std::vec::Vec<crate::model::Term>,
+    /// 次のページが在る時だけ。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListTermsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn terms(&self) -> &[crate::model::Term] {
+        use std::ops::Deref;
+        self.terms.deref()
+    }
+    /// 次のページが在る時だけ。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl ListTermsOutput {
+    /// Creates a new builder-style object to manufacture [`ListTermsOutput`](crate::output::ListTermsOutput).
+    pub fn builder() -> crate::output::list_terms_output::Builder {
+        crate::output::list_terms_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetTermOutput {
+    /// 用語（今の承認された版）。
+    pub term: crate::model::Term,
+}
+impl GetTermOutput {
+    /// 用語（今の承認された版）。
+    pub fn term(&self) -> &crate::model::Term {
+        &self.term
+    }
+}
+impl GetTermOutput {
+    /// Creates a new builder-style object to manufacture [`GetTermOutput`](crate::output::GetTermOutput).
+    pub fn builder() -> crate::output::get_term_output::Builder {
+        crate::output::get_term_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListTermRevisionsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub revisions: ::std::vec::Vec<crate::model::TermRevision>,
+    /// 次のページが在る時だけ。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListTermRevisionsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn revisions(&self) -> &[crate::model::TermRevision] {
+        use std::ops::Deref;
+        self.revisions.deref()
+    }
+    /// 次のページが在る時だけ。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl ListTermRevisionsOutput {
+    /// Creates a new builder-style object to manufacture [`ListTermRevisionsOutput`](crate::output::ListTermRevisionsOutput).
+    pub fn builder() -> crate::output::list_term_revisions_output::Builder {
+        crate::output::list_term_revisions_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetTermRevisionOutput {
+    /// 用語の版 1 つ。
+    pub revision: crate::model::TermRevision,
+}
+impl GetTermRevisionOutput {
+    /// 用語の版 1 つ。
+    pub fn revision(&self) -> &crate::model::TermRevision {
+        &self.revision
+    }
+}
+impl GetTermRevisionOutput {
+    /// Creates a new builder-style object to manufacture [`GetTermRevisionOutput`](crate::output::GetTermRevisionOutput).
+    pub fn builder() -> crate::output::get_term_revision_output::Builder {
+        crate::output::get_term_revision_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct SearchTermsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub terms: ::std::vec::Vec<crate::model::Term>,
+    /// 次のページが在る時だけ。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl SearchTermsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn terms(&self) -> &[crate::model::Term] {
+        use std::ops::Deref;
+        self.terms.deref()
+    }
+    /// 次のページが在る時だけ。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl SearchTermsOutput {
+    /// Creates a new builder-style object to manufacture [`SearchTermsOutput`](crate::output::SearchTermsOutput).
+    pub fn builder() -> crate::output::search_terms_output::Builder {
+        crate::output::search_terms_output::Builder::default()
+    }
+}
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
 pub mod get_health_output {
 
@@ -110,6 +313,475 @@ pub mod get_health_output {
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
                 version: self.version.ok_or(ConstraintViolation::MissingVersion)?,
                 now: self.now.ok_or(ConstraintViolation::MissingNow)?,
+            })
+        }
+    }
+}
+/// See [`ListGlossariesOutput`](crate::output::ListGlossariesOutput).
+pub mod list_glossaries_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossaries` was not provided but it is required when building `ListGlossariesOutput`.
+        MissingGlossaries,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossaries => write!(f, "`glossaries` was not provided but it is required when building `ListGlossariesOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListGlossariesOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListGlossariesOutput`](crate::output::ListGlossariesOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossaries: ::std::option::Option<::std::vec::Vec<crate::model::Glossary>>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn glossaries(mut self, input: ::std::vec::Vec<crate::model::Glossary>) -> Self {
+            self.glossaries = Some(input);
+            self
+        }
+        /// 次のページが在る時だけ。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListGlossariesOutput`](crate::output::ListGlossariesOutput).
+        ///
+        /// The builder fails to construct a [`ListGlossariesOutput`](crate::output::ListGlossariesOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ListGlossariesOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListGlossariesOutput, ConstraintViolation> {
+            Ok(crate::output::ListGlossariesOutput {
+                glossaries: self
+                    .glossaries
+                    .ok_or(ConstraintViolation::MissingGlossaries)?,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`GetGlossaryOutput`](crate::output::GetGlossaryOutput).
+pub mod get_glossary_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `glossary` was not provided but it is required when building `GetGlossaryOutput`.
+        MissingGlossary,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGlossary => write!(f, "`glossary` was not provided but it is required when building `GetGlossaryOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetGlossaryOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetGlossaryOutput`](crate::output::GetGlossaryOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) glossary: ::std::option::Option<crate::model::Glossary>,
+    }
+    impl Builder {
+        /// 用語集。
+        pub fn glossary(mut self, input: crate::model::Glossary) -> Self {
+            self.glossary = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetGlossaryOutput`](crate::output::GetGlossaryOutput).
+        ///
+        /// The builder fails to construct a [`GetGlossaryOutput`](crate::output::GetGlossaryOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetGlossaryOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetGlossaryOutput, ConstraintViolation> {
+            Ok(crate::output::GetGlossaryOutput {
+                glossary: self.glossary.ok_or(ConstraintViolation::MissingGlossary)?,
+            })
+        }
+    }
+}
+/// See [`ListGlossaryRevisionsOutput`](crate::output::ListGlossaryRevisionsOutput).
+pub mod list_glossary_revisions_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `revisions` was not provided but it is required when building `ListGlossaryRevisionsOutput`.
+        MissingRevisions,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingRevisions => write!(f, "`revisions` was not provided but it is required when building `ListGlossaryRevisionsOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListGlossaryRevisionsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListGlossaryRevisionsOutput`](crate::output::ListGlossaryRevisionsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) revisions:
+            ::std::option::Option<::std::vec::Vec<crate::model::GlossaryRevision>>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn revisions(mut self, input: ::std::vec::Vec<crate::model::GlossaryRevision>) -> Self {
+            self.revisions = Some(input);
+            self
+        }
+        /// 次のページが在る時だけ。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListGlossaryRevisionsOutput`](crate::output::ListGlossaryRevisionsOutput).
+        ///
+        /// The builder fails to construct a [`ListGlossaryRevisionsOutput`](crate::output::ListGlossaryRevisionsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(
+            self,
+        ) -> Result<crate::output::ListGlossaryRevisionsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListGlossaryRevisionsOutput, ConstraintViolation> {
+            Ok(crate::output::ListGlossaryRevisionsOutput {
+                revisions: self
+                    .revisions
+                    .ok_or(ConstraintViolation::MissingRevisions)?,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`ListTermsOutput`](crate::output::ListTermsOutput).
+pub mod list_terms_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `terms` was not provided but it is required when building `ListTermsOutput`.
+        MissingTerms,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingTerms => write!(
+                    f,
+                    "`terms` was not provided but it is required when building `ListTermsOutput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListTermsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListTermsOutput`](crate::output::ListTermsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) terms: ::std::option::Option<::std::vec::Vec<crate::model::Term>>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn terms(mut self, input: ::std::vec::Vec<crate::model::Term>) -> Self {
+            self.terms = Some(input);
+            self
+        }
+        /// 次のページが在る時だけ。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListTermsOutput`](crate::output::ListTermsOutput).
+        ///
+        /// The builder fails to construct a [`ListTermsOutput`](crate::output::ListTermsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ListTermsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListTermsOutput, ConstraintViolation> {
+            Ok(crate::output::ListTermsOutput {
+                terms: self.terms.ok_or(ConstraintViolation::MissingTerms)?,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`GetTermOutput`](crate::output::GetTermOutput).
+pub mod get_term_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `term` was not provided but it is required when building `GetTermOutput`.
+        MissingTerm,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingTerm => write!(
+                    f,
+                    "`term` was not provided but it is required when building `GetTermOutput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetTermOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetTermOutput`](crate::output::GetTermOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) term: ::std::option::Option<crate::model::Term>,
+    }
+    impl Builder {
+        /// 用語（今の承認された版）。
+        pub fn term(mut self, input: crate::model::Term) -> Self {
+            self.term = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetTermOutput`](crate::output::GetTermOutput).
+        ///
+        /// The builder fails to construct a [`GetTermOutput`](crate::output::GetTermOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetTermOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetTermOutput, ConstraintViolation> {
+            Ok(crate::output::GetTermOutput {
+                term: self.term.ok_or(ConstraintViolation::MissingTerm)?,
+            })
+        }
+    }
+}
+/// See [`ListTermRevisionsOutput`](crate::output::ListTermRevisionsOutput).
+pub mod list_term_revisions_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `revisions` was not provided but it is required when building `ListTermRevisionsOutput`.
+        MissingRevisions,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingRevisions => write!(f, "`revisions` was not provided but it is required when building `ListTermRevisionsOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListTermRevisionsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListTermRevisionsOutput`](crate::output::ListTermRevisionsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) revisions: ::std::option::Option<::std::vec::Vec<crate::model::TermRevision>>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn revisions(mut self, input: ::std::vec::Vec<crate::model::TermRevision>) -> Self {
+            self.revisions = Some(input);
+            self
+        }
+        /// 次のページが在る時だけ。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListTermRevisionsOutput`](crate::output::ListTermRevisionsOutput).
+        ///
+        /// The builder fails to construct a [`ListTermRevisionsOutput`](crate::output::ListTermRevisionsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ListTermRevisionsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListTermRevisionsOutput, ConstraintViolation> {
+            Ok(crate::output::ListTermRevisionsOutput {
+                revisions: self
+                    .revisions
+                    .ok_or(ConstraintViolation::MissingRevisions)?,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`GetTermRevisionOutput`](crate::output::GetTermRevisionOutput).
+pub mod get_term_revision_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `revision` was not provided but it is required when building `GetTermRevisionOutput`.
+        MissingRevision,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingRevision => write!(f, "`revision` was not provided but it is required when building `GetTermRevisionOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetTermRevisionOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetTermRevisionOutput`](crate::output::GetTermRevisionOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) revision: ::std::option::Option<crate::model::TermRevision>,
+    }
+    impl Builder {
+        /// 用語の版 1 つ。
+        pub fn revision(mut self, input: crate::model::TermRevision) -> Self {
+            self.revision = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetTermRevisionOutput`](crate::output::GetTermRevisionOutput).
+        ///
+        /// The builder fails to construct a [`GetTermRevisionOutput`](crate::output::GetTermRevisionOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetTermRevisionOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetTermRevisionOutput, ConstraintViolation> {
+            Ok(crate::output::GetTermRevisionOutput {
+                revision: self.revision.ok_or(ConstraintViolation::MissingRevision)?,
+            })
+        }
+    }
+}
+/// See [`SearchTermsOutput`](crate::output::SearchTermsOutput).
+pub mod search_terms_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `terms` was not provided but it is required when building `SearchTermsOutput`.
+        MissingTerms,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingTerms => write!(
+                    f,
+                    "`terms` was not provided but it is required when building `SearchTermsOutput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::SearchTermsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`SearchTermsOutput`](crate::output::SearchTermsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) terms: ::std::option::Option<::std::vec::Vec<crate::model::Term>>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn terms(mut self, input: ::std::vec::Vec<crate::model::Term>) -> Self {
+            self.terms = Some(input);
+            self
+        }
+        /// 次のページが在る時だけ。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`SearchTermsOutput`](crate::output::SearchTermsOutput).
+        ///
+        /// The builder fails to construct a [`SearchTermsOutput`](crate::output::SearchTermsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::SearchTermsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::SearchTermsOutput, ConstraintViolation> {
+            Ok(crate::output::SearchTermsOutput {
+                terms: self.terms.ok_or(ConstraintViolation::MissingTerms)?,
+                next_token: self.next_token,
             })
         }
     }

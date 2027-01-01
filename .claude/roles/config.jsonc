@@ -18,6 +18,10 @@
         "run": ["cargo", "test", "--locked"],
       },
       {
+        "name": "check-sql",
+        "run": ["ci/check-sql.sh"],
+      },
+      {
         "name": "check-migrations",
         "run": ["ci/check-migrations.sh"],
       },

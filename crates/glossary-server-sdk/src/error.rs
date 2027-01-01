@@ -80,6 +80,862 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetHealth
     }
 }
 
+/// Error type for the `ListGlossaries` operation.
+/// Each variant represents an error that can occur for the `ListGlossaries` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListGlossariesError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for ListGlossariesError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListGlossariesError::ValidationException(_inner) => _inner.fmt(f),
+            ListGlossariesError::Forbidden(_inner) => _inner.fmt(f),
+            ListGlossariesError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            ListGlossariesError::InternalError(_inner) => _inner.fmt(f),
+            ListGlossariesError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListGlossariesError {
+    /// Returns `true` if the error kind is `ListGlossariesError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListGlossariesError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ListGlossariesError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListGlossariesError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListGlossariesError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListGlossariesError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `ListGlossariesError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListGlossariesError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListGlossariesError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListGlossariesError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListGlossariesError::ValidationException(_inner) => _inner.name(),
+            ListGlossariesError::Forbidden(_inner) => _inner.name(),
+            ListGlossariesError::PayloadTooLarge(_inner) => _inner.name(),
+            ListGlossariesError::InternalError(_inner) => _inner.name(),
+            ListGlossariesError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListGlossariesError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListGlossariesError::ValidationException(_inner) => Some(_inner),
+            ListGlossariesError::Forbidden(_inner) => Some(_inner),
+            ListGlossariesError::PayloadTooLarge(_inner) => Some(_inner),
+            ListGlossariesError::InternalError(_inner) => Some(_inner),
+            ListGlossariesError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListGlossariesError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListGlossariesError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListGlossariesError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListGlossariesError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListGlossariesError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListGlossariesError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ListGlossariesError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ListGlossariesError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListGlossariesError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListGlossariesError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `GetGlossary` operation.
+/// Each variant represents an error that can occur for the `GetGlossary` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetGlossaryError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for GetGlossaryError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetGlossaryError::ValidationException(_inner) => _inner.fmt(f),
+            GetGlossaryError::NotFound(_inner) => _inner.fmt(f),
+            GetGlossaryError::Forbidden(_inner) => _inner.fmt(f),
+            GetGlossaryError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            GetGlossaryError::InternalError(_inner) => _inner.fmt(f),
+            GetGlossaryError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetGlossaryError {
+    /// Returns `true` if the error kind is `GetGlossaryError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetGlossaryError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `GetGlossaryError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, GetGlossaryError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `GetGlossaryError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetGlossaryError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetGlossaryError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetGlossaryError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `GetGlossaryError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetGlossaryError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetGlossaryError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetGlossaryError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetGlossaryError::ValidationException(_inner) => _inner.name(),
+            GetGlossaryError::NotFound(_inner) => _inner.name(),
+            GetGlossaryError::Forbidden(_inner) => _inner.name(),
+            GetGlossaryError::PayloadTooLarge(_inner) => _inner.name(),
+            GetGlossaryError::InternalError(_inner) => _inner.name(),
+            GetGlossaryError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetGlossaryError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetGlossaryError::ValidationException(_inner) => Some(_inner),
+            GetGlossaryError::NotFound(_inner) => Some(_inner),
+            GetGlossaryError::Forbidden(_inner) => Some(_inner),
+            GetGlossaryError::PayloadTooLarge(_inner) => Some(_inner),
+            GetGlossaryError::InternalError(_inner) => Some(_inner),
+            GetGlossaryError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetGlossaryError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetGlossaryError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::GetGlossaryError {
+    fn from(variant: crate::error::NotFound) -> crate::error::GetGlossaryError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetGlossaryError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetGlossaryError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetGlossaryError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetGlossaryError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetGlossaryError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetGlossaryError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetGlossaryError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetGlossaryError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `ListGlossaryRevisions` operation.
+/// Each variant represents an error that can occur for the `ListGlossaryRevisions` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListGlossaryRevisionsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for ListGlossaryRevisionsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListGlossaryRevisionsError::ValidationException(_inner) => _inner.fmt(f),
+            ListGlossaryRevisionsError::NotFound(_inner) => _inner.fmt(f),
+            ListGlossaryRevisionsError::Forbidden(_inner) => _inner.fmt(f),
+            ListGlossaryRevisionsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            ListGlossaryRevisionsError::InternalError(_inner) => _inner.fmt(f),
+            ListGlossaryRevisionsError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListGlossaryRevisionsError {
+    /// Returns `true` if the error kind is `ListGlossaryRevisionsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListGlossaryRevisionsError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ListGlossaryRevisionsError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, ListGlossaryRevisionsError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `ListGlossaryRevisionsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListGlossaryRevisionsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListGlossaryRevisionsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListGlossaryRevisionsError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `ListGlossaryRevisionsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListGlossaryRevisionsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListGlossaryRevisionsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListGlossaryRevisionsError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListGlossaryRevisionsError::ValidationException(_inner) => _inner.name(),
+            ListGlossaryRevisionsError::NotFound(_inner) => _inner.name(),
+            ListGlossaryRevisionsError::Forbidden(_inner) => _inner.name(),
+            ListGlossaryRevisionsError::PayloadTooLarge(_inner) => _inner.name(),
+            ListGlossaryRevisionsError::InternalError(_inner) => _inner.name(),
+            ListGlossaryRevisionsError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListGlossaryRevisionsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListGlossaryRevisionsError::ValidationException(_inner) => Some(_inner),
+            ListGlossaryRevisionsError::NotFound(_inner) => Some(_inner),
+            ListGlossaryRevisionsError::Forbidden(_inner) => Some(_inner),
+            ListGlossaryRevisionsError::PayloadTooLarge(_inner) => Some(_inner),
+            ListGlossaryRevisionsError::InternalError(_inner) => Some(_inner),
+            ListGlossaryRevisionsError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::ListGlossaryRevisionsError
+{
+    fn from(
+        variant: crate::error::ValidationException,
+    ) -> crate::error::ListGlossaryRevisionsError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::ListGlossaryRevisionsError {
+    fn from(variant: crate::error::NotFound) -> crate::error::ListGlossaryRevisionsError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListGlossaryRevisionsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListGlossaryRevisionsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge>
+    for crate::error::ListGlossaryRevisionsError
+{
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListGlossaryRevisionsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError>
+    for crate::error::ListGlossaryRevisionsError
+{
+    fn from(variant: crate::error::InternalError) -> crate::error::ListGlossaryRevisionsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListGlossaryRevisionsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListGlossaryRevisionsError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `ListTerms` operation.
+/// Each variant represents an error that can occur for the `ListTerms` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListTermsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for ListTermsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListTermsError::ValidationException(_inner) => _inner.fmt(f),
+            ListTermsError::NotFound(_inner) => _inner.fmt(f),
+            ListTermsError::Forbidden(_inner) => _inner.fmt(f),
+            ListTermsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            ListTermsError::InternalError(_inner) => _inner.fmt(f),
+            ListTermsError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListTermsError {
+    /// Returns `true` if the error kind is `ListTermsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListTermsError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ListTermsError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, ListTermsError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `ListTermsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListTermsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListTermsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListTermsError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `ListTermsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListTermsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListTermsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListTermsError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListTermsError::ValidationException(_inner) => _inner.name(),
+            ListTermsError::NotFound(_inner) => _inner.name(),
+            ListTermsError::Forbidden(_inner) => _inner.name(),
+            ListTermsError::PayloadTooLarge(_inner) => _inner.name(),
+            ListTermsError::InternalError(_inner) => _inner.name(),
+            ListTermsError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListTermsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListTermsError::ValidationException(_inner) => Some(_inner),
+            ListTermsError::NotFound(_inner) => Some(_inner),
+            ListTermsError::Forbidden(_inner) => Some(_inner),
+            ListTermsError::PayloadTooLarge(_inner) => Some(_inner),
+            ListTermsError::InternalError(_inner) => Some(_inner),
+            ListTermsError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListTermsError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListTermsError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::ListTermsError {
+    fn from(variant: crate::error::NotFound) -> crate::error::ListTermsError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListTermsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListTermsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListTermsError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListTermsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ListTermsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ListTermsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListTermsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListTermsError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `GetTerm` operation.
+/// Each variant represents an error that can occur for the `GetTerm` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetTermError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for GetTermError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetTermError::ValidationException(_inner) => _inner.fmt(f),
+            GetTermError::NotFound(_inner) => _inner.fmt(f),
+            GetTermError::Forbidden(_inner) => _inner.fmt(f),
+            GetTermError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            GetTermError::InternalError(_inner) => _inner.fmt(f),
+            GetTermError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetTermError {
+    /// Returns `true` if the error kind is `GetTermError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetTermError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `GetTermError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, GetTermError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `GetTermError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetTermError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetTermError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetTermError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `GetTermError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetTermError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetTermError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetTermError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetTermError::ValidationException(_inner) => _inner.name(),
+            GetTermError::NotFound(_inner) => _inner.name(),
+            GetTermError::Forbidden(_inner) => _inner.name(),
+            GetTermError::PayloadTooLarge(_inner) => _inner.name(),
+            GetTermError::InternalError(_inner) => _inner.name(),
+            GetTermError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetTermError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetTermError::ValidationException(_inner) => Some(_inner),
+            GetTermError::NotFound(_inner) => Some(_inner),
+            GetTermError::Forbidden(_inner) => Some(_inner),
+            GetTermError::PayloadTooLarge(_inner) => Some(_inner),
+            GetTermError::InternalError(_inner) => Some(_inner),
+            GetTermError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetTermError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetTermError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::GetTermError {
+    fn from(variant: crate::error::NotFound) -> crate::error::GetTermError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetTermError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetTermError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetTermError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetTermError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetTermError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetTermError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetTermError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetTermError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `ListTermRevisions` operation.
+/// Each variant represents an error that can occur for the `ListTermRevisions` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListTermRevisionsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for ListTermRevisionsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListTermRevisionsError::ValidationException(_inner) => _inner.fmt(f),
+            ListTermRevisionsError::NotFound(_inner) => _inner.fmt(f),
+            ListTermRevisionsError::Forbidden(_inner) => _inner.fmt(f),
+            ListTermRevisionsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            ListTermRevisionsError::InternalError(_inner) => _inner.fmt(f),
+            ListTermRevisionsError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListTermRevisionsError {
+    /// Returns `true` if the error kind is `ListTermRevisionsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListTermRevisionsError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ListTermRevisionsError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, ListTermRevisionsError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `ListTermRevisionsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListTermRevisionsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListTermRevisionsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListTermRevisionsError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `ListTermRevisionsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListTermRevisionsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListTermRevisionsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListTermRevisionsError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListTermRevisionsError::ValidationException(_inner) => _inner.name(),
+            ListTermRevisionsError::NotFound(_inner) => _inner.name(),
+            ListTermRevisionsError::Forbidden(_inner) => _inner.name(),
+            ListTermRevisionsError::PayloadTooLarge(_inner) => _inner.name(),
+            ListTermRevisionsError::InternalError(_inner) => _inner.name(),
+            ListTermRevisionsError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListTermRevisionsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListTermRevisionsError::ValidationException(_inner) => Some(_inner),
+            ListTermRevisionsError::NotFound(_inner) => Some(_inner),
+            ListTermRevisionsError::Forbidden(_inner) => Some(_inner),
+            ListTermRevisionsError::PayloadTooLarge(_inner) => Some(_inner),
+            ListTermRevisionsError::InternalError(_inner) => Some(_inner),
+            ListTermRevisionsError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::ListTermRevisionsError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListTermRevisionsError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::ListTermRevisionsError {
+    fn from(variant: crate::error::NotFound) -> crate::error::ListTermRevisionsError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListTermRevisionsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListTermRevisionsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListTermRevisionsError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListTermRevisionsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ListTermRevisionsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ListTermRevisionsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListTermRevisionsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListTermRevisionsError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `GetTermRevision` operation.
+/// Each variant represents an error that can occur for the `GetTermRevision` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetTermRevisionError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 名指した用語集・用語・版が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for GetTermRevisionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetTermRevisionError::ValidationException(_inner) => _inner.fmt(f),
+            GetTermRevisionError::NotFound(_inner) => _inner.fmt(f),
+            GetTermRevisionError::Forbidden(_inner) => _inner.fmt(f),
+            GetTermRevisionError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            GetTermRevisionError::InternalError(_inner) => _inner.fmt(f),
+            GetTermRevisionError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetTermRevisionError {
+    /// Returns `true` if the error kind is `GetTermRevisionError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetTermRevisionError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `GetTermRevisionError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, GetTermRevisionError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `GetTermRevisionError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetTermRevisionError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetTermRevisionError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetTermRevisionError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `GetTermRevisionError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetTermRevisionError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetTermRevisionError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetTermRevisionError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetTermRevisionError::ValidationException(_inner) => _inner.name(),
+            GetTermRevisionError::NotFound(_inner) => _inner.name(),
+            GetTermRevisionError::Forbidden(_inner) => _inner.name(),
+            GetTermRevisionError::PayloadTooLarge(_inner) => _inner.name(),
+            GetTermRevisionError::InternalError(_inner) => _inner.name(),
+            GetTermRevisionError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetTermRevisionError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetTermRevisionError::ValidationException(_inner) => Some(_inner),
+            GetTermRevisionError::NotFound(_inner) => Some(_inner),
+            GetTermRevisionError::Forbidden(_inner) => Some(_inner),
+            GetTermRevisionError::PayloadTooLarge(_inner) => Some(_inner),
+            GetTermRevisionError::InternalError(_inner) => Some(_inner),
+            GetTermRevisionError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::GetTermRevisionError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetTermRevisionError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::GetTermRevisionError {
+    fn from(variant: crate::error::NotFound) -> crate::error::GetTermRevisionError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetTermRevisionError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetTermRevisionError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetTermRevisionError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetTermRevisionError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetTermRevisionError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetTermRevisionError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetTermRevisionError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetTermRevisionError {
+        Self::Unavailable(variant)
+    }
+}
+
+/// Error type for the `SearchTerms` operation.
+/// Each variant represents an error that can occur for the `SearchTerms` operation.
+#[derive(::std::fmt::Debug)]
+pub enum SearchTermsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+}
+impl ::std::fmt::Display for SearchTermsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            SearchTermsError::ValidationException(_inner) => _inner.fmt(f),
+            SearchTermsError::Forbidden(_inner) => _inner.fmt(f),
+            SearchTermsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            SearchTermsError::InternalError(_inner) => _inner.fmt(f),
+            SearchTermsError::Unavailable(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl SearchTermsError {
+    /// Returns `true` if the error kind is `SearchTermsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, SearchTermsError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `SearchTermsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, SearchTermsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `SearchTermsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, SearchTermsError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `SearchTermsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, SearchTermsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `SearchTermsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, SearchTermsError::Unavailable(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            SearchTermsError::ValidationException(_inner) => _inner.name(),
+            SearchTermsError::Forbidden(_inner) => _inner.name(),
+            SearchTermsError::PayloadTooLarge(_inner) => _inner.name(),
+            SearchTermsError::InternalError(_inner) => _inner.name(),
+            SearchTermsError::Unavailable(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for SearchTermsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            SearchTermsError::ValidationException(_inner) => Some(_inner),
+            SearchTermsError::Forbidden(_inner) => Some(_inner),
+            SearchTermsError::PayloadTooLarge(_inner) => Some(_inner),
+            SearchTermsError::InternalError(_inner) => Some(_inner),
+            SearchTermsError::Unavailable(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::SearchTermsError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::SearchTermsError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::SearchTermsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::SearchTermsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::SearchTermsError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::SearchTermsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::SearchTermsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::SearchTermsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::SearchTermsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::SearchTermsError {
+        Self::Unavailable(variant)
+    }
+}
+
 /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -225,6 +1081,86 @@ impl Unavailable {
     /// Creates a new builder-style object to manufacture [`Unavailable`](crate::error::Unavailable).
     pub fn builder() -> crate::error::unavailable::Builder {
         crate::error::unavailable::Builder::default()
+    }
+}
+
+/// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ValidationException {
+    /// A summary of the validation failure.
+    pub message: ::std::string::String,
+    /// A list of specific failures encountered while validating the input. A member can appear in this list more than once if it failed to satisfy multiple constraints.
+    pub field_list: ::std::option::Option<::std::vec::Vec<crate::model::ValidationExceptionField>>,
+}
+impl ValidationException {
+    /// A list of specific failures encountered while validating the input. A member can appear in this list more than once if it failed to satisfy multiple constraints.
+    pub fn field_list(&self) -> ::std::option::Option<&[crate::model::ValidationExceptionField]> {
+        self.field_list.as_deref()
+    }
+}
+impl ValidationException {
+    /// Returns the error message.
+    pub fn message(&self) -> &str {
+        &self.message
+    }
+    #[doc(hidden)]
+    /// Returns the error name.
+    pub fn name(&self) -> &'static str {
+        "ValidationException"
+    }
+}
+impl ::std::fmt::Display for ValidationException {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        ::std::write!(f, "ValidationException")?;
+        {
+            ::std::write!(f, ": {}", &self.message)?;
+        }
+        Ok(())
+    }
+}
+impl ::std::error::Error for ValidationException {}
+impl ValidationException {
+    /// Creates a new builder-style object to manufacture [`ValidationException`](crate::error::ValidationException).
+    pub fn builder() -> crate::error::validation_exception::Builder {
+        crate::error::validation_exception::Builder::default()
+    }
+}
+
+/// 名指した用語集・用語・版が無い。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct NotFound {
+    #[allow(missing_docs)] // documentation missing in model
+    pub message: ::std::string::String,
+}
+impl NotFound {
+    /// Returns the error message.
+    pub fn message(&self) -> &str {
+        &self.message
+    }
+    #[doc(hidden)]
+    /// Returns the error name.
+    pub fn name(&self) -> &'static str {
+        "NotFound"
+    }
+}
+impl ::std::fmt::Display for NotFound {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        ::std::write!(f, "NotFound")?;
+        {
+            ::std::write!(f, ": {}", &self.message)?;
+        }
+        Ok(())
+    }
+}
+impl ::std::error::Error for NotFound {}
+impl NotFound {
+    /// Creates a new builder-style object to manufacture [`NotFound`](crate::error::NotFound).
+    pub fn builder() -> crate::error::not_found::Builder {
+        crate::error::not_found::Builder::default()
     }
 }
 /// See [`Forbidden`](crate::error::Forbidden).
@@ -442,6 +1378,124 @@ pub mod unavailable {
             self,
         ) -> Result<crate::error::Unavailable, ConstraintViolation> {
             Ok(crate::error::Unavailable {
+                message: self.message.ok_or(ConstraintViolation::MissingMessage)?,
+            })
+        }
+    }
+}
+/// See [`ValidationException`](crate::error::ValidationException).
+pub mod validation_exception {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `message` was not provided but it is required when building `ValidationException`.
+        MissingMessage,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingMessage => write!(f, "`message` was not provided but it is required when building `ValidationException`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::error::ValidationException {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ValidationException`](crate::error::ValidationException).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) message: ::std::option::Option<::std::string::String>,
+        pub(crate) field_list:
+            ::std::option::Option<::std::vec::Vec<crate::model::ValidationExceptionField>>,
+    }
+    impl Builder {
+        /// A summary of the validation failure.
+        pub fn message(mut self, input: ::std::string::String) -> Self {
+            self.message = Some(input);
+            self
+        }
+        /// A list of specific failures encountered while validating the input. A member can appear in this list more than once if it failed to satisfy multiple constraints.
+        pub fn field_list(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<crate::model::ValidationExceptionField>>,
+        ) -> Self {
+            self.field_list = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ValidationException`](crate::error::ValidationException).
+        ///
+        /// The builder fails to construct a [`ValidationException`](crate::error::ValidationException) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::error::ValidationException, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::error::ValidationException, ConstraintViolation> {
+            Ok(crate::error::ValidationException {
+                message: self.message.ok_or(ConstraintViolation::MissingMessage)?,
+                field_list: self.field_list,
+            })
+        }
+    }
+}
+/// See [`NotFound`](crate::error::NotFound).
+pub mod not_found {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `message` was not provided but it is required when building `NotFound`.
+        MissingMessage,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingMessage => write!(
+                    f,
+                    "`message` was not provided but it is required when building `NotFound`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::error::NotFound {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`NotFound`](crate::error::NotFound).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) message: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn message(mut self, input: ::std::string::String) -> Self {
+            self.message = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`NotFound`](crate::error::NotFound).
+        ///
+        /// The builder fails to construct a [`NotFound`](crate::error::NotFound) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::error::NotFound, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::error::NotFound, ConstraintViolation> {
+            Ok(crate::error::NotFound {
                 message: self.message.ok_or(ConstraintViolation::MissingMessage)?,
             })
         }

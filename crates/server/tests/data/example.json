@@ -1,0 +1,34 @@
+[
+  {
+    "fullyQualifiedName": "example.alpha-term",
+    "name": "alpha-term",
+    "displayName": "見本の用語 A",
+    "status": "Approved",
+    "version": "0.3",
+    "synonyms": [
+      "見本 A",
+      "First Sample"
+    ],
+    "description": "作り物の説明。\n\n2 段落目は [見本の用語](#example.sample-term) を指す。"
+  },
+  {
+    "fullyQualifiedName": "example.beta-term",
+    "name": "beta-term",
+    "displayName": "Beta",
+    "status": "Approved",
+    "version": "2.0",
+    "synonyms": [],
+    "description": "二つ目の作り物の説明。探す字 NEEDLE を持つ。"
+  },
+  {
+    "fullyQualifiedName": "example.sample-term",
+    "name": "sample-term",
+    "displayName": "見本の用語",
+    "status": "Approved",
+    "version": "1.2",
+    "synonyms": [
+      "見本"
+    ],
+    "description": "三つ目の作り物の説明。"
+  }
+]

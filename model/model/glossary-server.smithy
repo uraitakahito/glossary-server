@@ -2,16 +2,19 @@ $version: "2"
 
 // glossary-server の API の定義。server の骨（crates/glossary-server-sdk/）を、ここから ci/gen.sh で作る。
 // 呼ぶ側（CLI・画面）の client も、この定義から作る（画面は release の tag の定義から）。
-// 用語集と用語の操作は、後の段で足す。
+// 今在るのは読む操作だけ。書く操作（提案・承認）は、後の段で足す。
 namespace dev.glossaryserver
 
 use aws.protocols#restJson1
 use smithy.test#httpRequestTests
 use smithy.test#httpResponseTests
+use smithy.framework#ValidationException
 
 /// 用語集の正本を持つサーバー。
 ///
 /// - URL は `http://127.0.0.1:8815/`。
+/// - 読む口に出るのは、承認された文だけ。用語の版は小数 1 桁の字（`0.3`・`2.0`）で、承認 1 つごとに 0.1 上がる。
+/// - 一覧は `maxResults`（1〜100。既定 50）と `nextToken` でページを送る。`nextToken` は、同じ絞りの前の答えの物を渡す（読めなければ 400）。
 /// - 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。
 /// - 本文を読めない時は、どの操作も 400（型は `SerializationException`）。
 /// - 本文は 4 MiB まで（413）。5 秒で答えられなければ 503。
@@ -22,6 +25,14 @@ service GlossaryServer {
     version: "2027-01-01"
     operations: [
         GetHealth
+        ListGlossaries
+        GetGlossary
+        ListGlossaryRevisions
+        ListTerms
+        GetTerm
+        ListTermRevisions
+        GetTermRevision
+        SearchTerms
     ]
     errors: [
         Forbidden
@@ -37,6 +48,169 @@ service GlossaryServer {
 @timestampFormat("date-time")
 timestamp DateTime
 
+/// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
+@pattern("^[a-z0-9][a-z0-9-]{0,62}$")
+string GlossaryName
+
+/// 用語の名（用語集の中で 1 つ。形は用語集の名と同じ。docs の見出しの id になる）。
+@pattern("^[a-z0-9][a-z0-9-]{0,62}$")
+string TermName
+
+/// 用語の FQN（`<用語集の名>.<用語の名>`）。
+@pattern("^[a-z0-9][a-z0-9-]{0,62}\\.[a-z0-9][a-z0-9-]{0,62}$")
+string TermFqn
+
+/// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+@pattern("^(0|[1-9][0-9]{0,7})\\.[0-9]$")
+string TermVersion
+
+/// 表示名。
+@length(min: 1, max: 200)
+string DisplayName
+
+/// 説明（Markdown）。
+@length(max: 100000)
+string Description
+
+/// 別名 1 つ。
+@length(min: 1, max: 200)
+string Synonym
+
+/// 別名の並び。
+@length(max: 50)
+list Synonyms {
+    member: Synonym
+}
+
+/// 用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。
+@pattern("^Approved$")
+string TermStatus
+
+/// 版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
+@pattern("^(import|create|proposal)$")
+string RevisionSource
+
+/// 用語集の版の番号（1 から）。
+@range(min: 1)
+integer GlossaryRevisionNumber
+
+/// 1 ページの数。
+@range(min: 1, max: 100)
+integer MaxResults
+
+/// 次のページの印。
+@length(min: 1, max: 200)
+string NextToken
+
+/// 探す字。
+@length(min: 1, max: 200)
+string SearchQuery
+
+/// 用語集。
+structure Glossary {
+    @required
+    name: GlossaryName
+
+    @required
+    displayName: DisplayName
+
+    @required
+    description: Description
+
+    /// 今の版の番号。
+    @required
+    revision: GlossaryRevisionNumber
+
+    /// 今の版になった時刻。
+    @required
+    updatedAt: DateTime
+}
+
+list Glossaries {
+    member: Glossary
+}
+
+/// 用語集の版（表示名と説明の履歴）。
+structure GlossaryRevision {
+    @required
+    glossary: GlossaryName
+
+    @required
+    revision: GlossaryRevisionNumber
+
+    @required
+    displayName: DisplayName
+
+    @required
+    description: Description
+
+    @required
+    source: RevisionSource
+
+    @required
+    createdAt: DateTime
+}
+
+list GlossaryRevisions {
+    member: GlossaryRevision
+}
+
+/// 用語の欄（今の用語と、版の履歴に共通）。
+@mixin
+structure TermFields {
+    @required
+    fullyQualifiedName: TermFqn
+
+    @required
+    glossary: GlossaryName
+
+    @required
+    name: TermName
+
+    @required
+    displayName: DisplayName
+
+    @required
+    description: Description
+
+    @required
+    synonyms: Synonyms
+
+    @required
+    status: TermStatus
+
+    @required
+    version: TermVersion
+}
+
+/// 用語（今の承認された版）。
+structure Term with [TermFields] {
+    /// 今の版になった時刻。
+    @required
+    updatedAt: DateTime
+}
+
+list Terms {
+    member: Term
+}
+
+/// 用語の版 1 つ。
+structure TermRevision with [TermFields] {
+    /// 消した版か（消した用語は、今の用語の一覧に出ない。戻すと、次の版で `false` になる）。
+    @required
+    deleted: Boolean
+
+    @required
+    source: RevisionSource
+
+    @required
+    createdAt: DateTime
+}
+
+list TermRevisions {
+    member: TermRevision
+}
+
 // ---- 誤り ----
 
 /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -51,6 +225,14 @@ structure Forbidden {
 @error("client")
 @httpError(413)
 structure PayloadTooLarge {
+    @required
+    message: String
+}
+
+/// 名指した用語集・用語・版が無い。
+@error("client")
+@httpError(404)
+structure NotFound {
     @required
     message: String
 }
@@ -117,4 +299,295 @@ operation GetHealth {
         @required
         now: DateTime
     }
+}
+
+// ---- 用語集 ----
+
+/// 用語集の一覧（名の順）。
+@readonly
+@http(method: "GET", uri: "/api/glossaries")
+@paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "glossaries")
+@httpRequestTests([
+    {
+        id: "GlossaryServerListGlossariesRequest"
+        documentation: "ページの数を付ける"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/glossaries"
+        queryParams: ["maxResults=10"]
+        params: { maxResults: 10 }
+    }
+])
+@tags(["用語集"])
+operation ListGlossaries {
+    input := {
+        @httpQuery("maxResults")
+        maxResults: MaxResults
+
+        @httpQuery("nextToken")
+        nextToken: NextToken
+    }
+
+    output := {
+        @required
+        glossaries: Glossaries
+
+        /// 次のページが在る時だけ。
+        nextToken: NextToken
+    }
+
+    errors: [
+        ValidationException
+    ]
+}
+
+/// 用語集 1 つ。
+@readonly
+@http(method: "GET", uri: "/api/glossaries/{glossary}")
+@tags(["用語集"])
+operation GetGlossary {
+    input := {
+        @required
+        @httpLabel
+        glossary: GlossaryName
+    }
+
+    output := {
+        @required
+        glossary: Glossary
+    }
+
+    errors: [
+        ValidationException
+        NotFound
+    ]
+}
+
+/// 用語集の版の履歴（新しい順）。
+@readonly
+@http(method: "GET", uri: "/api/glossaries/{glossary}/revisions")
+@paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "revisions")
+@tags(["用語集"])
+operation ListGlossaryRevisions {
+    input := {
+        @required
+        @httpLabel
+        glossary: GlossaryName
+
+        @httpQuery("maxResults")
+        maxResults: MaxResults
+
+        @httpQuery("nextToken")
+        nextToken: NextToken
+    }
+
+    output := {
+        @required
+        revisions: GlossaryRevisions
+
+        /// 次のページが在る時だけ。
+        nextToken: NextToken
+    }
+
+    errors: [
+        ValidationException
+        NotFound
+    ]
+}
+
+// ---- 用語 ----
+
+/// 用語集の用語の一覧（名の順。消した用語は出ない）。
+@readonly
+@http(method: "GET", uri: "/api/glossaries/{glossary}/terms")
+@paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "terms")
+@httpRequestTests([
+    {
+        id: "GlossaryServerListTermsRequest"
+        documentation: "用語集を名指し、ページの数を付ける"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/glossaries/example/terms"
+        queryParams: ["maxResults=10"]
+        params: { glossary: "example", maxResults: 10 }
+    }
+])
+@tags(["用語"])
+operation ListTerms {
+    input := {
+        @required
+        @httpLabel
+        glossary: GlossaryName
+
+        @httpQuery("maxResults")
+        maxResults: MaxResults
+
+        @httpQuery("nextToken")
+        nextToken: NextToken
+    }
+
+    output := {
+        @required
+        terms: Terms
+
+        /// 次のページが在る時だけ。
+        nextToken: NextToken
+    }
+
+    errors: [
+        ValidationException
+        NotFound
+    ]
+}
+
+/// 用語 1 つ（今の承認された版）。消した用語は 404。
+@readonly
+@http(method: "GET", uri: "/api/glossaries/{glossary}/terms/{term}")
+@httpResponseTests([
+    {
+        id: "GlossaryServerGetTermResponse"
+        documentation: "用語の欄と版の字を返す"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"term":{"fullyQualifiedName":"example.sample-term","glossary":"example","name":"sample-term","displayName":"見本の用語","description":"作り物の説明。","synonyms":["見本"],"status":"Approved","version":"0.3","updatedAt":"2026-12-26T00:00:00Z"}}"""
+        bodyMediaType: "application/json"
+        params: {
+            term: {
+                fullyQualifiedName: "example.sample-term"
+                glossary: "example"
+                name: "sample-term"
+                displayName: "見本の用語"
+                description: "作り物の説明。"
+                synonyms: ["見本"]
+                status: "Approved"
+                version: "0.3"
+                updatedAt: 1798243200
+            }
+        }
+    }
+])
+@tags(["用語"])
+operation GetTerm {
+    input := {
+        @required
+        @httpLabel
+        glossary: GlossaryName
+
+        @required
+        @httpLabel
+        term: TermName
+    }
+
+    output := {
+        @required
+        term: Term
+    }
+
+    errors: [
+        ValidationException
+        NotFound
+    ]
+}
+
+/// 用語の版の履歴（新しい順。消した版も出る）。
+@readonly
+@http(method: "GET", uri: "/api/glossaries/{glossary}/terms/{term}/revisions")
+@paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "revisions")
+@tags(["用語"])
+operation ListTermRevisions {
+    input := {
+        @required
+        @httpLabel
+        glossary: GlossaryName
+
+        @required
+        @httpLabel
+        term: TermName
+
+        @httpQuery("maxResults")
+        maxResults: MaxResults
+
+        @httpQuery("nextToken")
+        nextToken: NextToken
+    }
+
+    output := {
+        @required
+        revisions: TermRevisions
+
+        /// 次のページが在る時だけ。
+        nextToken: NextToken
+    }
+
+    errors: [
+        ValidationException
+        NotFound
+    ]
+}
+
+/// 用語の版 1 つ。
+@readonly
+@http(method: "GET", uri: "/api/glossaries/{glossary}/terms/{term}/revisions/{version}")
+@tags(["用語"])
+operation GetTermRevision {
+    input := {
+        @required
+        @httpLabel
+        glossary: GlossaryName
+
+        @required
+        @httpLabel
+        term: TermName
+
+        @required
+        @httpLabel
+        version: TermVersion
+    }
+
+    output := {
+        @required
+        revision: TermRevision
+    }
+
+    errors: [
+        ValidationException
+        NotFound
+    ]
+}
+
+/// 用語を探す。`q` の字を、名・表示名・別名・説明のどれかに含む用語（英字は大文字・小文字を問わない）を、FQN の順に返す。
+/// `glossary` を付けると、その用語集の中だけを探す。消した用語は出ない。
+@readonly
+@http(method: "GET", uri: "/api/terms")
+@paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "terms")
+@tags(["用語"])
+operation SearchTerms {
+    input := {
+        @required
+        @httpQuery("q")
+        q: SearchQuery
+
+        @httpQuery("glossary")
+        glossary: GlossaryName
+
+        @httpQuery("maxResults")
+        maxResults: MaxResults
+
+        @httpQuery("nextToken")
+        nextToken: NextToken
+    }
+
+    output := {
+        @required
+        terms: Terms
+
+        /// 次のページが在る時だけ。
+        nextToken: NextToken
+    }
+
+    errors: [
+        ValidationException
+    ]
 }

@@ -13,17 +13,22 @@ name = "glossary-server"
 path = "src/main.rs"
 
 [dependencies]
+glossary_core = { path = "../core" }
 glossary_server_sdk = { path = "../glossary-server-sdk" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
 aws-smithy-types = "1.9.4"
 bytes = "1"
 http-body = "1"
 http-body-util = "0.1"
+# 取り込む file（用語の並びの JSON）を読むため。
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # SQL は動く時に組む形（query・query_as）だけを使う。macros は、移行の SQL を埋め込む migrate!() のため。
 sqlx = { version = "0.9.1", default-features = false, features = ["sqlite", "runtime-tokio", "macros", "migrate"] }
 # fs は、DB の file を 600 で作る・直すため。
-tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "signal", "time", "fs"] }
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "signal", "time", "fs", "io-util", "io-std"] }
+# 控えの file を、読みながら送るため。
+tokio-util = { version = "0.7", default-features = false, features = ["io"] }
 tower = { version = "0.5", features = ["util"] }
 # 問い合わせごとの記録（method・path・status・かかった時間）。本文は記録しない。
 tower-http = { version = "0.7", default-features = false, features = ["trace"] }
