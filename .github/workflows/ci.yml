@@ -119,16 +119,17 @@ jobs:
         run: ci/check-image.sh glossary-server:ci
       - name: 空の image の中で起き、断るべき物を断り、止めて起こし直せるか
         run: ci/smoke-image.sh glossary-server:ci
-      # 出した版（最新の release）の image が書いた volume を、この image が開けるか。release がまだ無ければ飛ばす。
+      # 出した版（最新の release）の image が書いた volume を、この image が開けるか。
+      # 前の版の名を読めなければ落とす（GitHub の不調などで、この確かめが黙って抜けないように。release は v0.1.0 から在る）。
       # 前の版の image は公開の ghcr.io から取る（認証は要らない）。release の名を読むのに、読むだけの token を gh に渡す。
       - name: 出した版の volume を、この image が開けるか
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          previous=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
+          previous=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
           if [ -z "$previous" ]; then
-            echo "出した版が無いので飛ばす"
-            exit 0
+            echo "NG: 最新の release の名を読めない" >&2
+            exit 1
           fi
           ci/upgrade-image.sh glossary-server:ci "ghcr.io/$GITHUB_REPOSITORY:$previous"
   advisories:

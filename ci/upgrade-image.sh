@@ -51,10 +51,11 @@ curl -fsS "$url/api/glossaries/example/terms" >"$tmp/upgrade-before.json"
 "$runtime" run -d --name "$name" -p "127.0.0.1:$port:8080" -v "$name-data:/data" "$new"
 up | tee "$tmp/upgrade-new.json"
 jq -e '.status == "ok"' "$tmp/upgrade-new.json" >/dev/null
-# 前の版が書いた用語を、同じ中身（名・版・文）で返す。
+# 前の版が書いた用語を、同じ中身で返す（比べるのは、取り込んだ 7 欄。新しい版が答えに足した欄では落とさない）。
+fields='[.terms[] | {fullyQualifiedName, name, displayName, status, version, synonyms, description}]'
 curl -fsS "$url/api/glossaries/example/terms" >"$tmp/upgrade-after.json"
 jq -e '[.terms[].name] == ["alpha-term", "beta-term", "sample-term"]' "$tmp/upgrade-after.json" >/dev/null
-if ! diff <(jq -S . "$tmp/upgrade-before.json") <(jq -S . "$tmp/upgrade-after.json"); then
+if ! diff <(jq -S "$fields" "$tmp/upgrade-before.json") <(jq -S "$fields" "$tmp/upgrade-after.json"); then
   echo "NG: 前の版が書いた用語が、新しい image で同じに読めない" >&2
   exit 1
 fi
