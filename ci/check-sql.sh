@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rust の source と移行の SQL に、行を書き替える・消す SQL と、守りの trigger を外す・表を消す SQL が無いかを見る（用語集・用語の版・提案・決めの表は足すだけ。DB の trigger も断る。
+# Rust の source と移行の SQL に、行を書き替える・消す SQL と、守りの trigger を外す・表を消す SQL が無いかを見る（用語集・用語のバージョン・提案・決めの表は足すだけ。DB の trigger も断る。
 # 書き替えてよい表 meta にも、今は足すだけで書く）。
 # 見る形（大文字と小文字は問わない・改行をまたいでも見る）:
 #   update [or <語>] <表> set ・ delete from ・ insert or replace ・ replace into ・ do update ・ drop trigger ・ drop table

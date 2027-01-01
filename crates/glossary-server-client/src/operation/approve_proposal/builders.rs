@@ -22,7 +22,7 @@ impl crate::operation::approve_proposal::builders::ApproveProposalInputBuilder {
 }
 /// Fluent builder constructing a request to `ApproveProposal`.
 ///
-/// 提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語の版は 0.1 上がり、作った用語は 0.1）。 - **提案を出した者は承認できない**（403）。同じ発行元の同じ `sub` でも、同じ利用者の名でも断る。 - もとにした版が今の版でなければ 409（出し直す）。 - 同じ者がもう承認してあれば、その提案を返す。ほかの決めが在れば 409。
+/// 提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語のバージョンは 0.1 上がり、作った用語は 0.1）。 - **提案を出した者は承認できない**（403）。同じ発行元の同じ `sub` でも、同じ利用者の名でも断る。 - もとにしたバージョンが今のバージョンでなければ 409（出し直す）。 - 同じ者がもう承認してあれば、その提案を返す。ほかの決めが在れば 409。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ApproveProposalFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

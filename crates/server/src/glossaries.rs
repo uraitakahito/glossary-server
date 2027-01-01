@@ -1,4 +1,4 @@
-//! 用語集を読む操作と、作る操作。今の用語集は、いちばん新しい版（`glossary_revisions`）の表示名と説明を持つ。
+//! 用語集を読む操作と、作る操作。今の用語集は、いちばん新しいバージョン（`glossary_revisions`）の表示名と説明を持つ。
 //! 表示名と説明を直すのは提案（[`crate::proposals`]）で、ここには無い。
 use std::sync::Arc;
 
@@ -21,7 +21,7 @@ use crate::errors::Failure;
 use crate::gate::{Bearer, Gate};
 use crate::page;
 
-/// 今の用語集の列（用語集と、そのいちばん新しい版）。
+/// 今の用語集の列（用語集と、そのいちばん新しいバージョン）。
 macro_rules! current {
     () => {
         "select g.name, r.revision, r.display_name, r.description, r.created_at \
@@ -127,7 +127,7 @@ pub async fn list_glossary_revisions(
     input: ListGlossaryRevisionsInput,
 ) -> Result<ListGlossaryRevisionsOutput, ListGlossaryRevisionsError> {
     const OP: &str = "ListGlossaryRevisions";
-    // 印は、前のページの最後の版の番号（新しい順なので、次はそれより小さい版）。
+    // 印は、前のページの最後のバージョンの番号（新しい順なので、次はそれより小さいバージョン）。
     let before = page::token(input.next_token.as_deref(), |token| {
         token.parse::<i64>().ok().filter(|n| *n >= 1)
     })?;

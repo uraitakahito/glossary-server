@@ -144,11 +144,11 @@ impl ListTermsOutput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GetTermOutput {
-    /// 用語（今の承認された版）。
+    /// 用語（今の承認されたバージョン）。
     pub term: crate::model::Term,
 }
 impl GetTermOutput {
-    /// 用語（今の承認された版）。
+    /// 用語（今の承認されたバージョン）。
     pub fn term(&self) -> &crate::model::Term {
         &self.term
     }
@@ -193,11 +193,11 @@ impl ListTermRevisionsOutput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GetTermRevisionOutput {
-    /// 用語の版 1 つ。
+    /// 用語のバージョン 1 つ。
     pub revision: crate::model::TermRevision,
 }
 impl GetTermRevisionOutput {
-    /// 用語の版 1 つ。
+    /// 用語のバージョン 1 つ。
     pub fn revision(&self) -> &crate::model::TermRevision {
         &self.revision
     }
@@ -793,7 +793,7 @@ pub mod get_term_output {
         pub(crate) term: ::std::option::Option<crate::model::Term>,
     }
     impl Builder {
-        /// 用語（今の承認された版）。
+        /// 用語（今の承認されたバージョン）。
         pub fn term(mut self, input: crate::model::Term) -> Self {
             self.term = Some(input);
             self
@@ -906,7 +906,7 @@ pub mod get_term_revision_output {
         pub(crate) revision: ::std::option::Option<crate::model::TermRevision>,
     }
     impl Builder {
-        /// 用語の版 1 つ。
+        /// 用語のバージョン 1 つ。
         pub fn revision(mut self, input: crate::model::TermRevision) -> Self {
             self.revision = Some(input);
             self

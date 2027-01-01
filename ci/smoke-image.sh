@@ -56,7 +56,7 @@ done
 head -c $((4 * 1024 * 1024 + 1)) /dev/zero >"$tmp/large.bin"
 test "$(code -X POST -H 'Content-Type: application/json' --data-binary "@$tmp/large.bin" "$url/healthz")" = 413
 rm -f "$tmp/large.bin"
-# 作り物の用語集を取り込む（動いたままの container の中で副命令を打ち、file は標準入力で渡す）。読む口から、同じ版で読める。
+# 作り物の用語集を取り込む（動いたままの container の中で副命令を打ち、file は標準入力で渡す）。読む口から、同じバージョンで読める。
 docker exec -i "$name" /glossary-server import --glossary example --display-name '見本の用語集' - <"$terms"
 curl -fsS "$url/api/glossaries/example/terms/sample-term" >"$tmp/term.json"
 jq -e '.term.fullyQualifiedName == "example.sample-term" and .term.version == "1.2" and .term.status == "Approved"' "$tmp/term.json" >/dev/null

@@ -22,7 +22,7 @@ impl crate::operation::put_proposal::builders::PutProposalInputBuilder {
 }
 /// Fluent builder constructing a request to `PutProposal`.
 ///
-/// 提案を出す。その用語集の `can_edit` が要る。提案だけでは、読む口の文は替わらない。 - id は呼ぶ側が決める。同じ id・同じ中身・同じ主体の送り直しは、初めの提案を返す。同じ id の別の提案は 409。 - 種類ごとに要る欄が違う（欄の説明）。合わなければ 400。 - 今の状態と合わなければ 409: もとにした版が今の版でない・作る用語がもう在る（消した用語は `term_restore` で戻す）・ 直す／消す用語が無い・戻す用語が消えていない。
+/// 提案を出す。その用語集の `can_edit` が要る。提案だけでは、読む口の文は替わらない。 - id は呼ぶ側が決める。同じ id・同じ中身・同じ主体の送り直しは、初めの提案を返す。同じ id の別の提案は 409。 - 種類ごとに要る欄が違う（欄の説明）。合わなければ 400。 - 今の状態と合わなければ 409: もとにしたバージョンが今のバージョンでない・作る用語がもう在る（消した用語は `term_restore` で戻す）・ 直す／消す用語が無い・戻す用語が消えていない。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutProposalFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -157,31 +157,31 @@ impl PutProposalFluentBuilder {
     pub fn get_term(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_term()
     }
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub fn base_version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.base_version(input.into());
         self
     }
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub fn set_base_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_base_version(input);
         self
     }
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub fn get_base_version(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_base_version()
     }
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub fn base_revision(mut self, input: i32) -> Self {
         self.inner = self.inner.base_revision(input);
         self
     }
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub fn set_base_revision(mut self, input: ::std::option::Option<i32>) -> Self {
         self.inner = self.inner.set_base_revision(input);
         self
     }
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub fn get_base_revision(&self) -> &::std::option::Option<i32> {
         self.inner.get_base_revision()
     }

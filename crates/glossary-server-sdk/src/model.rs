@@ -249,9 +249,9 @@ pub struct Glossary {
     pub display_name: ::std::string::String,
     /// 説明（Markdown）。
     pub description: ::std::string::String,
-    /// 今の版の番号。
+    /// 今のバージョンの番号。
     pub revision: i32,
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     pub updated_at: ::aws_smithy_types::DateTime,
 }
 impl Glossary {
@@ -270,11 +270,11 @@ impl Glossary {
         use std::ops::Deref;
         self.description.deref()
     }
-    /// 今の版の番号。
+    /// 今のバージョンの番号。
     pub fn revision(&self) -> i32 {
         self.revision
     }
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     pub fn updated_at(&self) -> &::aws_smithy_types::DateTime {
         &self.updated_at
     }
@@ -382,7 +382,7 @@ mod test_term_name {
     }
 }
 
-/// 用語（今の承認された版）。
+/// 用語（今の承認されたバージョン）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
@@ -399,11 +399,11 @@ pub struct Term {
     pub description: ::std::string::String,
     /// 別名の並び。
     pub synonyms: ::std::vec::Vec<::std::string::String>,
-    /// 用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。
+    /// 用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。
     pub status: ::std::string::String,
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub version: ::std::string::String,
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     pub updated_at: ::aws_smithy_types::DateTime,
 }
 impl Term {
@@ -437,17 +437,17 @@ impl Term {
         use std::ops::Deref;
         self.synonyms.deref()
     }
-    /// 用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。
+    /// 用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。
     pub fn status(&self) -> &str {
         use std::ops::Deref;
         self.status.deref()
     }
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
     }
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     pub fn updated_at(&self) -> &::aws_smithy_types::DateTime {
         &self.updated_at
     }
@@ -459,7 +459,7 @@ impl Term {
     }
 }
 
-/// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+/// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`TermVersion::try_from`] to construct values of this type.
@@ -555,7 +555,7 @@ mod test_term_version {
     }
 }
 
-/// 用語の版 1 つ。
+/// 用語のバージョン 1 つ。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
@@ -572,13 +572,13 @@ pub struct TermRevision {
     pub description: ::std::string::String,
     /// 別名の並び。
     pub synonyms: ::std::vec::Vec<::std::string::String>,
-    /// 用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。
+    /// 用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。
     pub status: ::std::string::String,
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub version: ::std::string::String,
-    /// 消した版か（消した用語は、今の用語の一覧に出ない。戻すと、次の版で `false` になる）。
+    /// 消したバージョンか（消した用語は、今の用語の一覧に出ない。戻すと、次のバージョンで `false` になる）。
     pub deleted: bool,
-    /// 版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
+    /// バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
     pub source: ::std::string::String,
     /// 時刻（RFC 3339）。
     pub created_at: ::aws_smithy_types::DateTime,
@@ -614,21 +614,21 @@ impl TermRevision {
         use std::ops::Deref;
         self.synonyms.deref()
     }
-    /// 用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。
+    /// 用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。
     pub fn status(&self) -> &str {
         use std::ops::Deref;
         self.status.deref()
     }
-    /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+    /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
     }
-    /// 消した版か（消した用語は、今の用語の一覧に出ない。戻すと、次の版で `false` になる）。
+    /// 消したバージョンか（消した用語は、今の用語の一覧に出ない。戻すと、次のバージョンで `false` になる）。
     pub fn deleted(&self) -> bool {
         self.deleted
     }
-    /// 版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
+    /// バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
     pub fn source(&self) -> &str {
         use std::ops::Deref;
         self.source.deref()
@@ -1202,9 +1202,9 @@ pub struct Proposal {
     pub kind: crate::model::ProposalKind,
     /// 用語の名。`glossary_update` では書かない。ほかでは要る。
     pub term: ::std::option::Option<::std::string::String>,
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub base_version: ::std::option::Option<::std::string::String>,
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub base_revision: ::std::option::Option<i32>,
     /// 提案する表示名。`term_create`・`term_update`・`glossary_update` で要る。
     pub display_name: ::std::option::Option<::std::string::String>,
@@ -1241,11 +1241,11 @@ impl Proposal {
     pub fn term(&self) -> ::std::option::Option<&str> {
         self.term.as_deref()
     }
-    /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+    /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
     pub fn base_version(&self) -> ::std::option::Option<&str> {
         self.base_version.as_deref()
     }
-    /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+    /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
     pub fn base_revision(&self) -> ::std::option::Option<i32> {
         self.base_revision
     }
@@ -1315,7 +1315,7 @@ pub enum ProposalKind {
     GlossaryUpdate,
     /// 用語を作る。
     TermCreate,
-    /// 用語を消す（読む口から消える。版の履歴には残る）。
+    /// 用語を消す（読む口から消える。バージョンの履歴には残る）。
     TermDelete,
     /// 消した用語を戻す（消す前の文で）。
     TermRestore,
@@ -1422,7 +1422,7 @@ impl ::std::convert::From<::std::string::String>
     }
 }
 
-/// 用語集の版の番号（1 から）。
+/// 用語集のバージョンの番号（1 から）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`GlossaryRevisionNumber::try_from`] to construct values of this type.
@@ -1729,20 +1729,20 @@ impl ValidationExceptionField {
     }
 }
 
-/// 用語集の版（表示名と説明の履歴）。
+/// 用語集のバージョン（表示名と説明の履歴）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GlossaryRevision {
     /// 用語集の名（英小文字・数字・`-`。頭は英小文字か数字。63 字まで）。
     pub glossary: ::std::string::String,
-    /// 用語集の版の番号（1 から）。
+    /// 用語集のバージョンの番号（1 から）。
     pub revision: i32,
     /// 表示名。
     pub display_name: ::std::string::String,
     /// 説明（Markdown）。
     pub description: ::std::string::String,
-    /// 版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
+    /// バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
     pub source: ::std::string::String,
     /// 時刻（RFC 3339）。
     pub created_at: ::aws_smithy_types::DateTime,
@@ -1753,7 +1753,7 @@ impl GlossaryRevision {
         use std::ops::Deref;
         self.glossary.deref()
     }
-    /// 用語集の版の番号（1 から）。
+    /// 用語集のバージョンの番号（1 から）。
     pub fn revision(&self) -> i32 {
         self.revision
     }
@@ -1767,7 +1767,7 @@ impl GlossaryRevision {
         use std::ops::Deref;
         self.description.deref()
     }
-    /// 版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
+    /// バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
     pub fn source(&self) -> &str {
         use std::ops::Deref;
         self.source.deref()
@@ -1880,7 +1880,7 @@ mod test_term_fqn {
     }
 }
 
-/// 用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。
+/// 用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`TermStatus::try_from`] to construct values of this type.
@@ -1976,7 +1976,7 @@ mod test_term_status {
     }
 }
 
-/// 版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
+/// バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`RevisionSource::try_from`] to construct values of this type.
@@ -2153,9 +2153,9 @@ pub struct Decision {
     pub decider: crate::model::Actor,
     /// 提案の訳・決めの添え書き。
     pub comment: ::std::option::Option<::std::string::String>,
-    /// 承認でできた用語の版。
+    /// 承認でできた用語のバージョン。
     pub result_version: ::std::option::Option<::std::string::String>,
-    /// 承認でできた用語集の版の番号。
+    /// 承認でできた用語集のバージョンの番号。
     pub result_revision: ::std::option::Option<i32>,
     /// 時刻（RFC 3339）。
     pub created_at: ::aws_smithy_types::DateTime,
@@ -2173,11 +2173,11 @@ impl Decision {
     pub fn comment(&self) -> ::std::option::Option<&str> {
         self.comment.as_deref()
     }
-    /// 承認でできた用語の版。
+    /// 承認でできた用語のバージョン。
     pub fn result_version(&self) -> ::std::option::Option<&str> {
         self.result_version.as_deref()
     }
-    /// 承認でできた用語集の版の番号。
+    /// 承認でできた用語集のバージョンの番号。
     pub fn result_revision(&self) -> ::std::option::Option<i32> {
         self.result_revision
     }
@@ -2448,12 +2448,12 @@ pub mod glossary {
             self.description = Some(input);
             self
         }
-        /// 今の版の番号。
+        /// 今のバージョンの番号。
         pub fn revision(mut self, input: i32) -> Self {
             self.revision = Some(input);
             self
         }
-        /// 今の版になった時刻。
+        /// 今のバージョンになった時刻。
         pub fn updated_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
             self.updated_at = Some(input);
             self
@@ -2616,17 +2616,17 @@ pub mod term {
             self.synonyms = Some(input);
             self
         }
-        /// 用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。
+        /// 用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。
         pub fn status(mut self, input: ::std::string::String) -> Self {
             self.status = Some(input);
             self
         }
-        /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+        /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
         pub fn version(mut self, input: ::std::string::String) -> Self {
             self.version = Some(input);
             self
         }
-        /// 今の版になった時刻。
+        /// 今のバージョンになった時刻。
         pub fn updated_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
             self.updated_at = Some(input);
             self
@@ -2803,22 +2803,22 @@ pub mod term_revision {
             self.synonyms = Some(input);
             self
         }
-        /// 用語の状態。読む口に出るのは承認された版だけなので、いつも `Approved`。
+        /// 用語の状態。読む口に出るのは承認されたバージョンだけなので、いつも `Approved`。
         pub fn status(mut self, input: ::std::string::String) -> Self {
             self.status = Some(input);
             self
         }
-        /// 用語の版（小数 1 桁。`0.3`・`2.0`）。
+        /// 用語のバージョン（小数 1 桁。`0.3`・`2.0`）。
         pub fn version(mut self, input: ::std::string::String) -> Self {
             self.version = Some(input);
             self
         }
-        /// 消した版か（消した用語は、今の用語の一覧に出ない。戻すと、次の版で `false` になる）。
+        /// 消したバージョンか（消した用語は、今の用語の一覧に出ない。戻すと、次のバージョンで `false` になる）。
         pub fn deleted(mut self, input: bool) -> Self {
             self.deleted = Some(input);
             self
         }
-        /// 版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
+        /// バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
         pub fn source(mut self, input: ::std::string::String) -> Self {
             self.source = Some(input);
             self
@@ -3132,12 +3132,12 @@ pub mod proposal {
             self.term = input;
             self
         }
-        /// もとにした用語の版（今の版）。`term_update`・`term_delete`・`term_restore` で要る。承認の時に版が替わっていれば、承認できない（409）。
+        /// もとにした用語のバージョン（今のバージョン）。`term_update`・`term_delete`・`term_restore` で要る。承認の時にバージョンが替わっていれば、承認できない（409）。
         pub fn base_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.base_version = input;
             self
         }
-        /// もとにした用語集の版の番号（今の版）。`glossary_update` で要る。
+        /// もとにした用語集のバージョンの番号（今のバージョン）。`glossary_update` で要る。
         pub fn base_revision(mut self, input: ::std::option::Option<i32>) -> Self {
             self.base_revision = input;
             self
@@ -3487,7 +3487,7 @@ pub mod glossary_revision {
             self.glossary = Some(input);
             self
         }
-        /// 用語集の版の番号（1 から）。
+        /// 用語集のバージョンの番号（1 から）。
         pub fn revision(mut self, input: i32) -> Self {
             self.revision = Some(input);
             self
@@ -3502,7 +3502,7 @@ pub mod glossary_revision {
             self.description = Some(input);
             self
         }
-        /// 版の出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
+        /// バージョンの出どころ。`import` は取り込み、`create` は用語集を作った時、`proposal` は承認された提案。
         pub fn source(mut self, input: ::std::string::String) -> Self {
             self.source = Some(input);
             self
@@ -3837,7 +3837,7 @@ pub mod decision {
             self.comment = input;
             self
         }
-        /// 承認でできた用語の版。
+        /// 承認でできた用語のバージョン。
         pub fn result_version(
             mut self,
             input: ::std::option::Option<::std::string::String>,
@@ -3845,7 +3845,7 @@ pub mod decision {
             self.result_version = input;
             self
         }
-        /// 承認でできた用語集の版の番号。
+        /// 承認でできた用語集のバージョンの番号。
         pub fn result_revision(mut self, input: ::std::option::Option<i32>) -> Self {
             self.result_revision = input;
             self

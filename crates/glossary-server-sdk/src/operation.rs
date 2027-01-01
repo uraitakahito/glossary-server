@@ -819,7 +819,7 @@ impl
 #[cfg(test)]
 mod get_term_test {
 
-    /// 用語の欄と版の字を返す
+    /// 用語の欄とバージョンの字を返す
     /// Test ID: GlossaryServerGetTermResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]

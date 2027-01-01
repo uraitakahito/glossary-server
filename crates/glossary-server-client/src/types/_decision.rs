@@ -10,9 +10,9 @@ pub struct Decision {
     pub decider: crate::types::Actor,
     /// 提案の訳・決めの添え書き。
     pub comment: ::std::option::Option<::std::string::String>,
-    /// 承認でできた用語の版。
+    /// 承認でできた用語のバージョン。
     pub result_version: ::std::option::Option<::std::string::String>,
-    /// 承認でできた用語集の版の番号。
+    /// 承認でできた用語集のバージョンの番号。
     pub result_revision: ::std::option::Option<i32>,
     /// 時刻（RFC 3339）。
     pub created_at: ::aws_smithy_types::DateTime,
@@ -30,11 +30,11 @@ impl Decision {
     pub fn comment(&self) -> ::std::option::Option<&str> {
         self.comment.as_deref()
     }
-    /// 承認でできた用語の版。
+    /// 承認でできた用語のバージョン。
     pub fn result_version(&self) -> ::std::option::Option<&str> {
         self.result_version.as_deref()
     }
-    /// 承認でできた用語集の版の番号。
+    /// 承認でできた用語集のバージョンの番号。
     pub fn result_revision(&self) -> ::std::option::Option<i32> {
         self.result_revision
     }
@@ -111,7 +111,7 @@ impl DecisionBuilder {
     pub fn get_comment(&self) -> &::std::option::Option<::std::string::String> {
         &self.comment
     }
-    /// 承認でできた用語の版。
+    /// 承認でできた用語のバージョン。
     pub fn result_version(
         mut self,
         input: impl ::std::convert::Into<::std::string::String>,
@@ -119,7 +119,7 @@ impl DecisionBuilder {
         self.result_version = ::std::option::Option::Some(input.into());
         self
     }
-    /// 承認でできた用語の版。
+    /// 承認でできた用語のバージョン。
     pub fn set_result_version(
         mut self,
         input: ::std::option::Option<::std::string::String>,
@@ -127,21 +127,21 @@ impl DecisionBuilder {
         self.result_version = input;
         self
     }
-    /// 承認でできた用語の版。
+    /// 承認でできた用語のバージョン。
     pub fn get_result_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.result_version
     }
-    /// 承認でできた用語集の版の番号。
+    /// 承認でできた用語集のバージョンの番号。
     pub fn result_revision(mut self, input: i32) -> Self {
         self.result_revision = ::std::option::Option::Some(input);
         self
     }
-    /// 承認でできた用語集の版の番号。
+    /// 承認でできた用語集のバージョンの番号。
     pub fn set_result_revision(mut self, input: ::std::option::Option<i32>) -> Self {
         self.result_revision = input;
         self
     }
-    /// 承認でできた用語集の版の番号。
+    /// 承認でできた用語集のバージョンの番号。
     pub fn get_result_revision(&self) -> &::std::option::Option<i32> {
         &self.result_revision
     }

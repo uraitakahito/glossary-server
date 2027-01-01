@@ -22,7 +22,7 @@ impl crate::operation::list_glossary_revisions::builders::ListGlossaryRevisionsI
 }
 /// Fluent builder constructing a request to `ListGlossaryRevisions`.
 ///
-/// 用語集の版の履歴（新しい順）。
+/// 用語集のバージョンの履歴（新しい順）。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ListGlossaryRevisionsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

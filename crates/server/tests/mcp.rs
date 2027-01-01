@@ -362,7 +362,7 @@ async fn propose_term_は_token_が無ければ断り_在れば提案になる()
     let (_, _, body) = w.app.get("/api/proposals").await;
     assert_eq!(body["proposals"].as_array().unwrap().len(), 2, "{body}");
 
-    // 用語集を直す提案は、この道具では出せない。API の断り（欄・版）は、訳の字で返す。
+    // 用語集を直す提案は、この道具では出せない。API の断り（欄・バージョン）は、訳の字で返す。
     create["kind"] = json!("glossary_update");
     let text = refusal(&w.tool("propose_term", create, Some(&token)).await);
     assert!(text.contains("term_create"), "{text}");

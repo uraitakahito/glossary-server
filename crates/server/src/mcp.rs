@@ -116,7 +116,7 @@ fn tools() -> Vec<Tool> {
         Tool::new(
             "propose_term",
             "用語を作る・直す・消す・戻す提案を出す（token が要る）。承認されるまで、読む口の文は替わらない。\
-             直す・消す・戻す提案には、get_term で読んだ今の版を baseVersion に書く。\
+             直す・消す・戻す提案には、get_term で読んだ今のバージョンを baseVersion に書く。\
              答えを受け取れなかった時は、同じ id と同じ中身で送り直す（2 重には書かれない）",
             schema(json!({
                 "type": "object",
@@ -125,7 +125,7 @@ fn tools() -> Vec<Tool> {
                     "glossary": {"type": "string", "description": "用語集の名"},
                     "kind": {"type": "string", "enum": TERM_KINDS},
                     "term": {"type": "string", "description": "用語の名（FQN の後ろの部分）"},
-                    "baseVersion": {"type": "string", "description": "もとにした版（例 0.3）。作る提案には書かない"},
+                    "baseVersion": {"type": "string", "description": "もとにしたバージョン（例 0.3）。作る提案には書かない"},
                     "displayName": {"type": "string", "description": "表示名（作る・直す）"},
                     "description": {"type": "string", "description": "説明（作る・直す）"},
                     "synonyms": {"type": "array", "items": {"type": "string"}, "description": "別名（直す提案では必ず書く）"},

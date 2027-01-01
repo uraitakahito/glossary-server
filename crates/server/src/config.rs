@@ -214,7 +214,7 @@ mod tests {
             ("GLOSSARY_SERVER_AUTHZDESK_TENANT", "a/b/c"),
             ("GLOSSARY_SERVER_APPROVE_RELATION", "manage"),
             ("GLOSSARY_SERVER_APPROVE_RELATION", "can_"),
-            // 固めた authzdesk の定義に無い関係（authzdesk に足されたら、定義の版を上げてから書く）。
+            // 固めた authzdesk の定義に無い関係（authzdesk に足されたら、定義のバージョンを上げてから書く）。
             ("GLOSSARY_SERVER_APPROVE_RELATION", "can_approve"),
         ] {
             assert!(read(&with(&[bad])).is_err(), "{bad:?}");

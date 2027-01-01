@@ -3,13 +3,13 @@
 #[non_exhaustive]
 #[derive(::std::fmt::Debug)]
 pub enum Error {
-    /// 今の状態と合わない（もとにした版が替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
+    /// 今の状態と合わない（もとにしたバージョンが替わった・もう決めが在る・同じ id や名の別の物が在る・用語がもう在る／無い）。
     Conflict(crate::types::error::Conflict),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::types::error::Forbidden),
     /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
     InternalError(crate::types::error::InternalError),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::types::error::NotFound),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::types::error::PayloadTooLarge),

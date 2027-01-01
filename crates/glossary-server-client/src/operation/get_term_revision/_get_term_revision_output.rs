@@ -3,11 +3,11 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetTermRevisionOutput {
-    /// 用語の版 1 つ。
+    /// 用語のバージョン 1 つ。
     pub revision: crate::types::TermRevision,
 }
 impl GetTermRevisionOutput {
-    /// 用語の版 1 つ。
+    /// 用語のバージョン 1 つ。
     pub fn revision(&self) -> &crate::types::TermRevision {
         &self.revision
     }
@@ -29,13 +29,13 @@ pub struct GetTermRevisionOutputBuilder {
     pub(crate) revision: ::std::option::Option<crate::types::TermRevision>,
 }
 impl GetTermRevisionOutputBuilder {
-    /// 用語の版 1 つ。
+    /// 用語のバージョン 1 つ。
     /// This field is required.
     pub fn revision(mut self, input: crate::types::TermRevision) -> Self {
         self.revision = ::std::option::Option::Some(input);
         self
     }
-    /// 用語の版 1 つ。
+    /// 用語のバージョン 1 つ。
     pub fn set_revision(
         mut self,
         input: ::std::option::Option<crate::types::TermRevision>,
@@ -43,7 +43,7 @@ impl GetTermRevisionOutputBuilder {
         self.revision = input;
         self
     }
-    /// 用語の版 1 つ。
+    /// 用語のバージョン 1 つ。
     pub fn get_revision(&self) -> &::std::option::Option<crate::types::TermRevision> {
         &self.revision
     }

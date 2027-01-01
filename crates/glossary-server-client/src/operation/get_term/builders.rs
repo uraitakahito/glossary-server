@@ -22,7 +22,7 @@ impl crate::operation::get_term::builders::GetTermInputBuilder {
 }
 /// Fluent builder constructing a request to `GetTerm`.
 ///
-/// 用語 1 つ（今の承認された版）。消した用語は 404。
+/// 用語 1 つ（今の承認されたバージョン）。消した用語は 404。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct GetTermFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

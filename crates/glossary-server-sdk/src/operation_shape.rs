@@ -114,7 +114,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// 用語集の版の履歴（新しい順）。
+/// 用語集のバージョンの履歴（新しい順）。
 pub struct ListGlossaryRevisions;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListGlossaryRevisions {
@@ -190,7 +190,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
     }
 }
 
-/// 用語 1 つ（今の承認された版）。消した用語は 404。
+/// 用語 1 つ（今の承認されたバージョン）。消した用語は 404。
 pub struct GetTerm;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetTerm {
@@ -228,7 +228,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// 用語の版の履歴（新しい順。消した版も出る）。
+/// 用語のバージョンの履歴（新しい順。消したバージョンも出る）。
 pub struct ListTermRevisions;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListTermRevisions {
@@ -266,7 +266,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
     }
 }
 
-/// 用語の版 1 つ。
+/// 用語のバージョン 1 つ。
 pub struct GetTermRevision;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetTermRevision {
@@ -494,7 +494,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// 提案を出す。その用語集の `can_edit` が要る。提案だけでは、読む口の文は替わらない。 - id は呼ぶ側が決める。同じ id・同じ中身・同じ主体の送り直しは、初めの提案を返す。同じ id の別の提案は 409。 - 種類ごとに要る欄が違う（欄の説明）。合わなければ 400。 - 今の状態と合わなければ 409: もとにした版が今の版でない・作る用語がもう在る（消した用語は `term_restore` で戻す）・ 直す／消す用語が無い・戻す用語が消えていない。
+/// 提案を出す。その用語集の `can_edit` が要る。提案だけでは、読む口の文は替わらない。 - id は呼ぶ側が決める。同じ id・同じ中身・同じ主体の送り直しは、初めの提案を返す。同じ id の別の提案は 409。 - 種類ごとに要る欄が違う（欄の説明）。合わなければ 400。 - 今の状態と合わなければ 409: もとにしたバージョンが今のバージョンでない・作る用語がもう在る（消した用語は `term_restore` で戻す）・ 直す／消す用語が無い・戻す用語が消えていない。
 pub struct PutProposal;
 
 impl ::aws_smithy_http_server::operation::OperationShape for PutProposal {
@@ -570,7 +570,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Wit
     }
 }
 
-/// 提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語の版は 0.1 上がり、作った用語は 0.1）。 - **提案を出した者は承認できない**（403）。同じ発行元の同じ `sub` でも、同じ利用者の名でも断る。 - もとにした版が今の版でなければ 409（出し直す）。 - 同じ者がもう承認してあれば、その提案を返す。ほかの決めが在れば 409。
+/// 提案を承認する。承認の関係（設定。初めは `can_manage`）が要る。承認すると、読む口の文が替わる（用語のバージョンは 0.1 上がり、作った用語は 0.1）。 - **提案を出した者は承認できない**（403）。同じ発行元の同じ `sub` でも、同じ利用者の名でも断る。 - もとにしたバージョンが今のバージョンでなければ 409（出し直す）。 - 同じ者がもう承認してあれば、その提案を返す。ほかの決めが在れば 409。
 pub struct ApproveProposal;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ApproveProposal {

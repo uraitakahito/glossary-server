@@ -74,7 +74,7 @@
   },
   "infra": {
     // 用語集の正本を持つサーバー（glossary-server の container と、DB を置く volume。0.1.0 から）。
-    // 止めると、用語を読む口（docs への書き出し・MCP）が読めなくなる。起こす・止める・版を上げるのは「TPM に相談」
+    // 止めると、用語を読む口（docs への書き出し・MCP）が読めなくなる。起こす・止める・バージョンを上げるのは「TPM に相談」
     // （guard: tpm。DevOps Engineer メンバーだけが打てる）。volume を消すと、用語と承認の記録が戻らない。
     // container の名は glossary-server.box（同じ network の container が DNS の domain box で名で引く）。volume は glossary-server-data-v1。
     // roster の guard の当て方（roster の docs-site の設定のページの「環境の手続き」）のうち、要るところだけ:
@@ -165,7 +165,7 @@
       // start の名は、上の match で guard に守られていること（roster setup が guard と同じ当て方で見て、守りの外の名は起こさない）。
       "start": ["glossary-server.box"],
       "healthz": "http://127.0.0.1:8815/healthz",
-      // roster setup が、この container の版と、この repo の vX.Y.Z の tag の最も新しい物を比べ、古ければ注と docs のページを出す。
+      // roster setup が、この container のバージョンと、この repo の vX.Y.Z の tag の最も新しい物を比べ、古ければ注と docs のページを出す。
       "version": { "container": "glossary-server.box", "docs": "https://uraitakahito.github.io/glossary-server/run.html#バージョンを上げる" },
     },
   },

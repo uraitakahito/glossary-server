@@ -25,7 +25,7 @@ static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 /// 開いた DB。
 pub struct Db {
     read: SqlitePool,
-    /// 書く接続は 1 本だけ（書き手が 1 つなので、同時に書いても版の番号が重ならない）。
+    /// 書く接続は 1 本だけ（書き手が 1 つなので、同時に書いてもバージョンの番号が重ならない）。
     write: SqlitePool,
     path: PathBuf,
 }

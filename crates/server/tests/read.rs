@@ -43,7 +43,7 @@ impl App {
         app
     }
 
-    /// 試験が DB に直に書く接続（後の段の書く操作の代わりに、版を足す）。
+    /// 試験が DB に直に書く接続（後の段の書く操作の代わりに、バージョンを足す）。
     async fn writer(&self) -> SqlitePool {
         SqlitePoolOptions::new()
             .max_connections(1)
@@ -56,7 +56,7 @@ impl App {
             .expect("DB に繋ぐ")
     }
 
-    /// 用語 `example.sample-term` に、承認された提案からできた版を足す。
+    /// 用語 `example.sample-term` に、承認された提案からできたバージョンを足す。
     async fn add_revision(&self, version: i64, description: &str, deleted: bool) {
         let pool = self.writer().await;
         let proposal = format!("proposal-{version}");
@@ -85,7 +85,7 @@ impl App {
         .bind(&proposal)
         .execute(&pool)
         .await
-        .expect("版を足す");
+        .expect("バージョンを足す");
         pool.close().await;
     }
 }
@@ -99,7 +99,7 @@ fn names(terms: &Value) -> Vec<&str> {
         .collect()
 }
 
-/// 段の受け入れ: 取り込んだ用語を読むと、取り込んだ file の 7 欄（版の字も）がそのまま返る。
+/// 段の受け入れ: 取り込んだ用語を読むと、取り込んだ file の 7 欄（バージョンの字も）がそのまま返る。
 #[tokio::test]
 async fn imported_terms_read_back_with_the_same_fields_and_version() {
     let app = App::with_example().await;
@@ -305,7 +305,7 @@ async fn glossaries_read_with_their_latest_revision() {
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(kind.as_deref(), Some("ValidationException"));
 
-    // 版を足すと、新しい版が今の用語集になり、履歴は新しい順に並ぶ。
+    // バージョンを足すと、新しいバージョンが今の用語集になり、履歴は新しい順に並ぶ。
     let pool = app.writer().await;
     sqlx::query(
         "insert into glossary_revisions (glossary, revision, display_name, description, source, decided_by, created_at) \
@@ -313,7 +313,7 @@ async fn glossaries_read_with_their_latest_revision() {
     )
     .execute(&pool)
     .await
-    .expect("版を足す");
+    .expect("バージョンを足す");
     pool.close().await;
     let (_, _, body) = app.get("/api/glossaries/example").await;
     assert_eq!(body["glossary"]["displayName"], "見本の用語集（改）");
@@ -373,7 +373,7 @@ async fn term_lists_page_with_tokens() {
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
-/// いちばん新しい版が今の用語で、その版が消した印を持てば、用語は読む口から消える（履歴には残る）。
+/// いちばん新しいバージョンが今の用語で、そのバージョンが消した印を持てば、用語は読む口から消える（履歴には残る）。
 #[tokio::test]
 async fn newest_revision_wins_and_deleted_terms_disappear() {
     let app = App::with_example().await;
@@ -390,7 +390,7 @@ async fn newest_revision_wins_and_deleted_terms_disappear() {
     );
     assert_eq!(body["terms"][2]["version"], "1.3");
 
-    // 履歴は新しい順。前の版は、前の文のまま読める。
+    // 履歴は新しい順。前のバージョンは、前の文のまま読める。
     let uri = "/api/glossaries/example/terms/sample-term/revisions";
     let (status, _, first) = app.get(&format!("{uri}?maxResults=1")).await;
     assert_eq!(status, StatusCode::OK);
@@ -442,7 +442,7 @@ async fn newest_revision_wins_and_deleted_terms_disappear() {
         .iter()
         .map(|r| {
             (
-                r["version"].as_str().expect("版"),
+                r["version"].as_str().expect("バージョン"),
                 r["deleted"].as_bool().expect("印"),
             )
         })

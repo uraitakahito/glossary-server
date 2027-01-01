@@ -241,7 +241,7 @@ async fn サインインして_承認待ちを見て_承認する() {
         shown.contains("表示名: 変えない") && shown.contains("別名: 変えない"),
         "{shown}"
     );
-    assert!(shown.contains("もとにした版: 0.3"), "{shown}");
+    assert!(shown.contains("もとにしたバージョン: 0.3"), "{shown}");
 
     // 書く命令は、サインインの前は断る（server には送らない）。
     let refused = w.glossary(&["approve", "proposal-0001"]).await.unwrap_err();
@@ -298,7 +298,7 @@ async fn サインインして_承認待ちを見て_承認する() {
         "{out}"
     );
     assert!(
-        out.contains("決めた者: manager") && out.contains("できた版: 0.4"),
+        out.contains("決めた者: manager") && out.contains("できたバージョン: 0.4"),
         "{out}"
     );
     assert!(out.contains("添え書き: よい"), "{out}");
@@ -332,7 +332,7 @@ async fn 却下と_server_の断りを_人の字で出す() {
     let w = world().await;
     w.propose(EDITOR, "proposal-0001", "直した説明。").await;
     w.propose(EDITOR, "proposal-0002", "別の説明。").await;
-    w.propose(EDITOR, "proposal-0003", "古い版をもとにした説明。")
+    w.propose(EDITOR, "proposal-0003", "古いバージョンをもとにした説明。")
         .await;
 
     // 出した者は、自分の提案を承認できない（server が 403 で断り、その訳を出す）。
@@ -365,7 +365,7 @@ async fn 却下と_server_の断りを_人の字で出す() {
     w.glossary(&["approve", "proposal-0002"]).await.unwrap();
     let shown = w.glossary(&["show", "proposal-0003"]).await.unwrap();
     assert!(
-        shown.contains("⚠ もとにした版 0.3 は、今の版 0.4 と違う"),
+        shown.contains("⚠ もとにしたバージョン 0.3 は、今のバージョン 0.4 と違う"),
         "{shown}"
     );
     let refused = w.glossary(&["approve", "proposal-0003"]).await.unwrap_err();

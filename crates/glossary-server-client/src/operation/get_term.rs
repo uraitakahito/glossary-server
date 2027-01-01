@@ -368,7 +368,7 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
 #[cfg(test)]
 mod get_term_test {
 
-    /// 用語の欄と版の字を返す
+    /// 用語の欄とバージョンの字を返す
     /// Test ID: GlossaryServerGetTermResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -443,7 +443,7 @@ mod get_term_test {
 pub enum GetTermError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationError(crate::types::error::ValidationError),
-    /// 名指した用語集・用語・版が無い。
+    /// 名指した用語集・用語・バージョンが無い。
     NotFound(crate::types::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。 書く操作では、権限が無い・自分の提案を承認しようとした・他人の提案を取り下げようとした時にも返す。
     Forbidden(crate::types::error::Forbidden),

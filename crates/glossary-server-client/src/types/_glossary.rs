@@ -10,9 +10,9 @@ pub struct Glossary {
     pub display_name: ::std::string::String,
     /// 説明（Markdown）。
     pub description: ::std::string::String,
-    /// 今の版の番号。
+    /// 今のバージョンの番号。
     pub revision: i32,
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     pub updated_at: ::aws_smithy_types::DateTime,
 }
 impl Glossary {
@@ -31,11 +31,11 @@ impl Glossary {
         use std::ops::Deref;
         self.description.deref()
     }
-    /// 今の版の番号。
+    /// 今のバージョンの番号。
     pub fn revision(&self) -> i32 {
         self.revision
     }
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     pub fn updated_at(&self) -> &::aws_smithy_types::DateTime {
         &self.updated_at
     }
@@ -105,28 +105,28 @@ impl GlossaryBuilder {
     pub fn get_description(&self) -> &::std::option::Option<::std::string::String> {
         &self.description
     }
-    /// 今の版の番号。
+    /// 今のバージョンの番号。
     /// This field is required.
     pub fn revision(mut self, input: i32) -> Self {
         self.revision = ::std::option::Option::Some(input);
         self
     }
-    /// 今の版の番号。
+    /// 今のバージョンの番号。
     pub fn set_revision(mut self, input: ::std::option::Option<i32>) -> Self {
         self.revision = input;
         self
     }
-    /// 今の版の番号。
+    /// 今のバージョンの番号。
     pub fn get_revision(&self) -> &::std::option::Option<i32> {
         &self.revision
     }
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     /// This field is required.
     pub fn updated_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
         self.updated_at = ::std::option::Option::Some(input);
         self
     }
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     pub fn set_updated_at(
         mut self,
         input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -134,7 +134,7 @@ impl GlossaryBuilder {
         self.updated_at = input;
         self
     }
-    /// 今の版になった時刻。
+    /// 今のバージョンになった時刻。
     pub fn get_updated_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.updated_at
     }
