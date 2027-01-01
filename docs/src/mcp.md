@@ -39,7 +39,7 @@ token は、MCP の要求の `Authorization: Bearer <IdP の access token>` で�
 API と同じ守りの層が前に掛かる（[動かす](run.md)）。
 
 - `Host` が `127.0.0.1`・`localhost` の要求だけを受ける（ほかは 403）。同じ network の container からは、`http://glossary-server.box:8080/mcp` に `Host: 127.0.0.1` を付けて送る。
-- `Origin` の付いた `POST` は 403（browser の中のページからは呼ばせない）。MCP の client は `Origin` を付けない前提。
+- `Origin` の付いた `POST` は 403（browser の中のページからは呼ばせない）。Claude Code の MCP の client は `Origin` を付けない（確かめた。読む口も書く口も 403 にならない）。ほかの MCP の client は確かめていない。
 - 本文は 4 MiB まで。答えは 5 秒まで（過ぎれば 503）。
 
 ## client の設定の例
