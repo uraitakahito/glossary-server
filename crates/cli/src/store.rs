@@ -1,7 +1,7 @@
 //! サインインの控え（access token など）の file。持ち主だけが読める形（folder は 700、file は 600）で置く。
 //!
-//! 置き場は、環境変数 `GLOSSARY_TOKEN_FILE`、無ければ `$XDG_CONFIG_HOME/glossary-server/token.json`、
-//! それも無ければ `~/.config/glossary-server/token.json`。
+//! 置き場は、環境変数 `GLOSSARY_TOKEN_FILE`、無ければ `$XDG_CONFIG_HOME/glossary-server/glossary-cli-token.json`、
+//! それも無ければ `~/.config/glossary-server/glossary-cli-token.json`。
 use std::io;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -42,7 +42,7 @@ pub fn path(get: impl Fn(&str) -> Option<String>) -> Result<PathBuf, String> {
             );
         }
     };
-    Ok(base.join("glossary-server").join("token.json"))
+    Ok(base.join("glossary-server").join("glossary-cli-token.json"))
 }
 
 /// 控えを読む。file が無ければ `None`。
@@ -135,12 +135,16 @@ mod tests {
         );
         assert_eq!(
             path(env(&[("XDG_CONFIG_HOME", "/cfg"), ("HOME", "/home/a")])),
-            Ok(PathBuf::from("/cfg/glossary-server/token.json"))
+            Ok(PathBuf::from(
+                "/cfg/glossary-server/glossary-cli-token.json"
+            ))
         );
         // 空の値は、無いのと同じ。
         assert_eq!(
             path(env(&[("XDG_CONFIG_HOME", ""), ("HOME", "/home/a")])),
-            Ok(PathBuf::from("/home/a/.config/glossary-server/token.json"))
+            Ok(PathBuf::from(
+                "/home/a/.config/glossary-server/glossary-cli-token.json"
+            ))
         );
         assert!(path(env(&[])).is_err());
     }

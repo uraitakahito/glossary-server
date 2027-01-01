@@ -20,7 +20,7 @@ cargo install --locked --path crates/cli   # ~/.cargo/bin/glossary
 | `GLOSSARY_IDP_ISSUER` | `login --issuer` | IdP の issuer（server の `GLOSSARY_SERVER_OIDC_ISSUER` と同じ字） | 無い（`login` に要る） |
 | `GLOSSARY_IDP_CLIENT_ID` | `login --client-id` | CLI の app client の id（server の `GLOSSARY_SERVER_OIDC_CLIENT_IDS` に在る物） | 無い（`login` に要る） |
 | `GLOSSARY_LOGIN_PORT` | `login --port` | サインインの戻りを待つ `127.0.0.1` の口 | `8827` |
-| `GLOSSARY_TOKEN_FILE` | | サインインの控えの file | `$XDG_CONFIG_HOME/glossary-server/token.json`（無ければ `~/.config/glossary-server/token.json`） |
+| `GLOSSARY_TOKEN_FILE` | | サインインの控えの file | `$XDG_CONFIG_HOME/glossary-server/glossary-cli-token.json`（無ければ `~/.config/glossary-server/glossary-cli-token.json`） |
 | `GLOSSARY_TOKEN` | | access token。在れば、控えの代わりに使う（script のため） | 無い |
 
 ## 命令
