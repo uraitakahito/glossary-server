@@ -336,17 +336,31 @@ async fn propose_term_は_token_が無ければ断り_在れば提案になる()
     assert_eq!(listed.len(), 1);
     assert_eq!(listed[0]["id"], "proposal-0001");
 
-    // id を書かなければ、server が作る。
+    // id は呼ぶ側が決める（書かなければ断り、何も書かない）。
     let mut create = json!({
         "glossary": "example", "kind": "term_create", "term": "new-term",
         "displayName": "新しい用語", "description": "作る用語。", "reason": "足す",
     });
+    let text = refusal(&w.tool("propose_term", create.clone(), Some(&token)).await);
+    assert!(text.contains("id を書く"), "{text}");
+    create["id"] = json!("proposal-0003");
     let result = w.tool("propose_term", create.clone(), Some(&token)).await;
     assert_eq!(result["isError"], false, "{result}");
-    let id = result["structuredContent"]["proposal"]["id"]
-        .as_str()
-        .unwrap();
-    assert_eq!(id.len(), 36, "{id}");
+    assert_eq!(
+        result["structuredContent"]["proposal"]["id"],
+        "proposal-0003"
+    );
+    // 見えない字（tag の字）で運んだ字は、API の断りで返る。
+    let mut hidden = create.clone();
+    hidden["id"] = json!("proposal-0004");
+    hidden["description"] = json!("作る用語。\u{e0041}\u{e0042}");
+    let text = refusal(&w.tool("propose_term", hidden, Some(&token)).await);
+    assert!(
+        text.starts_with("400 ") && text.contains("U+E0041"),
+        "{text}"
+    );
+    let (_, _, body) = w.app.get("/api/proposals").await;
+    assert_eq!(body["proposals"].as_array().unwrap().len(), 2, "{body}");
 
     // 用語集を直す提案は、この道具では出せない。API の断り（欄・版）は、訳の字で返す。
     create["kind"] = json!("glossary_update");

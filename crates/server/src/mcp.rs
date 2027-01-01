@@ -121,7 +121,7 @@ fn tools() -> Vec<Tool> {
             schema(json!({
                 "type": "object",
                 "properties": {
-                    "id": {"type": "string", "description": "提案の id（英数字・_・- の 8〜64 字）。書かなければ作る"},
+                    "id": {"type": "string", "description": "提案の id（英数字・_・- の 8〜64 字）。呼ぶ側が決める（例 UUID）。送り直す時は同じ id"},
                     "glossary": {"type": "string", "description": "用語集の名"},
                     "kind": {"type": "string", "enum": TERM_KINDS},
                     "term": {"type": "string", "description": "用語の名（FQN の後ろの部分）"},
@@ -132,7 +132,7 @@ fn tools() -> Vec<Tool> {
                     "reason": {"type": "string", "description": "提案の訳"},
                     "note": {"type": "string", "description": "名乗り（どの session が出したか。server は確かめない）"},
                 },
-                "required": ["glossary", "kind", "term", "reason"],
+                "required": ["id", "glossary", "kind", "term", "reason"],
                 "additionalProperties": false,
             })),
         )
@@ -314,10 +314,10 @@ impl Tools {
         if !TERM_KINDS.contains(&kind) {
             return Err(format!("kind は {} のどれか", TERM_KINDS.join("・")));
         }
-        let id = match text(args, "id")? {
-            Some(id) => id.to_owned(),
-            None => uuid::Uuid::new_v4().to_string(),
-        };
+        // id は呼ぶ側が決める（server が作ると、答えを受け取れずに送り直した時に、同じ提案が 2 つできる）。
+        let id = text(args, "id")?
+            .ok_or("id を書く（提案の id。英数字・_・- の 8〜64 字。送り直す時は同じ id）")?
+            .to_owned();
         let mut body = args.clone();
         body.remove("id");
         self.call(

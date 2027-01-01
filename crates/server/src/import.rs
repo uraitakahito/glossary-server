@@ -8,6 +8,7 @@
 use std::collections::HashSet;
 
 use glossary_core::name::{Fqn, GlossaryName, TermName};
+use glossary_core::text;
 use glossary_core::version::Version;
 use serde::Deserialize;
 
@@ -130,6 +131,21 @@ fn check(glossary: &GlossaryName, entry: Entry, problems: &mut Vec<String>) -> O
             "{at}: synonyms が {SYNONYMS_MAX} 個までの、1〜{SYNONYM_MAX} 字の並びでない"
         ));
     }
+    // 読む人の見る字を違える字（書く口が断る字）は、取り込みでも受けない。
+    let mut printable = |field: &str, bad: Option<char>| {
+        if let Some(c) = bad {
+            problems.push(format!(
+                "{at}: {field} に、書けない字（U+{:04X}）が在る",
+                u32::from(c)
+            ));
+        }
+    };
+    printable("displayName", text::bad_in_line(&entry.display_name));
+    printable("description", text::bad_in_lines(&entry.description));
+    printable(
+        "synonyms",
+        entry.synonyms.iter().find_map(|s| text::bad_in_line(s)),
+    );
     if problems.len() > before {
         return None;
     }
@@ -165,6 +181,17 @@ pub async fn import(
         return Err(ImportError::Glossary(format!(
             "用語集の説明が {DESCRIPTION_MAX} 字を超える"
         )));
+    }
+    for (field, bad) in [
+        ("表示名", text::bad_in_line(display_name)),
+        ("説明", text::bad_in_lines(description)),
+    ] {
+        if let Some(c) = bad {
+            return Err(ImportError::Glossary(format!(
+                "用語集の{field}に、書けない字（U+{:04X}）が在る",
+                u32::from(c)
+            )));
+        }
     }
     let entries: Vec<Entry> = serde_json::from_slice(json).map_err(ImportError::Parse)?;
 

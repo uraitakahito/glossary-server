@@ -17,6 +17,7 @@ AI のメンバー（MCP の client）が、用語を読み、提案を出すた
 
 - 一覧（`search_terms`・`list_proposals`）は、`maxResults` と `nextToken` でページを送る（API と同じ）。
 - 結果は、API の答えの JSON（`structuredContent` と、同じ JSON の字）。`get_term` だけは `{"terms": […], "notFound": […]}`。
+- 答えの字は、API の答えのまま（替えない）。正本の文は、受ける時（提案・取り込み）に「[書けない字](proposals.md#書けない字)」の決まりを通っているので、制御字・見えない字は入っていない。
 - 断られた時は、誤りの印（`isError`）の付いた結果で、API の状態・誤りの型・訳を 1 行で返す（例 `409 Conflict: …`）。
 
 ### `propose_term`
@@ -29,7 +30,7 @@ AI のメンバー（MCP の client）が、用語を読み、提案を出すた
 | `displayName`・`description`・`synonyms` | 作る・直すに書く（直す提案では、`synonyms` も必ず書く。変えない欄は、今の値をそのまま書く） |
 | `reason` | 提案の訳 |
 | `note` | 名乗り（どの session が出したか。server は確かめず、記録に残すだけ） |
-| `id` | 提案の id（英数字・`_`・`-` の 8〜64 字）。書かなければ server が作る。**答えを受け取れなかった時に送り直すなら、自分で決めて書く**（同じ id・同じ中身の送り直しは、2 重に書かれない） |
+| `id` | 提案の id（英数字・`_`・`-` の 8〜64 字）。**呼ぶ側が決めて、必ず書く**（UUID など）。答えを受け取れなかった時は、同じ id・同じ中身で送り直す（2 重に書かれない。server が id を作ると、送り直しで同じ提案が 2 つできるので、作らない） |
 
 token は、MCP の要求の `Authorization: Bearer <IdP の access token>` で渡す（MCP の client の設定の header）。server は、それを API の書く口と同じに確かめる（[身元と権限](access.md)）。token が無い・切れた時は `401 Unauthorized: …`、提案の権限が無い時は `403 Forbidden: …` を、誤りの印の付いた結果で返す。
 

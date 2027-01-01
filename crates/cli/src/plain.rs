@@ -34,12 +34,15 @@ pub fn lines(text: &str) -> Vec<String> {
 }
 
 /// JSON の字の中の、出さない字を JSON の `\uXXXX` に替える（JSON としての中身は変わらない）。
-/// C0 は serde_json がもう替えているので、残り（DEL・C1・字の向きなど。どれも BMP）を替える。
+/// C0 は serde_json がもう替えているので、残り（DEL・C1・字の向き・tag の字など）を替える。
 pub fn json(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         if c != '\n' && risky(c) {
-            let _ = write!(out, "\\u{:04x}", u32::from(c));
+            // JSON の escape は 16 bit ごと（BMP の外の字は、サロゲートの対で書く）。
+            for unit in c.encode_utf16(&mut [0; 2]) {
+                let _ = write!(out, "\\u{unit:04x}");
+            }
         } else {
             out.push(c);
         }
@@ -79,7 +82,7 @@ mod tests {
 
     #[test]
     fn json_の字は_中身を変えずに替える() {
-        let raw = serde_json::json!({"description": "a\u{1b}[8m\u{9b}b\u{202e}c\u{7f}"});
+        let raw = serde_json::json!({"description": "a\u{1b}[8m\u{9b}b\u{202e}c\u{7f}\u{e0041}\u{e007f}"});
         let text = json(&serde_json::to_string_pretty(&raw).unwrap());
         assert!(text.is_ascii(), "{text}");
         assert!(

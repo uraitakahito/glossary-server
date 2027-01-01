@@ -7,6 +7,10 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[dependencies]
+# 字の一般の区分（書けない字の判じ。src/text.rs）。表を持つだけで、依存は無い。
+unicode-general-category = "1.1.0"
+
 [lints.clippy]
 await_holding_lock = "deny"
 disallowed_methods = "deny"

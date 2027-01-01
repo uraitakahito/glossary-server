@@ -23,8 +23,6 @@ authzdesk_client = { path = "../authzdesk-client" }
 aws-smithy-http-client = { version = "1.5.3", default-features = false, features = ["default-client"] }
 # MCP の口（/mcp。Streamable HTTP の server）。版を固める（release が多い）。axum・hyper・TLS は引かない。
 rmcp = { version = "=3.17.1", default-features = false, features = ["server", "transport-streamable-http-server"] }
-# MCP の道具 propose_term が、提案の id を作る。
-uuid = { version = "1", features = ["v4"] }
 # token の頭と中身・JWKS の鍵（base64url）。
 base64 = "0.23.1"
 bytes = "1"

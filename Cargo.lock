@@ -1191,12 +1191,14 @@ dependencies = [
  "tower-http 0.7.1",
  "tracing",
  "tracing-subscriber",
- "uuid",
 ]
 
 [[package]]
 name = "glossary_core"
 version = "0.0.0"
+dependencies = [
+ "unicode-general-category",
+]
 
 [[package]]
 name = "glossary_server_client"
