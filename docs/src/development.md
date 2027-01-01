@@ -18,7 +18,7 @@
 | 定義が出した版から壊れていないか | `ci/gen.sh --diff` | CI |
 | 正本の表を書き替える・消す SQL と、守りの trigger を外す・表を消す SQL が、source と移行に無いか | `ci/check-sql.sh`（見る形を全て当てるかは `ci/test-check-sql.sh`） | push の前と CI |
 | 出した移行を替えていないか | `ci/check-migrations.sh` | push の前と CI |
-| image に入ってよい物だけが入り、動くか | `ci/check-image.sh`・`ci/smoke-image.sh`（[release を出す](release.md) の「image に入る物」） | CI（job `image`）と release |
+| image に入ってよい物だけが入り、動くか | `ci/check-image.sh`・`ci/smoke-image.sh`・`ci/upgrade-image.sh`（[release を出す](release.md) の「image に入る物」） | CI（job `image`）と release |
 | 本（ERROR・WARN の行が出たら落とす） | `ci/docs-build.sh` | push の前と CI |
 | API のページの Redoc | `ci/docs-redoc.sh --check`（`docs/src/api-reference/redoc/` が、固めた版の Redoc と同じか） | push の前と CI |
 | API のページに操作がみな出るか | `ci/docs-api-check.sh docs/book`（作った本を 127.0.0.1 で出し、headless の Chrome で開いて、OpenAPI の操作がみな描かれたか）・`ci/test-docs-api-check.sh`（DOM を読む所の試験。Chrome は要らない） | CI（Chrome が要るので、push の前には試験だけ） |

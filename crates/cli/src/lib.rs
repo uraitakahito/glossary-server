@@ -236,7 +236,8 @@ impl Env {
     }
 }
 
-/// URL の先が手元（`http://127.0.0.1`・`http://localhost`・`http://[::1]`）か。
+/// URL の先が手元（`http://127.0.0.1`・`http://localhost`）か。server の入口の守りが通す `Host` と同じ 2 つ
+/// （`[::1]` は、server が断るので手元と見ない）。
 fn loopback(url: &str) -> bool {
     let Some(rest) = url.strip_prefix("http://") else {
         return false;
@@ -252,7 +253,7 @@ fn loopback(url: &str) -> bool {
             .rsplit_once(':')
             .map_or(authority, |(host, _)| host),
     };
-    matches!(host, "127.0.0.1" | "localhost" | "::1")
+    matches!(host, "127.0.0.1" | "localhost")
 }
 
 /// 書く命令に付ける access token。`GLOSSARY_TOKEN` が在ればそれ、無ければ控えの物（切れていれば断る）。
@@ -784,13 +785,13 @@ mod tests {
             "http://127.0.0.1:8815",
             "http://127.0.0.1",
             "http://localhost:8815/",
-            "http://[::1]:8815",
         ] {
             assert!(loopback(url), "{url}");
         }
         for url in [
             "https://127.0.0.1:8815",
             "http://example.com",
+            "http://[::1]:8815",
             "http://127.0.0.1.example.com:8815",
             "http://127.0.0.1@example.com",
             "http://example.com/127.0.0.1",

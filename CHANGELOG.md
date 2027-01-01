@@ -2,6 +2,11 @@
 
 ## 未公開
 
+- **CLI のサインインの控えの既定の名を替えた**: `~/.config/glossary-server/token.json` → `~/.config/glossary-server/glossary-cli-token.json`（`$XDG_CONFIG_HOME` が在ればその下）。ほかの物の名と重ならない名にして、file を名指す守り（roster の guard など）を掛けやすくするため。前の名の控えは読まないので、`glossary login` を打ち直す（前の file は消してよい）。`GLOSSARY_TOKEN_FILE` で名指していれば、変わらない。
+- CLI は、`http://[::1]` の server に token を付けない（server の入口の守りは `Host` が `127.0.0.1`・`localhost` の要求だけを通すので、前から届かなかった）。
+- image の確かめに、出したバージョンが書いた volume を新しい image が開けるかを足した（`ci/upgrade-image.sh`。CI と release）。
+- 本: 「動かす」に書く口を開く起こし方を足した。「提案と承認」の却下の文を直した（却下にも承認の権限が要る）。
+
 ## 0.1.0
 
 初めのバージョン。用語集の正本を持ち、読む口・提案と承認の書く口・CLI・MCP の口を出す。

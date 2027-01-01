@@ -112,7 +112,7 @@ impl World {
             .0
             .join("config")
             .join("glossary-server")
-            .join("token.json")
+            .join("glossary-cli-token.json")
     }
 
     fn env(&self, browser: Browser, now: u64) -> Env {
