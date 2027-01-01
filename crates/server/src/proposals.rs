@@ -212,7 +212,7 @@ impl Row {
             created_at: page::time(operation, &self.created_at)?,
             status: decision
                 .as_ref()
-                .map_or(ProposalStatus::Pending, |decision| decision.outcome.clone()),
+                .map_or(ProposalStatus::Pending, |decision| decision.outcome),
             decision,
         })
     }
