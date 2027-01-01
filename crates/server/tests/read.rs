@@ -544,7 +544,7 @@ async fn append_only_tables_refuse_update_and_delete() {
             format!("update {table} set created_at = 'x'"),
             format!("delete from {table}"),
         ] {
-            let error = sqlx::query(&sql)
+            let error = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
                 .execute(&pool)
                 .await
                 .expect_err("断る")

@@ -19,10 +19,14 @@ use crate::errors::Failure;
 use crate::page;
 
 /// 今の用語集の列（用語集と、そのいちばん新しい版）。
-const CURRENT: &str = "select g.name, r.revision, r.display_name, r.description, r.created_at \
+macro_rules! current {
+    () => {
+        "select g.name, r.revision, r.display_name, r.description, r.created_at \
      from glossaries g \
      join glossary_revisions r on r.glossary = g.name \
-      and r.revision = (select max(x.revision) from glossary_revisions x where x.glossary = g.name)";
+      and r.revision = (select max(x.revision) from glossary_revisions x where x.glossary = g.name)"
+    };
+}
 
 #[derive(sqlx::FromRow)]
 struct Row {
@@ -74,8 +78,9 @@ pub async fn list_glossaries(
     const OP: &str = "ListGlossaries";
     let after = page::token(input.next_token.as_deref(), GlossaryName::parse)?;
     let size = page::size(input.max_results);
-    let mut rows = sqlx::query_as::<_, Row>(&format!(
-        "{CURRENT} where (?1 is null or g.name > ?1) order by g.name limit ?2"
+    let mut rows = sqlx::query_as::<_, Row>(concat!(
+        current!(),
+        " where (?1 is null or g.name > ?1) order by g.name limit ?2"
     ))
     .bind(after.as_ref().map(GlossaryName::as_str))
     .bind(size + 1)
@@ -98,7 +103,7 @@ pub async fn get_glossary(
     input: GetGlossaryInput,
 ) -> Result<GetGlossaryOutput, GetGlossaryError> {
     const OP: &str = "GetGlossary";
-    let row = sqlx::query_as::<_, Row>(&format!("{CURRENT} where g.name = ?1"))
+    let row = sqlx::query_as::<_, Row>(concat!(current!(), " where g.name = ?1"))
         .bind(&input.glossary)
         .fetch_optional(db.read())
         .await

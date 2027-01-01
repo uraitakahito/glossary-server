@@ -25,13 +25,21 @@ use crate::page;
 const APPROVED: &str = "Approved";
 
 /// 用語の版の列。
-const COLUMNS: &str = "t.glossary, t.name, t.version, t.display_name, t.description, t.synonyms, \
-     t.deleted, t.source, t.created_at";
+macro_rules! columns {
+    () => {
+        "t.glossary, t.name, t.version, t.display_name, t.description, t.synonyms, \
+     t.deleted, t.source, t.created_at"
+    };
+}
 
 /// 今の用語（いちばん新しい版で、消していない物）の絞り。
-const CURRENT: &str = "t.version = (select max(x.version) from term_revisions x \
+macro_rules! current {
+    () => {
+        "t.version = (select max(x.version) from term_revisions x \
                         where x.glossary = t.glossary and x.name = t.name) \
-     and t.deleted = 0";
+     and t.deleted = 0"
+    };
+}
 
 #[derive(sqlx::FromRow)]
 struct Row {
@@ -108,9 +116,13 @@ pub async fn list_terms(
     let size = page::size(input.max_results);
     let mut conn = db.read().acquire().await.map_err(|e| Failure::db(OP, e))?;
     require(&mut conn, OP, &input.glossary).await?;
-    let mut rows = sqlx::query_as::<_, Row>(&format!(
-        "select {COLUMNS} from term_revisions t \
-         where t.glossary = ?1 and {CURRENT} and (?2 is null or t.name > ?2) \
+    let mut rows = sqlx::query_as::<_, Row>(concat!(
+        "select ",
+        columns!(),
+        " from term_revisions t \
+         where t.glossary = ?1 and ",
+        current!(),
+        " and (?2 is null or t.name > ?2) \
          order by t.name limit ?3"
     ))
     .bind(&input.glossary)
@@ -128,9 +140,12 @@ pub async fn list_terms(
 
 pub async fn get_term(db: Arc<Db>, input: GetTermInput) -> Result<GetTermOutput, GetTermError> {
     const OP: &str = "GetTerm";
-    let row = sqlx::query_as::<_, Row>(&format!(
-        "select {COLUMNS} from term_revisions t \
-         where t.glossary = ?1 and t.name = ?2 and {CURRENT}"
+    let row = sqlx::query_as::<_, Row>(concat!(
+        "select ",
+        columns!(),
+        " from term_revisions t \
+         where t.glossary = ?1 and t.name = ?2 and ",
+        current!()
     ))
     .bind(&input.glossary)
     .bind(&input.term)
@@ -151,8 +166,10 @@ pub async fn list_term_revisions(
     // 印は、前のページの最後の版の字（新しい順なので、次はそれより古い版）。
     let before = page::token(input.next_token.as_deref(), Version::parse)?;
     let size = page::size(input.max_results);
-    let mut rows = sqlx::query_as::<_, Row>(&format!(
-        "select {COLUMNS} from term_revisions t \
+    let mut rows = sqlx::query_as::<_, Row>(concat!(
+        "select ",
+        columns!(),
+        " from term_revisions t \
          where t.glossary = ?1 and t.name = ?2 and (?3 is null or t.version < ?3) \
          order by t.version desc limit ?4"
     ))
@@ -191,8 +208,10 @@ pub async fn get_term_revision(
     const OP: &str = "GetTermRevision";
     let version = Version::parse(&input.version)
         .ok_or_else(|| Failure::invalid(format!("版 {} を読めません", input.version)))?;
-    let row = sqlx::query_as::<_, Row>(&format!(
-        "select {COLUMNS} from term_revisions t \
+    let row = sqlx::query_as::<_, Row>(concat!(
+        "select ",
+        columns!(),
+        " from term_revisions t \
          where t.glossary = ?1 and t.name = ?2 and t.version = ?3"
     ))
     .bind(&input.glossary)
@@ -221,16 +240,14 @@ pub async fn search_terms(
     let size = page::size(input.max_results);
     // 英字は大文字・小文字を問わない（SQLite の lower と同じく、ASCII だけを小文字にして比べる）。
     let needle = input.q.to_ascii_lowercase();
-    let mut rows = sqlx::query_as::<_, Row>(&format!(
-        "select {COLUMNS} from term_revisions t \
-         where (?1 is null or t.glossary = ?1) and {CURRENT} \
+    let mut rows = sqlx::query_as::<_, Row>(concat!("select ", columns!(), " from term_revisions t \
+         where (?1 is null or t.glossary = ?1) and ", current!(), " \
            and (instr(lower(t.name), ?2) > 0 \
              or instr(lower(t.display_name), ?2) > 0 \
              or instr(lower(t.description), ?2) > 0 \
              or exists (select 1 from json_each(t.synonyms) s where instr(lower(s.value), ?2) > 0)) \
            and (?3 is null or (t.glossary, t.name) > (?3, ?4)) \
-         order by t.glossary, t.name limit ?5"
-    ))
+         order by t.glossary, t.name limit ?5"))
     .bind(input.glossary.as_deref())
     .bind(&needle)
     .bind(after.as_ref().map(|fqn| fqn.glossary().as_str()))
