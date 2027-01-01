@@ -13,7 +13,8 @@ glossary-server は、公開済みの image を Docker などの container ラ�
 | container | `glossary-server.box`（`127.0.0.1:8815` → 中の 8080。メモリは 200 MiB（Apple Container で付けられる下限）、CPU は 1） |
 | URL | host からは `http://127.0.0.1:8815/`（道は [API の決まり](api.md)）。同じ network の container（画面 glossary-view）からは `http://glossary-server.box:8080/` に `Host: 127.0.0.1` を付けて |
 | DB | 名前つきの volume `glossary-server-data-v1`（中の `/data/glossary-server.db`。file は 600）。host の folder は mount しない |
-| 設定 | 環境変数 `GLOSSARY_SERVER_DB`（既定 `/data/glossary-server.db`）・`GLOSSARY_SERVER_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。書く口（token の確かめと権限の判定）の設定は [身元と権限（書く口）](access.md)。書かなければ、読む口だけで起きる |
+| 設定 | 環境変数 `GLOSSARY_SERVER_DB`（既定 `/data/glossary-server.db`）・`GLOSSARY_SERVER_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。書く口（token の確かめと権限の判定）の設定は [身元と権限（書く口）](access.md) で、起こし方は下の「書く口を開いて起こす」。書かなければ、読む口だけで起きる |
+| 鍵の file | 書く口を開く時だけ。authzdesk の使い手の鍵を 1 行で書いた file を、host の `~/.config/glossary-server/server/`（folder は 700・file は 600）に置き、folder を読むだけで container に付ける（中の `/keys`）。repo・CI・共有の folder に置かない |
 | 外へのつながり | token の要る操作の時だけ、IdP（公開鍵を取る）と authzdesk（権限を訊く）につなぐ。読む操作は、どこにもつながない。起きる時にも、どこにもつながない |
 
 ## container ランタイム
@@ -54,6 +55,33 @@ container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-s
 > [!WARNING]
 > `-p` には必ず `127.0.0.1:` を書く。`-p 8815:8080` と書くと LAN に開く。
 
+上の行は、読む口だけで起こす（token の要る操作は 503）。提案と承認を使うなら、次の節の行で起こす。
+
+## 書く口を開いて起こす
+
+書く口は、IdP（token の確かめ）と authzdesk（権限の判定）の設定を渡して開く。設定の意味と手元の値は [身元と権限（書く口）](access.md)。先に、IdP の app client と authzdesk の登録（使い手・組・区分・管理者・鍵）を済ませる（同じページの「手元の値」の下）。
+
+```sh
+mkdir -p -m 700 ~/.config/glossary-server/server
+# authzdesk が出した使い手の鍵を、1 行で ~/.config/glossary-server/server/glossary-authzdesk-key に書く（600。鍵は 1 度しか出ない）
+chmod 600 ~/.config/glossary-server/server/glossary-authzdesk-key
+container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-server-data-v1:/data \
+  -v "$HOME/.config/glossary-server/server:/keys:ro" \
+  -e GLOSSARY_SERVER_OIDC_ISSUER=http://127.0.0.1:8814/<プールの id> \
+  -e GLOSSARY_SERVER_OIDC_BACKCHANNEL=http://idp.box:4566/<プールの id> \
+  -e GLOSSARY_SERVER_OIDC_CLIENT_IDS=<CLI の app client の id>,<書く口の helper の app client の id> \
+  -e GLOSSARY_SERVER_AUTHZDESK_URL=http://authzdesk.box:8080 \
+  -e GLOSSARY_SERVER_AUTHZDESK_KEY_FILE=/keys/glossary-authzdesk-key \
+  -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v0.1.0
+```
+
+- 鍵は、命令の引数にも環境変数にも書かない。file に書き、その folder を読むだけ（`:ro`）で付ける。鍵を file に書く時も、鍵の字を命令の引数にしない（editor で書くか、鍵を出す命令の出力をそのまま file に向ける）。
+- 付ける folder は、鍵の file だけを置く `~/.config/glossary-server/server/`。1 つ上の `~/.config/glossary-server/` は付けない（CLI のサインインの控えが在る。[CLI](cli.md)）。
+- 鍵の file の名は `glossary-authzdesk-key`（ほかの物の名と重ならない名にして、file を名指す守りを掛けやすくする）。
+- `GLOSSARY_SERVER_AUTHZDESK_TENANT`（既定 `glossary/default`）と `GLOSSARY_SERVER_APPROVE_RELATION`（既定 `can_manage`）は、既定と違う時だけ `-e` で足す。
+- 設定を替える・鍵を替える時は、「控えを取る」の後に `container stop`・`container rm` をし、替えた行で `container run` を打つ（`-e` と `-v` は、起こした後に替えられない。volume はそのまま付く）。
+- 4 つの設定（issuer・app client・authzdesk の頭・鍵の file）を一部だけ書く・鍵の file を読めない時は、起きずに止まる（`container logs glossary-server.box` に訳が出る）。
+
 ## 止める・起こし直す
 
 ```sh
@@ -69,6 +97,7 @@ container start glossary-server.box
 2. `curl -s http://127.0.0.1:8815/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こしたバージョン）。
 3. `lsof -nP -iTCP:8815 -sTCP:LISTEN` が `127.0.0.1:8815` だけを出す（`*:` で始まる行があれば LAN に開いている）。
 4. `curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8815/healthz` が `403`。
+5. 書く口を開いて起こした時: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8815/api/caller` が `401`（token が無いので断る。`503` なら、書く口の設定が渡っていない）。IdP と authzdesk まで届くかは、サインインして `glossary whoami` で見る（[CLI](cli.md)）。
 
 ## バージョンを上げる
 
@@ -82,6 +111,8 @@ container start glossary-server.box
    container rm glossary-server.box
    container run -d --name glossary-server.box -p 127.0.0.1:8815:8080 -v glossary-server-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/glossary-server:v<新しいバージョン>
    ```
+
+   書く口を開いて起こしていた時は、「書く口を開いて起こす」の行（`-v` の鍵の folder と `-e` の設定）の image のバージョンだけを替えて打つ。前の設定は、消す前に `container inspect glossary-server.box` で見られる。
 
 5. 「確かめる」をする。駄目なら、`container stop glossary-server.box`・`container rm glossary-server.box` の後、前のバージョンで `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の控えから戻す。「控えから戻す」）。
 6. 古い image は `container image rm` で消す。
