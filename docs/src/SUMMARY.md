@@ -8,6 +8,7 @@
 - [API の決まり](api.md)
 - [提案と承認](proposals.md)
 - [身元と権限（書く口）](access.md)
+- [CLI（glossary）](cli.md)
 
 # 作る
 

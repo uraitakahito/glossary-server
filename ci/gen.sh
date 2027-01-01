@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 定義（model/）から、server の骨（crates/glossary-server-sdk/）と、ドキュメントの「API」のページが読む OpenAPI
-# （docs/src/api-reference/glossary-server.openapi.json）を作り直す。自分の API を呼ぶ側（CLI）の client は、後の段で足す。
+# 定義（model/）から、server の骨（crates/glossary-server-sdk/）・自分の API を呼ぶ側の crate（crates/glossary-server-client/。
+# CLI が使う）と、ドキュメントの「API」のページが読む OpenAPI（docs/src/api-reference/glossary-server.openapi.json）を作り直す。
 # 権限を訊く先 authzdesk の定義（model/authzdesk/）からは、訊く側の crate（crates/authzdesk-client/）を作る。
 # その定義は、authzdesk の release の tag（版は ci/upstream.env）の model/model/ の file を取った物で、file ごとの digest を
 # 下の PINS で固める（four-keys-view の ci/gen.sh と同じ形）。
@@ -49,7 +49,7 @@ JAR_MAX_TIME=120
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 # 作る crate: 生成器の plugin の名（model/smithy-build.json の `<plugin>::<名>` は、その名）と、置き場。
-crates="rust-server-codegen:crates/glossary-server-sdk authzdesk-client:crates/authzdesk-client"
+crates="rust-server-codegen:crates/glossary-server-sdk glossary-server-client:crates/glossary-server-client authzdesk-client:crates/authzdesk-client"
 check=false
 diff_mode=false
 lock_mode=false
@@ -388,11 +388,11 @@ for pair in $crates; do
   [ -f "$lib" ] || ng "$plugin の lib.rs が無い"
   { echo '#![allow(clippy::all)]'; cat "$lib"; } >"$lib.new" && mv "$lib.new" "$lib"
   if [ "$plugin" != rust-server-codegen ]; then
-    # 訊く側の crate は、既定で https の client（rustls と aws-lc）を引く。glossary-server が authzdesk に訊くのは、
-    # 同じ host の中の http:// だけなので、既定の features から外し、その 2 つの features（rustls・default-https-client）も消す
+    # 訊く側・呼ぶ側の crate は、既定で https の client（rustls と aws-lc）を引く。glossary-server が authzdesk に訊くのも、
+    # CLI が glossary-server を呼ぶのも、同じ host の中の http:// だけなので、既定の features から外し、その 2 つの features（rustls・default-https-client）も消す
     # （TLS の crate を build せず、license の見張りにも入れない。features を残すと、workspace の member の features は
     # 全て Cargo.lock の解決に入るので、build しない古い rustls の名が Cargo.lock に載る）。
-    # HTTP の client は、使う側（crates/server）が設定で渡す。
+    # HTTP の client は、使う側（crates/server・crates/cli）が設定で渡す。
     # 自分の crate として publish = false を足す（cargo-about の一覧に、第三者の物として載せない）。
     manifest="$made/Cargo.toml"
     for line in 'default = \["rt-tokio", "rustls", "default-https-client"\]' \

@@ -244,7 +244,7 @@ impl SearchTermsOutput {
 pub struct GetCallerOutput {
     /// IdP の利用者の主体（`user:idp/<sub>`。authzdesk の主体と同じ字）。</sub>
     pub subject: ::std::string::String,
-    /// IdP の利用者の名（token の `username`。無ければ `sub`）。
+    /// IdP の利用者の名（token の `username`。これの無い token は 401）。
     pub username: ::std::string::String,
     /// token の発行元（`iss`）。
     pub issuer: ::std::string::String,
@@ -257,7 +257,7 @@ impl GetCallerOutput {
         use std::ops::Deref;
         self.subject.deref()
     }
-    /// IdP の利用者の名（token の `username`。無ければ `sub`）。
+    /// IdP の利用者の名（token の `username`。これの無い token は 401）。
     pub fn username(&self) -> &str {
         use std::ops::Deref;
         self.username.deref()
@@ -1037,7 +1037,7 @@ pub mod get_caller_output {
             self.subject = Some(input);
             self
         }
-        /// IdP の利用者の名（token の `username`。無ければ `sub`）。
+        /// IdP の利用者の名（token の `username`。これの無い token は 401）。
         pub fn username(mut self, input: ::std::string::String) -> Self {
             self.username = Some(input);
             self

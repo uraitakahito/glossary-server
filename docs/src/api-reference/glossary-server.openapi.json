@@ -2055,7 +2055,7 @@
           },
           "username": {
             "type": "string",
-            "description": "IdP の利用者の名（token の `username`。無ければ `sub`）。"
+            "description": "IdP の利用者の名（token の `username`。これの無い token は 401）。"
           },
           "issuer": {
             "type": "string",

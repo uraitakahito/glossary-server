@@ -992,7 +992,7 @@ operation GetCaller {
         @required
         subject: Subject
 
-        /// IdP の利用者の名（token の `username`。無ければ `sub`）。
+        /// IdP の利用者の名（token の `username`。これの無い token は 401）。
         @required
         username: String
 

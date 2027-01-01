@@ -564,7 +564,11 @@ async fn 取り下げられるのは_出した者だけ() {
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert_eq!(answer["proposal"]["note"], "session example-1");
 
-    for who in [EDITOR, MANAGER, OUTSIDER] {
+    // 同じ名でも、主体の違う者（IdP を作り直した後に、同じ名で作られた別の人）は取り下げられない。
+    let namesake: Person = ("00000000-0000-4000-8000-000000000009", WRITER.1);
+    w.authz
+        .grant(&subject(namesake), "can_edit", "glossary/default/example");
+    for who in [EDITOR, MANAGER, OUTSIDER, namesake] {
         let (status, _, body) = w.decide(who, "proposal-0001", "withdraw").await;
         assert_eq!(status, StatusCode::FORBIDDEN, "{who:?}: {body}");
     }

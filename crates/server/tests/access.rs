@@ -145,16 +145,24 @@ async fn token_の主体と_用語集ごとにできる事を返す() {
     assert_eq!(w.idp.discovery_fetches(), 1);
     assert_eq!(w.idp.jwks_fetches(), 1);
 
-    // 受ける app client の 2 つ目の token も通る。scheme は大文字と小文字を問わない。名の無い token は sub を名にする。
+    // 受ける app client の 2 つ目の token も通る。scheme は大文字と小文字を問わない。
     let mut claims = idp::access_claims(EDITOR.0, EDITOR.1);
     claims["client_id"] = json!(idp::SECOND_CLIENT_ID);
-    claims.as_object_mut().unwrap().remove("username");
     let response = w
         .caller_with(Some(&format!("bearer {}", idp::token(&claims))))
         .await;
     let (status, _, body) = read(response).await;
     assert_eq!(status, StatusCode::OK, "{body}");
-    assert_eq!(body["username"], EDITOR.0);
+    assert_eq!(body["username"], EDITOR.1);
+
+    // 利用者の名の無い token は受けない（自分の提案を承認できない決まりが、名に依るため）。
+    claims.as_object_mut().unwrap().remove("username");
+    let response = w
+        .caller_with(Some(&format!("bearer {}", idp::token(&claims))))
+        .await;
+    let (status, kind, body) = read(response).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
+    assert_eq!(kind.as_deref(), Some("Unauthorized"));
 }
 
 #[tokio::test]

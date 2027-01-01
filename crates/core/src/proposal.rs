@@ -2,7 +2,7 @@
 //!
 //! - 正本を替えるのは、承認された提案だけ。提案は「もとにした版」を持ち、承認の時に今の版と違えば当てられない。
 //! - 種類ごとに、書く欄が決まっている（[`Kind::check_fields`]）。
-//! - 提案した者は、自分の提案を承認できない（[`same_person`]）。
+//! - 提案した者は、自分の提案を承認できない（[`same_person`]）。取り下げられるのは、出した主体だけ（[`same_subject`]）。
 
 use std::fmt;
 
@@ -230,13 +230,20 @@ pub struct Person<'a> {
     pub issuer: &'a str,
 }
 
-/// 同じ者か。同じ発行元の同じ主体か、同じ利用者の名（大文字と小文字は分けない）なら、同じ者と見る。
+/// 同じ主体か（同じ発行元の同じ主体）。**許す**側の照らしに使う（自分の提案を取り下げる・自分の決めの送り直し）。
+///
+/// 名では照らさない。名で許すと、IdP を作り直した後に同じ名で作られた別の人にも許す向きになる。
+pub fn same_subject(a: Person<'_>, b: Person<'_>) -> bool {
+    a.issuer == b.issuer && a.subject == b.subject
+}
+
+/// 同じ者か。同じ主体（[`same_subject`]）か、同じ利用者の名（大文字と小文字は分けない）なら、同じ者と見る。
+/// **断る**側の照らしに使う（自分の提案は承認できない）。
 ///
 /// 名でも照らすのは、IdP を作り直すと主体（`sub`）と発行元が替わるため。主体だけで照らすと、作り直しの後に、
 /// 自分の前の提案を承認できてしまう。
 pub fn same_person(a: Person<'_>, b: Person<'_>) -> bool {
-    (a.issuer == b.issuer && a.subject == b.subject)
-        || a.username.to_lowercase() == b.username.to_lowercase()
+    same_subject(a, b) || a.username.to_lowercase() == b.username.to_lowercase()
 }
 
 #[cfg(test)]
@@ -495,6 +502,22 @@ mod tests {
             issuer: "http://idp.example/pool-1",
         };
         assert!(same_person(a, a));
+        assert!(same_subject(a, a));
+        // 許す側の照らしは、名が同じでも、主体か発行元が違えば別の者。
+        assert!(!same_subject(
+            a,
+            Person {
+                subject: "user:idp/00000000-0000-4000-8000-000000000009",
+                ..a
+            }
+        ));
+        assert!(!same_subject(
+            a,
+            Person {
+                issuer: "http://idp.example/pool-2",
+                ..a
+            }
+        ));
         // IdP を作り直した後（主体と発行元が替わった）でも、名が同じなら同じ者。
         assert!(same_person(
             a,
