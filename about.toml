@@ -19,3 +19,12 @@ license = "MIT"
 path = "LICENSE.txt"
 license = "MIT"
 checksum = "3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7"
+
+# rmcp（MCP の口）の LICENSE は、頭に許しの移り変わりの断り（MIT から Apache-2.0 へ）が付き、後ろに Apache-2.0 と MIT の文が並ぶので、
+# cargo-about が読み当てられない。file をそのまま載せる（著作権の行も、その中に在る）。
+[rmcp.clarify]
+license = "Apache-2.0"
+[[rmcp.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "0382b0057770ca05e9c350a50aa3b1c1fea84da0bc81d723bf00b9aa841be58a"
