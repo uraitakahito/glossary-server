@@ -414,8 +414,9 @@ async fn newest_revision_wins_and_deleted_terms_disappear() {
     assert_eq!(kind.as_deref(), Some("NotFound"));
     let (_, _, body) = app.get("/api/glossaries/example/terms").await;
     assert_eq!(names(&body["terms"]), ["alpha-term", "beta-term"]);
+    // 探しても出ない（説明の中でこの名を指す別の用語だけが当たる）。
     let (_, _, body) = app.get("/api/terms?q=sample-term").await;
-    assert_eq!(names(&body["terms"]), Vec::<&str>::new());
+    assert_eq!(names(&body["terms"]), ["alpha-term"]);
     let (status, _, body) = app.get(uri).await;
     assert_eq!(status, StatusCode::OK);
     let versions: Vec<(&str, bool)> = body["revisions"]
