@@ -346,6 +346,19 @@ impl Draft {
                 "term {term} が用語の名の形でありません"
             )));
         }
+        // 人の書く字に、読む人の見る字を違える字を受けない。
+        for (field, text) in [("displayName", &input.display_name), ("note", &input.note)] {
+            if let Some(text) = text {
+                Failure::line(field, text)?;
+            }
+        }
+        Failure::line("reason", &input.reason)?;
+        for synonym in input.synonyms.iter().flatten() {
+            Failure::line("synonyms", synonym)?;
+        }
+        if let Some(description) = &input.description {
+            Failure::lines("description", description)?;
+        }
         let base = match (&input.base_version, input.base_revision) {
             (Some(text), _) => Some(i64::from(
                 Version::parse(text)
@@ -706,6 +719,9 @@ async fn decide(
 ) -> Result<Proposal, Failure> {
     let op = verdict.operation();
     let caller = gate.caller(bearer).await?;
+    if let Some(comment) = comment {
+        Failure::line("comment", comment)?;
+    }
     let found = find(db, op, id).await?;
     let ability = gate.ability(&caller, &found.glossary).await?;
     let subject = caller.subject();
