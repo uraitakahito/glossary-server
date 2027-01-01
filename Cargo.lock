@@ -1151,6 +1151,7 @@ dependencies = [
  "clap",
  "getrandom",
  "glossary-server",
+ "glossary_core",
  "glossary_server_client",
  "http-body-util",
  "reqwest",
@@ -1158,6 +1159,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "sqlx",
  "tokio",
  "tower 0.5.3",
 ]
