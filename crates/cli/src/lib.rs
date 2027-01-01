@@ -361,8 +361,14 @@ fn block(out: &mut String, label: &str, text: &str) {
     if lines.is_empty() {
         let _ = writeln!(out, "    （空）");
     }
-    for line in lines {
-        let _ = writeln!(out, "    {line}");
+    // 終わりの空の行（終わりの行分け）は、見えるように書く（それだけが違う 2 つの字を、見分けられるように）。
+    let last = lines.len().saturating_sub(1);
+    for (i, line) in lines.iter().enumerate() {
+        if i == last && line.is_empty() {
+            let _ = writeln!(out, "    （終わりに行分け）");
+        } else {
+            let _ = writeln!(out, "    {line}");
+        }
     }
 }
 

@@ -23,8 +23,10 @@ pub fn line(text: &str) -> String {
 }
 
 /// いく行かの字を、行ごとに [`line`] にする（行分けは `\n` だけ）。
+///
+/// 終わりの行分けも 1 行に数える（`"a\n"` は `["a", ""]`）。除くと、終わりの行分けだけが違う 2 つの字が、
+/// 同じ字に見える。
 pub fn lines(text: &str) -> Vec<String> {
-    let text = text.strip_suffix('\n').unwrap_or(text);
     if text.is_empty() {
         return Vec::new();
     }
@@ -70,7 +72,8 @@ mod tests {
     #[test]
     fn いく行かの字は_行分けだけを残す() {
         assert_eq!(lines(""), Vec::<String>::new());
-        assert_eq!(lines("a\nb\n"), ["a", "b"]);
+        assert_eq!(lines("a\nb"), ["a", "b"]);
+        assert_eq!(lines("a\nb\n"), ["a", "b", ""]);
         assert_eq!(lines("a\r\nb\n\nc"), ["a\\u{d}", "b", "", "c"]);
     }
 
