@@ -78,14 +78,16 @@ pub async fn save(path: &Path, session: &Session) -> Result<(), String> {
     let temp = path.with_file_name(name);
     let body = serde_json::to_vec_pretty(session).map_err(|e| e.to_string())?;
     let written = async {
+        // 前に残った一時の file は消す（symlink なら、symlink そのものが消える）。新しく作る時は、在る物を開かない
+        // （create_new。ほかの者が置いた symlink を辿って、別の file に書かない）。
+        match tokio::fs::remove_file(&temp).await {
+            Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
+            _ => {}
+        }
         let mut options = tokio::fs::OpenOptions::new();
-        options
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .mode(FILE_MODE);
+        options.write(true).create_new(true).mode(FILE_MODE);
         let mut file = options.open(&temp).await?;
-        // 前に残った file が広い mode で在っても、書く前に 600 に直す。
+        // umask に依らず 600 にする。
         file.set_permissions(std::fs::Permissions::from_mode(FILE_MODE))
             .await?;
         file.write_all(&body).await?;

@@ -41,7 +41,7 @@ const EXAMPLE: &str = r#"[
 enum Browser {
     /// 認可の道を開き、IdP の送る戻り先へ進む（人が browser でサインインした形）。
     Follows,
-    /// 認可の道を開かず、別の state で戻りを打つ（ほかのページが戻りを偽った形）。
+    /// 認可の道を開かず、別の state の戻りと、state の無い断りの戻りを打つ（ほかのページが戻りを偽った形）。
     Forges,
     /// 何もしない（戻りが来ない）。
     Idle,
@@ -147,10 +147,11 @@ impl World {
                         }
                         Browser::Forges => {
                             let query = idp::pairs(url.split_once('?').unwrap().1);
-                            let back =
-                                format!("{}?code=stolen&state=forged", query["redirect_uri"]);
-                            let page = http.get(&back).send().await.unwrap();
-                            assert_eq!(page.status(), 400);
+                            for forged in ["code=stolen&state=forged", "error=access_denied"] {
+                                let back = format!("{}?{forged}", query["redirect_uri"]);
+                                let page = http.get(&back).send().await.unwrap();
+                                assert_eq!(page.status(), 400);
+                            }
                         }
                         Browser::Idle => {}
                     }
@@ -380,15 +381,12 @@ async fn サインインは_偽の戻り_来ない戻り_塞がった口で止�
     let w = world().await;
     w.idp.sign_in_as(MANAGER.0, MANAGER.1);
 
-    // 別の state の戻りは受けない（1 度受けたら口を閉じ、token の道には行かない）。
+    // 別の state の戻りと、state の無い断りの戻りは、戻りと見ない（400 で返し、待ち続ける。token の道には行かない）。
     let refused = w
-        .glossary_with(&["login"], Browser::Forges, NOW)
+        .glossary_with(&["login", "--wait", "1"], Browser::Forges, NOW)
         .await
         .unwrap_err();
-    assert!(
-        refused.contains("state が、送った物と合わない"),
-        "{refused}"
-    );
+    assert!(refused.contains("1 秒の内に戻りが来なかった"), "{refused}");
     assert!(w.idp.authorize_requests().is_empty());
 
     // 戻りが来なければ、待つ長さで止まる。
@@ -457,10 +455,96 @@ async fn 切れた控えは使わず_環境変数の_token_は控えの代わり
     assert_eq!(me["glossaries"][0]["canPropose"], true);
     assert_eq!(me["glossaries"][0]["canApprove"], false);
 
+    // token は、手元の server にだけ付ける（手元でない URL には、送らずに断る）。
+    for url in [
+        "http://example.com:8815",
+        "http://127.0.0.1@example.com",
+        "https://127.0.0.1:8815",
+    ] {
+        let cli =
+            Cli::try_parse_from(["glossary", "--url", url, "approve", "proposal-0001"]).unwrap();
+        let refused = run(cli, &env).await.unwrap_err().to_string();
+        assert!(refused.contains("手元"), "{url}: {refused}");
+    }
+
     // 壊れた控えは、形が違うと言って断る。
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     std::fs::write(&file, b"{").unwrap();
     let refused = w.glossary(&["whoami"]).await.unwrap_err();
     assert!(refused.contains("形が違う"), "{refused}");
     assert_eq!(store::FILE_MODE, 0o600);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn 提案の字の制御字は_見える形に替えて出す() {
+    let w = world().await;
+    // 提案した者が、承認者の見る字をすり替えようとする: 行の頭へ戻って上書きする・字を隠す・画面を消す・字の向きを替える。
+    let description = "無害な説明。\r悪い説明。\u{1b}[8m隠した字\u{1b}[0m\n2 行目\u{202e}逆向き";
+    let response = reqwest::Client::new()
+        .put(format!("{}/api/proposals/proposal-0001", w.url))
+        .bearer_auth(w.idp.token_for(EDITOR.0, EDITOR.1))
+        .json(&json!({
+            "glossary": "example",
+            "kind": "term_update",
+            "term": "sample-term",
+            "baseVersion": "0.3",
+            "displayName": "見本\u{1b}[2J\nの用語",
+            "description": description,
+            "synonyms": ["見本\r別名"],
+            "reason": "訳\u{1b}[1A\r状態: 承認",
+            "note": "名乗り\u{9b}31m",
+        }))
+        .send()
+        .await
+        .expect("提案を送る");
+    // server が制御字を断るようになれば、この試験の材料を見直す（CLI の守りは、そのまま残す）。
+    let status = response.status();
+    assert_eq!(status, 200, "{}", response.text().await.unwrap());
+
+    let risky = |text: &str| {
+        text.chars()
+            .filter(|c| (c.is_control() && *c != '\n') || ('\u{202a}'..='\u{202e}').contains(c))
+            .collect::<String>()
+    };
+    for args in [
+        &["show", "proposal-0001"][..],
+        &["proposals"],
+        &["show", "proposal-0001", "--json"],
+        &["proposals", "--json"],
+    ] {
+        let out = w.glossary(args).await.unwrap();
+        assert_eq!(risky(&out), "", "{args:?}: {out:?}");
+    }
+    let shown = w.glossary(&["show", "proposal-0001"]).await.unwrap();
+    // 隠そうとした字も、上書きしようとした字も、そのまま見える。行分けは、説明の中だけに残る。
+    assert!(
+        shown.contains("    無害な説明。\\u{d}悪い説明。\\u{1b}[8m隠した字\\u{1b}[0m\n    2 行目\\u{202e}逆向き\n"),
+        "{shown}"
+    );
+    assert!(
+        shown.contains("  表示名（提案）: 見本\\u{1b}[2J\\u{a}の用語\n"),
+        "{shown}"
+    );
+    assert!(
+        shown.contains("  別名（提案）: 見本\\u{d}別名\n"),
+        "{shown}"
+    );
+    assert!(
+        shown.contains("訳: 訳\\u{1b}[1A\\u{d}状態: 承認\n"),
+        "{shown}"
+    );
+    assert!(
+        shown.contains("名乗り（確かめていない）: 名乗り\\u{9b}31m\n"),
+        "{shown}"
+    );
+    // 「状態:」の行は、server の状態の 1 つだけ。
+    assert_eq!(shown.matches("\n状態: ").count(), 1, "{shown}");
+
+    // JSON は、中身を変えない。
+    let raw = w
+        .glossary(&["show", "proposal-0001", "--json"])
+        .await
+        .unwrap();
+    let value: Value = serde_json::from_str(&raw).unwrap();
+    assert_eq!(value["description"], description);
 }

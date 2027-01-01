@@ -5,7 +5,9 @@
 //!   `glossary login`（[`login`]）の控え（[`store`]）の access token を付ける。環境変数 `GLOSSARY_TOKEN` に
 //!   token を書けば、控えの代わりにそれを使う（script のため）。
 //! - サインインの先は、`--issuer`・`--client-id` か、環境変数 `GLOSSARY_IDP_ISSUER`・`GLOSSARY_IDP_CLIENT_ID`。
+//! - server から来た字は、terminal に出す前に、制御字などを見える形に替える（[`plain`]）。
 pub mod login;
+pub mod plain;
 pub mod store;
 
 use std::fmt::Write as _;
@@ -166,7 +168,8 @@ where
                 503 => "（少し待って、同じ命令を打ち直す）",
                 _ => "",
             };
-            Failure(format!("{what}: {message}{hint}"))
+            // server の訳は、送った字を写すことがあるので、出せる字にする。
+            Failure(format!("{what}: {}{hint}", plain::line(message)))
         }
         SdkError::DispatchFailure(_) | SdkError::TimeoutError(_) => Failure(format!(
             "{what}: server に繋がらない（GLOSSARY_SERVER_URL・--url を見る。起きているか: curl <URL>/healthz）: {}",
@@ -233,8 +236,36 @@ impl Env {
     }
 }
 
+/// URL の先が手元（`http://127.0.0.1`・`http://localhost`・`http://[::1]`）か。
+fn loopback(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    // `user@host` の形は受けない（`127.0.0.1@example.com` は手元でない）。
+    if authority.contains('@') {
+        return false;
+    }
+    let host = match authority.strip_prefix('[') {
+        Some(v6) => v6.split_once(']').map_or("", |(host, _)| host),
+        None => authority
+            .rsplit_once(':')
+            .map_or(authority, |(host, _)| host),
+    };
+    matches!(host, "127.0.0.1" | "localhost" | "::1")
+}
+
 /// 書く命令に付ける access token。`GLOSSARY_TOKEN` が在ればそれ、無ければ控えの物（切れていれば断る）。
-async fn token(env: &Env) -> Result<String, Failure> {
+///
+/// token は、手元の server にだけ付ける。server との間は TLS の無い `http://` なので、手元でない先に付けると、
+/// 承認の token が網に平文で出る。
+async fn token(env: &Env, url: &str) -> Result<String, Failure> {
+    if !loopback(url) {
+        return Err(Failure(format!(
+            "server の URL（{}）が手元（http://127.0.0.1・http://localhost）でないので、token を付けない（--url・GLOSSARY_SERVER_URL を見る）",
+            plain::line(url)
+        )));
+    }
     if let Some(token) = env.var("GLOSSARY_TOKEN") {
         return Ok(token);
     }
@@ -279,10 +310,10 @@ fn time(at: &DateTime) -> String {
 
 /// 提案の的（用語なら FQN、用語集なら名）。
 fn target(proposal: &Proposal) -> String {
-    match &proposal.term {
+    plain::line(&match &proposal.term {
         Some(term) => format!("{}.{term}", proposal.glossary),
         None => proposal.glossary.clone(),
-    }
+    })
 }
 
 fn proposal_json(p: &Proposal) -> serde_json::Value {
@@ -317,33 +348,55 @@ fn proposal_json(p: &Proposal) -> serde_json::Value {
 }
 
 fn pretty(value: &serde_json::Value) -> String {
-    let mut text = serde_json::to_string_pretty(value).unwrap_or_else(|_| value.to_string());
+    let mut text =
+        plain::json(&serde_json::to_string_pretty(value).unwrap_or_else(|_| value.to_string()));
     text.push('\n');
     text
 }
 
-/// 字を、頭を下げて並べる（空なら「（空）」）。
+/// 字を、頭を下げて並べる（空なら「（空）」）。行分けのほかの制御字などは、見える形に替える。
 fn block(out: &mut String, label: &str, text: &str) {
     let _ = writeln!(out, "  {label}:");
-    if text.is_empty() {
+    let lines = plain::lines(text);
+    if lines.is_empty() {
         let _ = writeln!(out, "    （空）");
     }
-    for line in text.lines() {
+    for line in lines {
         let _ = writeln!(out, "    {line}");
     }
 }
 
-/// 今の文と提案の文を並べる（同じなら 1 行）。
-fn compare(out: &mut String, label: &str, current: Option<&str>, proposed: &str) {
+/// 欄の形: 1 行の欄（表示名・別名。行分けも見える形に替える）か、いく行かの欄（説明）。
+#[derive(Clone, Copy)]
+enum Shape {
+    Line,
+    Lines,
+}
+
+/// 欄 1 つを出す。
+fn field(out: &mut String, label: &str, text: &str, shape: Shape) {
+    match shape {
+        Shape::Lines => block(out, label, text),
+        Shape::Line if text.is_empty() => {
+            let _ = writeln!(out, "  {label}: （空）");
+        }
+        Shape::Line => {
+            let _ = writeln!(out, "  {label}: {}", plain::line(text));
+        }
+    }
+}
+
+/// 今の文と提案の文を並べる（同じなら「変えない」）。同じかは、替える前の字で比べる。
+fn compare(out: &mut String, label: &str, current: Option<&str>, proposed: &str, shape: Shape) {
     match current {
         Some(current) if current == proposed => {
             let _ = writeln!(out, "  {label}: 変えない");
         }
         Some(current) => {
-            block(out, &format!("{label}（今）"), current);
-            block(out, &format!("{label}（提案）"), proposed);
+            field(out, &format!("{label}（今）"), current, shape);
+            field(out, &format!("{label}（提案）"), proposed, shape);
         }
-        None => block(out, label, proposed),
+        None => field(out, label, proposed, shape),
     }
 }
 
@@ -353,17 +406,17 @@ fn decision_lines(out: &mut String, proposal: &Proposal) {
         let _ = writeln!(
             out,
             "決めた者: {}（{}）",
-            decision.decider.username,
+            plain::line(&decision.decider.username),
             time(&decision.created_at)
         );
         if let Some(version) = &decision.result_version {
-            let _ = writeln!(out, "できた版: {version}");
+            let _ = writeln!(out, "できた版: {}", plain::line(version));
         }
         if let Some(revision) = decision.result_revision {
             let _ = writeln!(out, "できた用語集の版: {revision}");
         }
         if let Some(comment) = &decision.comment {
-            let _ = writeln!(out, "添え書き: {comment}");
+            let _ = writeln!(out, "添え書き: {}", plain::line(comment));
         }
     }
 }
@@ -371,19 +424,19 @@ fn decision_lines(out: &mut String, proposal: &Proposal) {
 /// 提案 1 つを、今の正本の文と並べて字にする。
 async fn show(client: &Client, proposal: &Proposal) -> Result<String, Failure> {
     let mut out = String::new();
-    let _ = writeln!(out, "提案 {}", proposal.id);
+    let _ = writeln!(out, "提案 {}", plain::line(&proposal.id));
     let _ = writeln!(out, "種類: {}", kind_text(&proposal.kind));
     let _ = writeln!(out, "的: {}", target(proposal));
     let _ = writeln!(
         out,
         "出した者: {}（{}）",
-        proposal.proposer.username,
+        plain::line(&proposal.proposer.username),
         time(&proposal.created_at)
     );
     if let Some(note) = &proposal.note {
-        let _ = writeln!(out, "名乗り（確かめていない）: {note}");
+        let _ = writeln!(out, "名乗り（確かめていない）: {}", plain::line(note));
     }
-    let _ = writeln!(out, "訳: {}", proposal.reason);
+    let _ = writeln!(out, "訳: {}", plain::line(&proposal.reason));
     decision_lines(&mut out, proposal);
 
     let pending = proposal.status == ProposalStatus::Pending;
@@ -412,11 +465,13 @@ async fn show(client: &Client, proposal: &Proposal) -> Result<String, Failure> {
             (Some(base), Some(current)) if base != current => {
                 let _ = writeln!(
                     out,
-                    "⚠ もとにした版 {base} は、今の版 {current} と違う（このままでは承認できない。却下するか、出した者が出し直す）"
+                    "⚠ もとにした版 {} は、今の版 {} と違う（このままでは承認できない。却下するか、出した者が出し直す）",
+                    plain::line(base),
+                    plain::line(current)
                 );
             }
             (Some(base), _) => {
-                let _ = writeln!(out, "もとにした版: {base}");
+                let _ = writeln!(out, "もとにした版: {}", plain::line(base));
             }
             _ => {}
         }
@@ -430,25 +485,28 @@ async fn show(client: &Client, proposal: &Proposal) -> Result<String, Failure> {
                 "表示名",
                 term.as_ref().map(|t| t.display_name.as_str()),
                 proposal.display_name.as_deref().unwrap_or_default(),
+                Shape::Line,
             );
             compare(
                 &mut out,
                 "別名",
                 term.as_ref().map(|t| synonyms(&t.synonyms)).as_deref(),
                 &synonyms(proposal.synonyms.as_deref().unwrap_or_default()),
+                Shape::Line,
             );
             compare(
                 &mut out,
                 "説明",
                 term.as_ref().map(|t| t.description.as_str()),
                 proposal.description.as_deref().unwrap_or_default(),
+                Shape::Lines,
             );
         }
         ProposalKind::TermDelete | ProposalKind::TermRestore => {
             if let Some(term) = &term {
                 let _ = writeln!(out, "今の文:");
-                block(&mut out, "表示名", &term.display_name);
-                block(&mut out, "説明", &term.description);
+                field(&mut out, "表示名", &term.display_name, Shape::Line);
+                field(&mut out, "説明", &term.description, Shape::Lines);
             }
         }
         ProposalKind::GlossaryUpdate => {
@@ -480,12 +538,14 @@ async fn show(client: &Client, proposal: &Proposal) -> Result<String, Failure> {
                 "表示名",
                 current.as_ref().map(|g| g.display_name.as_str()),
                 proposal.display_name.as_deref().unwrap_or_default(),
+                Shape::Line,
             );
             compare(
                 &mut out,
                 "説明",
                 current.as_ref().map(|g| g.description.as_str()),
                 proposal.description.as_deref().unwrap_or_default(),
+                Shape::Lines,
             );
         }
         _ => {}
@@ -565,7 +625,7 @@ pub async fn run(cli: Cli, env: &Env) -> Result<String, Failure> {
             })
         }
         Command::Whoami { json } => {
-            let client = client(&url, Some(&token(env).await?));
+            let client = client(&url, Some(&token(env, &url).await?));
             let me = client
                 .get_caller()
                 .send()
@@ -590,7 +650,12 @@ pub async fn run(cli: Cli, env: &Env) -> Result<String, Failure> {
                     "glossaries": glossaries,
                 })));
             }
-            let mut out = format!("{}（{}）\n発行元: {}\n", me.username, me.subject, me.issuer);
+            let mut out = format!(
+                "{}（{}）\n発行元: {}\n",
+                plain::line(&me.username),
+                plain::line(&me.subject),
+                plain::line(&me.issuer)
+            );
             for g in &me.glossaries {
                 let can = match (g.can_propose, g.can_approve) {
                     (true, true) => "提案・承認",
@@ -598,7 +663,7 @@ pub async fn run(cli: Cli, env: &Env) -> Result<String, Failure> {
                     (false, true) => "承認",
                     (false, false) => "読むだけ",
                 };
-                let _ = writeln!(out, "  {}: {can}", g.glossary);
+                let _ = writeln!(out, "  {}: {can}", plain::line(&g.glossary));
             }
             Ok(out)
         }
@@ -639,14 +704,14 @@ pub async fn run(cli: Cli, env: &Env) -> Result<String, Failure> {
                 let _ = writeln!(
                     out,
                     "{}  {}  {}  {}  {}  {}",
-                    p.id,
+                    plain::line(&p.id),
                     status_text(&p.status),
                     kind_text(&p.kind),
                     target(p),
-                    p.proposer.username,
+                    plain::line(&p.proposer.username),
                     time(&p.created_at)
                 );
-                let _ = writeln!(out, "    訳: {}", p.reason);
+                let _ = writeln!(out, "    訳: {}", plain::line(&p.reason));
             }
             Ok(out)
         }
@@ -665,7 +730,7 @@ pub async fn run(cli: Cli, env: &Env) -> Result<String, Failure> {
             show(&client, &proposal).await
         }
         Command::Approve { id, comment } => {
-            let client = client(&url, Some(&token(env).await?));
+            let client = client(&url, Some(&token(env, &url).await?));
             let proposal = client
                 .approve_proposal()
                 .id(&id)
@@ -674,12 +739,16 @@ pub async fn run(cli: Cli, env: &Env) -> Result<String, Failure> {
                 .await
                 .map_err(|e| sdk("approve", e))?
                 .proposal;
-            let mut out = format!("承認した: {}（{}）\n", proposal.id, target(&proposal));
+            let mut out = format!(
+                "承認した: {}（{}）\n",
+                plain::line(&proposal.id),
+                target(&proposal)
+            );
             decision_lines(&mut out, &proposal);
             Ok(out)
         }
         Command::Reject { id, comment } => {
-            let client = client(&url, Some(&token(env).await?));
+            let client = client(&url, Some(&token(env, &url).await?));
             let proposal = client
                 .reject_proposal()
                 .id(&id)
@@ -688,9 +757,42 @@ pub async fn run(cli: Cli, env: &Env) -> Result<String, Failure> {
                 .await
                 .map_err(|e| sdk("reject", e))?
                 .proposal;
-            let mut out = format!("却下した: {}（{}）\n", proposal.id, target(&proposal));
+            let mut out = format!(
+                "却下した: {}（{}）\n",
+                plain::line(&proposal.id),
+                target(&proposal)
+            );
             decision_lines(&mut out, &proposal);
             Ok(out)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 手元の_url_だけを_手元と見る() {
+        for url in [
+            "http://127.0.0.1:8815",
+            "http://127.0.0.1",
+            "http://localhost:8815/",
+            "http://[::1]:8815",
+        ] {
+            assert!(loopback(url), "{url}");
+        }
+        for url in [
+            "https://127.0.0.1:8815",
+            "http://example.com",
+            "http://127.0.0.1.example.com:8815",
+            "http://127.0.0.1@example.com",
+            "http://example.com/127.0.0.1",
+            "http://localhost.example.com",
+            "127.0.0.1:8815",
+            "",
+        ] {
+            assert!(!loopback(url), "{url}");
         }
     }
 }

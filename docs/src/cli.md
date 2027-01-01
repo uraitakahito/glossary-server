@@ -44,21 +44,24 @@ glossary show <id>                     # 今の文と提案の文を比べる
 glossary approve <id> --comment "よい"  # か、glossary reject <id> --comment "<訳>"
 ```
 
-断られた時は、server の訳をそのまま出す（権限が無い・自分の出した提案・もとにした版が替わった、など。[提案と承認](proposals.md)）。401 なら `glossary login` でサインインし直す。503（権限を判定できない・混んでいる）なら、少し待って同じ命令を打ち直す（同じ決めの送り直しは、2 重に書かれない）。
+提案の字（表示名・説明・別名・訳・名乗り・添え書き）と利用者の名は、server から来たまま terminal に出さない: 制御字（ANSI の並び・行の頭へ戻る `\r` など）・字の向きを替える字・見えない字を、見える形（`\u{1b}`）に替えて出す（提案した者が、承認者の見る字と、承認で正本に入る字を違えられないように）。`--json` では、同じ字を JSON の `\uXXXX` にする（JSON としての中身は変わらない）。
+
+断られた時は、server の訳を出す（権限が無い・自分の出した提案・もとにした版が替わった、など。[提案と承認](proposals.md)）。401 なら `glossary login` でサインインし直す。503（権限を判定できない・混んでいる）なら、少し待って同じ命令を打ち直す（同じ決めの送り直しは、2 重に書かれない）。
 
 ## サインイン
 
 `glossary login` は、OIDC の認可 code + PKCE（`S256`・scope `openid`）でサインインする。CLI は password に触れない。
 
 1. IdP の discovery（`<issuer>/.well-known/openid-configuration`）から、認可の道と token の道を引く。
-2. `127.0.0.1:8827` で、戻り（`/callback`）を待つ。`127.0.0.1` だけで待ち、戻りを 1 度受けたらすぐ閉じる（待つのは 5 分まで）。
+2. `127.0.0.1:8827` で、戻り（`/callback`）を待つ。`127.0.0.1` だけで待ち、送った `state` の付いた戻りを 1 度受けたらすぐ閉じる（待つのは 5 分まで。`state` の合わない要求は、受けずに待ち続ける）。
 3. browser で IdP のサインインの画面を開く（開かなければ、出た URL を自分で開く。`--no-browser` なら開かない）。
-4. 戻りの `state` が送った物と合えば、code を PKCE の verifier と一緒に token の道へ送り、access token を受け取る。
+4. 戻りの code を、PKCE の verifier と一緒に token の道へ送り、access token を受け取る。
 5. access token と期限を、控えの file に書く（folder は 700、file は 600。持ち主だけが読める）。
 
 - **口が塞がっていたら、ほかの口へ逃げずに止まる。**戻り先の URL は IdP の app client に字で登録してあるので、口が違うと IdP が断る。口を替える時は、app client の戻り先も同じ字に替える。
 - access token が切れたら（長さは IdP が決める）、もう 1 度 `glossary login` を打つ。取り直しの token（refresh token）は控えない（長く効く秘密を file に置かない）。
-- 控えは秘密。ほかの人や AI の session に読ませない。要らなくなったら `glossary logout`。
+- 控えは秘密（承認できる人の token そのもの）。要らなくなったら `glossary logout`。file の 600 は、ほかの OS の利用者からは守るが、**同じ OS の利用者で動く process（AI のメンバーの session を含む）からは守らない**。AI のメンバーを同じ利用者で動かす host では、控えの file を、メンバーの命令を止める守り（roster の guard）の的に入れる（OpenMetadata の書く利用者の file と同じ形。切り替えの時に、共有の環境の持ち主に頼む）。
+- token は、手元の server（`http://127.0.0.1`・`http://localhost`）にだけ付ける。`--url`・`GLOSSARY_SERVER_URL` が手元でなければ、token の要る命令は送らずに断る（server との間は TLS の無い `http://` なので、手元でない先に付けると token が網に平文で出る）。
 - IdP との間は TLS を使わない `http://` だけ（手元の代役の IdP が `http://127.0.0.1` のため。server の token の確かめと同じ）。本物の IdP（`https://`）に替える時は、CLI と server の HTTP の client に TLS を足す。
 
 ### IdP の app client

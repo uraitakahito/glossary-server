@@ -1,7 +1,7 @@
 //! サインイン（OIDC の認可 code + PKCE。secret を持たない public の client）。
 //!
 //! 1. IdP の discovery（`<issuer>/.well-known/openid-configuration`）から、認可の道と token の道を引く。
-//! 2. `127.0.0.1` の決まった口で、戻り（`/callback`）を 1 度だけ待つ。口が塞がっていれば、ほかの口へ逃げずに止まる
+//! 2. `127.0.0.1` の決まった口で、戻り（`/callback`。送った `state` の付いた物）を 1 度だけ待つ。口が塞がっていれば、ほかの口へ逃げずに止まる
 //!    （戻り先の URL は IdP の app client に字で登録してあるので、口が違うと IdP が断る）。
 //! 3. 利用者が browser で IdP にサインインする（CLI は password に触れない）。
 //! 4. 戻りの code を、PKCE の verifier と一緒に token の道へ送り、access token を受け取る。
@@ -137,12 +137,12 @@ pub fn challenge(verifier: &str) -> String {
 enum Seen {
     /// 戻り（code か、断りの訳）。
     Callback(Result<String, String>),
-    /// 戻りでない要求（favicon など）。待ち続ける。
+    /// 戻りでない要求（favicon・state の合わない戻りなど）。待ち続ける。
     Other,
 }
 
 const PAGE_OK: &str = "サインインできました。この tab を閉じて、terminal に戻ってください。";
-const PAGE_NG: &str = "サインインできませんでした。terminal に出た訳を見てください。";
+const PAGE_NG: &str = "サインインできませんでした。terminal を見てください。";
 
 async fn answer(stream: &mut TcpStream, status: &str, text: &str) {
     let body = format!(
@@ -202,10 +202,14 @@ async fn serve(stream: &mut TcpStream, port: u16, state: &str) -> Seen {
         answer(stream, "404 Not Found", "ここには何もありません。").await;
         return Seen::Other;
     }
+    // 先に state を照らす（IdP は、断りの戻りにも state を付ける）。合わない戻りは、IdP の戻りでないので、
+    // 受けずに待ち続ける（browser で開いたほかのページが、この口を打つだけでサインインを止められないように）。
+    if param(query, "state").as_deref() != Some(state) {
+        answer(stream, "400 Bad Request", PAGE_NG).await;
+        return Seen::Other;
+    }
     let result = if let Some(error) = param(query, "error") {
         Err(format!("IdP がサインインを断った: {}", tame(&error)))
-    } else if param(query, "state").as_deref() != Some(state) {
-        Err("戻りの state が、送った物と合わない（もう 1 度 glossary login を打つ）".to_owned())
     } else {
         param(query, "code")
             .filter(|code| !code.is_empty())
